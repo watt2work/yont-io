@@ -1,0 +1,15 @@
+apiVersion: 1
+datasources:
+  - {name: Prometheus, uid: yont-io-prom, type: prometheus, access: proxy, url: "http://prometheus:9090", isDefault: true}
+  - {name: Tempo, uid: yont-io-tempo, type: tempo, access: proxy, url: "http://tempo:3200"}
+  - name: Loki
+    uid: yont-io-loki
+    type: loki
+    access: proxy
+    url: http://loki:3100
+    jsonData:
+      derivedFields:
+        - datasourceUid: yont-io-tempo
+          matcherRegex: '"trace_id":"([0-9a-f]{32})"'
+          name: trace_id
+          url: '$${__value.raw}'

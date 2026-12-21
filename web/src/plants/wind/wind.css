@@ -1,0 +1,181 @@
+.wind-workspace { color:var(--text); min-width:0; }
+.wind-workspace .panel { min-width:0; border:1px solid var(--line); border-radius:10px; background:var(--panel); overflow:hidden; }
+.wind-panel-title,.wind-chart-head,.wind-run-actions,.wind-legend,.wind-source { display:flex; align-items:center; }
+.wind-panel-title { min-height:50px; justify-content:space-between; gap:10px; padding:10px 16px; border-bottom:1px solid var(--line); }
+.wind-panel-title h2 { display:flex; align-items:center; gap:9px; font-size:var(--text-lg); }
+.wind-panel-title h2 svg { color:var(--accent); }
+.wind-viewport { width:100%; aspect-ratio:16/9; position:relative; overflow:hidden; isolation:isolate; background:#6d8392; }
+.wind-viewport>img,.wind-orbit,.wind-orbit canvas,.wind-leaders { display:block; width:100%; height:100%; }
+.wind-viewport>img,.wind-orbit,.wind-leaders { position:absolute; inset:0; }
+.wind-viewport>img { object-fit:fill; user-select:none; }
+.wind-leaders { pointer-events:none; }
+.wind-leaders polyline { fill:none; stroke:#edf7ff; stroke-width:1.35; vector-effect:non-scaling-stroke; filter:drop-shadow(0 1px 1px #122237); }
+.wind-leaders .chosen { stroke:#a5dbff; stroke-width:1.9; }
+.wind-dot { position:absolute; width:7px; height:7px; border:1.5px solid #fff; background:#263f50; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; }
+.wind-dot.chosen { background:#8cd2ff; box-shadow:0 0 0 3px #19384da0; }
+.wind-viewport .wind-pin { position:absolute; min-height:30px; padding:4px 8px; gap:7px; transform:translate(-50%,-50%); border:1px solid #cadae6; border-radius:5px; color:#fff; background:#102034f2; text-shadow:none; box-shadow:0 2px 6px #09182b55; white-space:nowrap; }
+.wind-pin code { font:650 var(--text-sm)/1.2 ui-monospace,monospace; color:#ccdfef; }
+.wind-pin b { font:650 var(--text-base)/1.25 var(--body-font); font-variant-numeric:tabular-nums; }
+.wind-pin small { font:500 var(--text-sm)/1 'DM Sans',sans-serif; }
+.wind-viewport .wind-pin[aria-pressed=true],.wind-viewport .wind-pin:hover { background:#123853; border-color:#a5ddff; }
+.wind-pin:focus-visible { z-index:1; outline-color:white; }
+.wind-camera { position:absolute; z-index:2; bottom:9px; right:9px; display:flex; gap:4px; }
+.wind-camera button { min-width:32px; min-height:32px; padding:4px; color:#fff; background:#13263bea; border-color:#b1c4d5; }
+.wind-camera button:hover { background:#23445c; }
+.wind-source { flex:none; gap:6px; font-size:var(--text-xs); color:var(--dim); }
+.wind-source i { width:6px; height:6px; border-radius:50%; background:var(--accent); }
+.wind-source[data-mode=scenario] { color:var(--amber); }
+.wind-source[data-mode=scenario] i { background:var(--amber); }
+.wind-source[data-mode=preview] i { background:var(--dim); }
+.wind-back { margin-top:4px; gap:4px; }
+.wind-back,.wind-use-reading { font-size:var(--text-xs); min-height:24px; padding:2px 0; background:transparent; border:0; color:var(--accent); }
+.wind-experiment { display:grid; grid-template-columns:minmax(210px,.8fr) minmax(0,2.1fr); }
+.wind-inputs,.wind-result { padding:15px 18px; min-width:0; }
+.wind-inputs { display:flex; flex-direction:column; gap:10px; border-right:1px solid var(--line); }
+.wind-workspace label { color:var(--dim); font-size:var(--text-sm); gap:4px; }
+.wind-workspace select { font-size:var(--text-base); min-height:33px; padding:5px 9px; }
+.wind-description { font-size:var(--text-sm); color:var(--dim); line-height:1.45; }
+.wind-range > span { display:flex; align-items:center; justify-content:space-between; gap:7px; }
+.wind-range b { font-variant-numeric:tabular-nums; color:var(--text); }
+.wind-workspace input[type=range] { width:100%; margin:0; min-height:18px; padding:0; accent-color:var(--action); cursor:pointer; border:0; background:transparent; }
+.wind-use-reading { align-self:flex-start; margin-top:-7px; }
+.wind-run-actions { gap:6px; margin-top:auto; }
+.wind-run-actions button { min-height:33px; padding:6px 11px; font-size:var(--text-sm); }
+.wind-result { display:flex; flex-direction:column; justify-content:space-between; gap:7px; }
+.wind-chart-head { justify-content:space-between; flex-wrap:wrap; gap:5px 12px; }
+.wind-chart-head select { border:1px solid var(--line); }
+.wind-legend { flex-wrap:wrap; gap:12px; }
+.wind-legend span { display:flex; align-items:center; gap:5px; font-size:var(--text-xs); color:var(--dim); }
+.wind-legend i { width:17px; border-top:2px solid var(--series-blue); }
+.wind-legend span+span i { border-top:2px dashed var(--dim); }
+.wind-plot svg { display:block; width:100%; height:133px; overflow:visible; }
+.wind-plot .grid { stroke:var(--line); }
+.wind-plot text { font:var(--text-sm) 'DM Sans',sans-serif; fill:var(--dim); }
+.wind-plot .trial,.wind-plot .baseline { fill:none; stroke:var(--series-blue); stroke-width:2.5; vector-effect:non-scaling-stroke; }
+.wind-plot .baseline { stroke:var(--dim); stroke-width:1.4; stroke-dasharray:5 5; }
+.wind-plot .shade { fill:var(--series-blue); opacity:.09; }
+.wind-plot .cursor { stroke:var(--amber); stroke-width:1.5; }
+.wind-playhead { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:10px; font-size:var(--text-xs); color:var(--dim); }
+.wind-playhead output { font-variant-numeric:tabular-nums; }
+.wind-results { display:flex; flex-wrap:wrap; gap:7px 23px; margin:3px 0 0; border-top:1px solid var(--line); padding-top:9px; }
+.wind-results dt { color:var(--dim); font-size:var(--text-xs); }
+.wind-results dd { margin:1px 0 0; font:650 var(--text-lg)/1.3 var(--body-font); font-variant-numeric:tabular-nums; }
+.wind-results small { color:var(--dim); font:500 var(--text-sm) 'DM Sans',sans-serif; }
+.wind-assumptions { padding:9px 17px; border-top:1px solid var(--line); color:var(--dim); font-size:var(--text-sm); line-height:1.45; }
+.wind-assumptions summary { cursor:pointer; width:fit-content; color:var(--text); }
+.wind-assumptions p { max-width:90ch; margin-top:6px; }
+@media(max-width:760px) {
+  .wind-inputs { border-right:0; border-bottom:1px solid var(--line); }
+  .wind-inputs,.wind-result { padding:13px; }
+  .wind-chart-head { gap:7px; }
+  .wind-panel-title { padding:9px 12px; }
+}
+@media(max-width:540px) {
+  .wind-viewport .wind-pin { gap:2px; flex-direction:column; padding:3px 5px; min-height:23px; }
+  .wind-pin code,.wind-pin small { font-size:var(--text-2xs); }
+  .wind-pin b { font-size:var(--text-xs); }
+  .wind-dot { width:5px; height:5px; }
+  .wind-results { justify-content:space-between; gap:4px; }
+  .wind-results dd { font-size:var(--text-md); }
+  .wind-results dt { font-size:var(--text-2xs); }
+  .wind-plot svg { height:124px; }
+}
+.wind-leaders line { stroke:#e4f3ff; stroke-width:1.35; vector-effect:non-scaling-stroke; filter:drop-shadow(0 1px 1px #122237); }
+.wind-viewport .wind-part-pin { font-weight:650; font-size:var(--text-sm); }
+.wind-history,.wind-comparison { min-width:0; padding:15px 18px; }
+.wind-history header,.wind-comparison header { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+.wind-history-empty { margin:0; color:var(--dim); font-size:var(--text-sm); line-height:1.5; }
+.wind-periods { display:flex; flex-wrap:wrap; gap:3px; }
+.wind-periods button { min-height:27px; padding:3px 7px; font-size:var(--text-xs); background:transparent; border:1px solid var(--line); color:var(--dim); }
+.wind-periods button[aria-pressed=true] { color:var(--accent); background:var(--tint); border-color:var(--tint-border); }
+.wind-comparison .wind-back { justify-self:start; background:transparent; border:0; color:var(--accent); padding:2px 0; gap:5px; min-height:25px; font-size:var(--text-sm); font-weight:600; }
+.wind-history,.wind-comparison { display:grid; align-content:center; gap:7px; }
+.wind-history>header small,.wind-comparison>small { font-size:var(--text-xs); color:var(--dim); }
+.wind-history h3,.wind-comparison h3 { font-size:var(--text-lg); font-weight:650; }
+.wind-history h3 span,.wind-history-scrub small,.wind-history-axis,.wind-history>small,.wind-history-range { color:var(--dim); font-size:var(--text-xs); font-weight:450; }
+.wind-history-range { display:flex; gap:5px 15px; flex-wrap:wrap; }
+.wind-history-range b { font-weight:600; color:var(--text); font-variant-numeric:tabular-nums; }
+.wind-history svg { height:78px; display:block; width:100%; cursor:crosshair; }
+.wind-history svg path { stroke:var(--series-blue); stroke-width:2.1; fill:none; vector-effect:non-scaling-stroke; }
+.wind-history svg circle { fill:var(--series-blue); }
+.wind-history svg .guide { stroke:var(--line); stroke-dasharray:3 4; vector-effect:non-scaling-stroke; }
+.wind-history svg .sample-cursor { stroke:var(--amber); vector-effect:non-scaling-stroke; }
+.wind-history-axis,.wind-history-scrub { display:flex; align-items:center; justify-content:space-between; gap:6px; font-variant-numeric:tabular-nums; }
+.wind-history-axis { margin-top:-7px; }
+.wind-history-scrub { gap:12px; font-size:var(--text-xs); }
+.wind-history-scrub output,.wind-history-scrub small { white-space:nowrap; }
+.wind-history-empty { border:1px dashed var(--line); border-radius:6px; padding:20px 12px; text-align:center; }
+.wind-comparison time,.wind-events time { font:600 var(--text-sm) ui-monospace,monospace; color:var(--accent); }
+.wind-comparison dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); margin:9px 0; gap:10px; }
+.wind-comparison dt { color:var(--dim); font-size:var(--text-sm); }
+.wind-comparison dd { margin:3px 0 0; font:650 var(--text-2xl) var(--body-font); }
+.wind-comparison dd small,.wind-events b { font-size:var(--text-xs); }
+.wind-events { display:grid; gap:1px; border-top:1px solid var(--line); padding-top:8px; }
+.wind-events strong { color:var(--dim); font-size:var(--text-xs); font-weight:550; }
+.wind-events button { display:grid; grid-template-columns:46px minmax(0,1fr) auto; text-align:left; align-items:center; gap:8px; font-size:var(--text-sm); min-height:28px; padding:3px 4px; background:transparent; color:var(--text); border:1px solid transparent; }
+.wind-events button:hover { background:var(--tint); border-color:var(--tint-border); }
+.wind-events b { font-variant-numeric:tabular-nums; }
+@media(max-width:760px) {
+  .wind-history,.wind-comparison { padding:13px; }
+}
+@media(max-width:540px) {
+  .wind-viewport .wind-part-pin { font-size:var(--text-2xs); max-width:22%; white-space:normal; text-align:center; }
+  .wind-history header,.wind-history-scrub { flex-wrap:wrap; }
+  .wind-history-scrub input[type=range] { width:100%; order:2; }
+  .wind-comparison dd { font-size:var(--text-lg); }
+}
+.wind-camera { align-items:center; max-width:calc(100% - 18px); flex-wrap:wrap; justify-content:flex-end; }
+.wind-camera button { gap:4px; font-size:var(--text-xs); }
+.wind-camera .wind-separation { display:flex; flex-direction:column; align-items:stretch; padding:3px 7px; gap:0; width:95px; border:1px solid #b1c4d5; border-radius:4px; background:#13263bea; color:#fff; font-size:var(--text-2xs); }
+.wind-camera .wind-separation input { min-height:12px; }
+@media (max-width:540px) {
+  .wind-camera { bottom:5px; right:5px; }
+  .wind-camera .wind-separation { width:77px; }
+  .wind-camera button { min-height:26px; min-width:26px; }
+  .wind-orbit[data-open=true] .wind-camera button>span { display:none; }
+}
+
+.wind-mechanical-tools { display:flex; flex-wrap:wrap; align-items:center; gap:7px 12px; padding:9px 14px; border-bottom:1px solid var(--line); background:var(--surface); }
+.wind-focus-select,.wind-hand-angle label { display:flex; align-items:center; gap:7px; font-size:var(--text-sm); }
+.wind-focus-select select { max-width:100%; min-height:30px; font-size:var(--text-sm); padding-block:4px; }
+.wind-mechanical-tools>button { gap:5px; min-height:30px; padding:4px 8px; font-size:var(--text-sm); }
+.wind-mechanical-tools>button[aria-pressed=true] { background:var(--tint); color:var(--accent); border-color:var(--tint-border); }
+.wind-hand-angle { display:flex; flex-wrap:wrap; gap:5px 12px; align-items:center; flex-basis:100%; }
+.wind-hand-angle input { width:clamp(100px,20vw,230px); min-height:20px; }
+.wind-hand-angle output,.wind-gear-legend b { font-variant-numeric:tabular-nums; }
+.wind-hand-angle small,.wind-gear-legend { font-size:var(--text-xs); color:var(--dim); }
+.wind-gear-legend { display:flex; align-items:baseline; flex-wrap:wrap; gap:8px; flex-basis:100%; margin:0; }
+.wind-gear-legend b { color:var(--ink); }
+@media(max-width:540px){.wind-mechanical-tools{gap:5px 8px;padding:7px}.wind-focus-select{flex-basis:100%}.wind-hand-angle label{width:100%}.wind-hand-angle input{flex:1}}
+.wind-gear-controls { display:flex; flex-wrap:wrap; gap:7px 14px; align-items:center; flex-basis:100%; }
+.wind-stage-speed { display:inline-flex; align-items:center; flex-wrap:wrap; gap:6px; font-size:var(--text-xs); color:var(--dim); }
+.wind-stage-speed b { color:var(--ink); font-variant-numeric:tabular-nums; }
+.wind-gear-marker { position:absolute; transform:translate(-50%,-50%); display:inline-flex; align-items:center; gap:6px; padding:5px 8px; border:1px solid #bbcbd5; border-radius:4px; white-space:nowrap; font-size:var(--text-xs); color:#fff; background:#152837f0; pointer-events:none; }
+.wind-gear-marker b { color:#f4d5a3; }
+@media(max-width:540px){.wind-gear-marker{font-size:var(--text-2xs);padding:3px 4px;gap:3px}}
+
+.wind-gear-note { font-size:var(--text-xs); color:var(--dim); }
+.wind-section-stations { display:inline-flex; flex-wrap:wrap; gap:2px; padding:2px; border:1px solid var(--line); border-radius:5px; }
+.wind-section-stations button { min-height:28px; padding:3px 8px; border:0; color:var(--text); background:transparent; font-size:var(--text-sm); }
+.wind-section-stations button[aria-pressed=true] { background:var(--action); color:var(--on-action); }
+.wind-section-dimensions { flex-basis:100%; display:flex; flex-wrap:wrap; gap:8px 23px; margin:2px 0 0; }
+.wind-section-dimensions dt { font-size:var(--text-xs); color:var(--dim); }
+.wind-section-dimensions dd { margin:2px 0 0; font-size:var(--text-base); color:var(--ink); font-variant-numeric:tabular-nums; }
+.wind-blade-tools b { font-weight:500; font-variant-numeric:tabular-nums; }
+.wind-section-where { display:flex; align-items:center; gap:10px; }
+.wind-section-locator { width:170px; height:30px; overflow:visible; }
+.wind-section-locator polygon { fill:color-mix(in srgb,var(--dim) 30%,transparent); stroke:var(--dim); stroke-width:1; vector-effect:non-scaling-stroke; }
+.wind-section-locator rect { fill:color-mix(in srgb,var(--dim) 55%,transparent); }
+.wind-section-locator rect.chosen { fill:var(--accent); }
+/* The section's layers: a number on the model, the same number and colour in the legend. */
+.wind-layer-badge { position:absolute; z-index:2; display:grid; place-items:center; width:22px; height:22px; transform:translate(-50%,-50%); border-radius:50%; border:2px solid #fff; background:var(--layer); color:#fff; text-shadow:0 0 2px #000,0 0 1px #000; font-size:var(--text-xs); font-weight:700; box-shadow:0 1px 6px #0009; pointer-events:none; }
+.wind-layer-legend { flex-basis:100%; display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:8px 16px; margin:4px 0 0; padding:0; list-style:none; }
+.wind-layer-legend li { display:grid; grid-template-columns:auto 1fr; column-gap:8px; align-items:center; }
+.wind-layer-legend .wind-layer-badge { position:static; transform:none; grid-row:span 2; box-shadow:none; }
+.wind-layer-legend b { font-size:var(--text-sm); font-weight:600; color:var(--ink); }
+.wind-layer-legend small { font-size:var(--text-xs); color:var(--dim); }
+.wind-layer-legend li.gone { opacity:.45; }
+.wind-viewport:fullscreen { aspect-ratio:auto; height:100dvh; }
+
+/* Ege RES site view: the focus picker (units, the row, the substation), as the HES exterior's. */
+.wind-camera.top { top:8px; bottom:auto; right:48px; }

@@ -1,0 +1,24 @@
+[package]
+name = "yont-io-condition"
+version = "0.1.0"
+edition = "2024"
+license = "Apache-2.0"
+
+[dependencies]
+anyhow = "1"
+linfa = "0.8"
+linfa-logistic = "0.8"
+linfa-reduction = "0.8"
+ndarray = "0.16"
+polars-core = { version = "0.51", default-features = false }
+rustfft = "6.4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[profile.dev]
+debug = 0
+incremental = false
+
+[profile.test]
+debug = 0
+incremental = false

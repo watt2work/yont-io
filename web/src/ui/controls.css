@@ -1,0 +1,32 @@
+/*
+ * Control sizes: exactly three heights for every button, link-button, input and select.
+ *   sm 32 (--control-sm)   md 36 (--control-md, default)   lg 40 (--control-lg, tabs and primary calls to action)
+ * The legacy module stylesheets size their dense controls themselves; this sheet loads last and snaps them to
+ * the nearest of the three so a page never shows more than three button heights. Icon-only controls are
+ * square. Card-sized buttons (a whole tile used as one click target) are not controls and are left alone.
+ */
+
+/* sm: dense icon controls in tables, toolbars and trees */
+.workspace :is(.exp-icon, .exp-count-link, .ev-icon, .tw-icon, .tw-add, .vd-twisty) {
+  box-sizing: border-box; min-width: var(--control-sm) !important; width: var(--control-sm) !important;
+  min-height: var(--control-sm) !important; height: var(--control-sm) !important; padding: 0 !important;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.workspace :is(.exp-count-link) { width: auto !important; padding-inline: 8px !important; }
+
+/* sm: square icon buttons on tiles and in folder headers */
+.workspace :is(.vd-tile-actions button, .vd-folders header button) {
+  box-sizing: border-box; min-width: var(--control-sm) !important; width: var(--control-sm) !important;
+  min-height: var(--control-sm) !important; height: var(--control-sm) !important; padding: 0 !important;
+}
+
+/* sm: dense text controls */
+.workspace :is(.dp-link, .tw-tag-name, .tw-view-name, .vd-tree-row, .vd-tree-file, .tw-legend button, .tw-toolrow button, .tw-view-actions button, .tw-actions > button, .tw-context-controls button, .tw-records-link) {
+  box-sizing: border-box; min-height: var(--control-sm) !important; height: var(--control-sm) !important;
+}
+
+/* md: search triggers, segmented switches, primary form buttons */
+.workspace :is(.tw-top-search, .ev-attention, .dp-segments button) { box-sizing: border-box; min-height: var(--control-md) !important; height: var(--control-md) !important; }
+
+/* lg: two-line list buttons */
+.workspace :is(.tw-recent) { box-sizing: border-box; min-height: var(--control-lg) !important; height: var(--control-lg) !important; }

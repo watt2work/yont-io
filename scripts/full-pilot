@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Start the synthetic portal against the TimescaleDB/PostGIS/pgvector installation."""
+
+import os
+import secrets
+import subprocess
+import sys
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+os.chdir(root)
+python = root / ".venv/bin/python"
+if not python.exists() or not (root / "ops/.local/app.env").exists():
+    sys.exit("Run uv sync --locked --python 3.12 and ops/bin/prepare first.")
+if (
+    "YONT_IO_DATABASE_URL" not in os.environ
+    or os.environ.get("YONT_IO_INSTANCE_ID") != "yont-io-domains-a"
+    or Path(sys.prefix) != python.parent.parent
+):
+    os.execv("/bin/sh", ["sh", "-ec", '. ops/bin/edge-env; exec "$1" "$2"', "yont_io", str(python), __file__])
+state = root / "ops/.local/full-portal"
+state.mkdir(mode=0o700, parents=True, exist_ok=True)
+key = state / "release.pem"
+subprocess.run([str(python), "scripts/pilot-keys", str(key)], check=True)
+hook = state / "forgejo.secret"
+if not hook.exists():
+    with os.fdopen(os.open(hook, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as f:
+        f.write(secrets.token_hex(32))
+
+
+def enable_vector():
+    import psycopg
+
+    with psycopg.connect(os.environ["YONT_IO_DATABASE_URL"]) as db:
+        db.execute("CREATE EXTENSION IF NOT EXISTS vector")
+
+
+enable_vector()
+port = int(os.getenv("YONT_IO_FULL_PORT", "15880"))
+os.environ.update(
+    {
+        "YONT_IO_PUBLIC_ORIGIN": f"http://127.0.0.1:{port}",
+        "YONT_IO_ARTIFACT_ORIGIN": f"http://localhost:{port}",
+        "YONT_IO_SIGNING_KEY_FILE": str(key),
+        "YONT_IO_SIGNING_PUBLIC_KEY_FILE": str(key.with_suffix(".pub")),
+        "YONT_IO_FORGE_WEBHOOK_SECRET": hook.read_text().strip(),
+        "YONT_IO_FORGE_REPOSITORY": os.getenv("YONT_IO_FORGE_REPOSITORY", "yont-io-fde/pilot-change"),
+        "YONT_IO_CONDITION_BINARY": str(root / "analytics/target/debug/yont-io-condition"),
+        "PYTHONPATH": str(root / "server"),
+    }
+)
+for task in ("EMBED", "GENERATE", "CODE"):
+    os.environ.setdefault(f"YONT_IO_LLAMA_{task}_URL", "http://127.0.0.1:58200")
+os.environ.setdefault("YONT_IO_SMTP_HOST", "127.0.0.1")
+os.environ.setdefault("YONT_IO_SMTP_PORT", "59127")
+os.environ.setdefault("YONT_IO_SMTP_TLS", "0")
+os.environ.setdefault("YONT_IO_MONITOR_URL", "http://127.0.0.1:59090")
+os.execv(
+    python,
+    [
+        str(python),
+        "-m",
+        "uvicorn",
+        "yont_io.main:app",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        str(port),
+        "--no-access-log",
+    ],
+)

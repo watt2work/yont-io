@@ -1,0 +1,12 @@
+# Optional local voice transport. Mount the directory so SSH or the native service can replace its socket.
+services:
+  portal:
+    environment:
+      YONT_IO_EMA_SOCKET: /run/yont-io-ema/ema.sock
+    volumes:
+      - type: bind
+        source: ${YONT_IO_EMA_SOCKET_DIR:?set the private directory containing the forwarded ema.sock}
+        target: /run/yont-io-ema
+        read_only: true
+        bind:
+          create_host_path: false

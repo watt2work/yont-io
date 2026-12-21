@@ -1,0 +1,25 @@
+{
+  "ratedMW": 60,
+  "gravity": 9.80665,
+  "density": 1000,
+  "efficiency": 0.90,
+  "designHead": 90,
+  "penstockDiameter": 4.6,
+  "headwater": 412,
+  "tailwater": 320,
+  "crest": 412.65,
+  "lossAtDesignFlow": 1.7,
+  "tailwaterRise": 0.9,
+  "storageSecondsPerMetre": 1200,
+  "sensors": {
+    "headwater_level":      {"tag":"LT-101","unit":"m","digits":2,"tr":"Memba seviyesi","en":"Headwater level"},
+    "turbine_flow":         {"tag":"FT-201","unit":"m³/s","digits":1,"tr":"Türbin debisi","en":"Turbine flow"},
+    "penstock_pressure":    {"tag":"PT-201","unit":"bar","digits":2,"tr":"Cebri boru basıncı","en":"Penstock pressure"},
+    "net_head":             {"tag":"DH-201","unit":"m","digits":1,"tr":"Net düşü","en":"Net head"},
+    "guide_vane_position":  {"tag":"ZT-301","unit":"%","digits":0,"tr":"Ayar kanadı açıklığı","en":"Guide vane opening"},
+    "active_power":         {"tag":"WT-401","unit":"MW","digits":2,"tr":"Aktif güç","en":"Active power"},
+    "bearing_temperature":  {"tag":"TT-401","unit":"°C","digits":1,"tr":"Jeneratör yatak sıcaklığı","en":"Generator bearing temperature"},
+    "tailwater_level":      {"tag":"LT-501","unit":"m","digits":2,"tr":"Mansap seviyesi","en":"Tailwater level"},
+    "spillway_flow":        {"tag":"FT-502","unit":"m³/s","digits":1,"tr":"Dolusavak debisi","en":"Spillway flow"}
+  }
+}

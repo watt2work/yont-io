@@ -1,0 +1,16 @@
+{
+    auto_https disable_redirects
+    admin off
+}
+https://localhost:59443 {
+    tls /run/server.crt /run/server.key
+    reverse_proxy idp:8080
+}
+https://localhost:59444 {
+    tls /run/server.crt /run/server.key
+    reverse_proxy host.docker.internal:58120 {
+        transport http {
+            keepalive 3s
+        }
+    }
+}

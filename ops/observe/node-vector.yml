@@ -1,0 +1,13 @@
+sources:
+  journal:
+    type: journald
+    journal_directory: /var/log/journal/9f0a264f038442dfa278fa03cac6f490
+    since_now: false
+    include_matches: {SYSLOG_IDENTIFIER: ["yont-io-node-probe"]}
+sinks:
+  loki:
+    type: loki
+    inputs: [journal]
+    endpoint: http://loki:3100
+    labels: {service: yont-io-node-journal}
+    encoding: {codec: json}

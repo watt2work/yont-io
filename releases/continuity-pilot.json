@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "release_id": "continuity-pilot-r1",
+  "instance_id": "yont-io-local-a",
+  "site_id": "hes-a",
+  "core_min": "0.1.0",
+  "core_max_exclusive": "0.2.0",
+  "modules": [
+    {
+      "id": "custom-uretim-surekliligi",
+      "name": "Üretim Sürekliliği",
+      "version": "1.0.0",
+      "description": "Seçili ekipmanın güç ve yatak sıcaklığı ölçümlerini aynı üretim görünümünde karşılaştırın.",
+      "view": "series_board",
+      "signals": ["active_power", "bearing_temperature"]
+    }
+  ],
+  "models": [
+    {
+      "id": "Qwen/Qwen2.5-Coder-0.5B-Instruct-GGUF",
+      "task": "code",
+      "filename": "qwen2.5-coder-0.5b-instruct-q4_k_m.gguf",
+      "bytes": 491400064,
+      "sha256": "1d9614638d18024d0fbb36575a15f1302a3adf044df10345688ec4f6e1c4ff32",
+      "revision": "ebb2015119c907b064c512bf053e945850b5875f",
+      "license": "Apache-2.0",
+      "runner": "llama-server"
+    }
+  ]
+}

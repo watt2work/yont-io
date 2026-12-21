@@ -1,0 +1,147 @@
+{
+  "voice_report": {"tr": "Sentetik C01 vakası. Yeşilırmak HES, HES Ünite 1. Yatak pedi önce 48,72, sonra 50,67 dereceydi. Komşu pede göre sıcaklık farkı 11,24 dereceydi. Alarmı mühendislik ekibine yönlendirdi. Bakım kararını tesis uzmanı verir.", "en": "Synthetic C01 case. Yeşilırmak HES, HES Ünite 1. The bearing pad measured 48.72, then 50.67 degrees Celsius. The temperature difference from the neighbouring pad was 11.24 degrees Celsius. yont.io routed the alarm to engineering. The site specialist decides on maintenance."},
+  "id": "3a489570-2ad0-458e-80f8-2d4439c2291b",
+  "kind": "trial",
+  "language": "tr",
+  "worker": "inference-mac",
+  "state": "done",
+  "created_at": "2026-12-08T08:40:51.538654+03:00",
+  "started_at": "2026-12-08T08:40:51.630588+03:00",
+  "updated_at": "2026-12-08T08:40:56.872530+03:00",
+  "error": null,
+  "reviewed_queue": "engineering",
+  "journey": {
+    "scope": {
+      "part": "bearing",
+      "site": "Yeşilırmak HES",
+      "unit": "HES Ünite 1",
+      "zone": "powerhouse",
+      "pad_id": null,
+      "region": "Tokat",
+      "site_id": "demo-hes",
+      "unit_id": "generator-1",
+      "revision": "c01-hes-francis-1",
+      "synthetic": true,
+      "coordinates": [
+        36.853,
+        40.697
+      ]
+    },
+    "events": [
+      {
+        "seq": 1,
+        "phase": "queued",
+        "actor": "yont-io",
+        "at": "2026-12-08T08:40:51.538654+03:00"
+      },
+      {
+        "seq": 2,
+        "phase": "bound",
+        "actor": "yont-io",
+        "at": "2026-12-08T08:40:51.538654+03:00"
+      },
+      {
+        "seq": 3,
+        "phase": "started",
+        "actor": "yont-io",
+        "at": "2026-12-08T05:40:51.631765+00:00"
+      },
+      {
+        "seq": 5,
+        "phase": "evidence_read",
+        "actor": "inference-mac",
+        "at": "2026-12-08T05:40:54.051291+00:00"
+      },
+      {
+        "seq": 7,
+        "phase": "first_output",
+        "actor": "inference-mac",
+        "at": "2026-12-08T05:40:55.878726+00:00"
+      },
+      {
+        "seq": 8,
+        "phase": "routed",
+        "actor": "yont-io",
+        "at": "2026-12-08T05:40:56.873301+00:00"
+      }
+    ]
+  },
+  "readings": [
+    {
+      "id": "r1",
+      "signal": "pad_c",
+      "value": 48.72,
+      "unit": "°C",
+      "time": -241,
+      "quality": "good",
+      "revision": 1,
+      "calibration_revision": null
+    },
+    {
+      "id": "r2",
+      "signal": "load_mw",
+      "value": 31.4,
+      "unit": "MW",
+      "time": -1,
+      "quality": "good",
+      "revision": 1,
+      "calibration_revision": null
+    },
+    {
+      "id": "r3",
+      "signal": "oil_c",
+      "value": 36.5,
+      "unit": "°C",
+      "time": -1,
+      "quality": "good",
+      "revision": 1,
+      "calibration_revision": null
+    },
+    {
+      "id": "r4",
+      "signal": "cooling_lps",
+      "value": 19.11,
+      "unit": "L/s",
+      "time": -1,
+      "quality": "good",
+      "revision": 1,
+      "calibration_revision": null
+    },
+    {
+      "id": "r5",
+      "signal": "pad_c",
+      "value": 50.67,
+      "unit": "°C",
+      "time": -1,
+      "quality": "good",
+      "revision": 1,
+      "calibration_revision": null
+    },
+    {
+      "id": "r6",
+      "signal": "peer_c",
+      "value": 39.43,
+      "unit": "°C",
+      "time": -1,
+      "quality": "good",
+      "revision": 1,
+      "calibration_revision": null
+    }
+  ],
+  "result": {
+    "queue": "engineering",
+    "model_queue": "engineering",
+    "sources": [
+      "r1",
+      "r2",
+      "r3",
+      "r4",
+      "r5",
+      "r6"
+    ]
+  },
+  "timing": {
+    "host_ms": 5230.84,
+    "first_output_ms": 4234.58
+  }
+}

@@ -1,0 +1,13 @@
+#!/bin/sh
+# Produce two distinct archives in a new private directory. Never overwrite a backup.
+set -eu
+cd "$(dirname "$0")/.."
+umask 077
+mkdir -p .local/backups
+backup=$(mktemp -d ".local/backups/$(date -u +%Y%m%dT%H%M%SZ).XXXXXXXX")
+for service in historian journal; do
+    ./bin/compose exec -T "$service" sh -ec 'exec pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB" -Fc' > "$backup/$service.dump"
+    ./bin/compose exec -T "$service" pg_restore -l < "$backup/$service.dump" >/dev/null
+done
+(cd "$backup" && shasum -a 256 historian.dump journal.dump > SHA256SUMS)
+echo "$backup"

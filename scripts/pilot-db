@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Start two isolated persistent PostgreSQL nodes for a synthetic yont.io installation."""
+
+import argparse
+import os
+import re
+import secrets
+import shlex
+import shutil
+import subprocess
+import time
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--instance", choices=("a", "b"), default="a")
+parser.add_argument("--base-port", type=int)
+args = parser.parse_args()
+instance = args.instance
+port = args.base_port or (56471 if instance == "a" else 56473)
+docker = shutil.which("docker") or "/Applications/Docker.app/Contents/Resources/bin/docker"
+os.environ["PATH"] = str(Path(docker).parent) + os.pathsep + os.environ["PATH"]
+local = root / ".local"
+local.mkdir(mode=0o700, exist_ok=True)
+envfile = local / ("pilot.env" if instance == "a" else "pilot-b.env")
+if not envfile.exists():
+    pairs = {}
+    for role, offset in (("DATABASE", 0), ("JOURNAL", 1)):
+        password = secrets.token_hex(28)
+        pairs[f"YONT_IO_{role}_URL"] = f"postgresql://yont_io:{password}@127.0.0.1:{port + offset}/yont_io"
+    pairs.update(
+        YONT_IO_MODE="pilot",
+        YONT_IO_SITE_ID=f"hes-{instance}",
+        YONT_IO_ENTERPRISE=f"Watt2Work HES {instance.upper()}",
+        YONT_IO_SESSION_SECRET=secrets.token_hex(32),
+        YONT_IO_PROXY_TOKEN=secrets.token_hex(32),
+        YONT_IO_PILOT_PASSWORD=secrets.token_hex(14),
+        YONT_IO_ENGINEER_PASSWORD=secrets.token_hex(14),
+        YONT_IO_INSTANCE_ID=f"yont-io-local-{instance}",
+        YONT_IO_SEED="1",
+    )
+    fd = os.open(envfile, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(fd, "w") as f:
+        for key, val in pairs.items():
+            print(f"export {key}={shlex.quote(val)}", file=f)
+values = dict(tok.removeprefix("export ").split("=", 1) for tok in envfile.read_text().splitlines())
+for label, role in (("main", "DATABASE"), ("journal", "JOURNAL")):
+    dsn = values[f"YONT_IO_{role}_URL"]
+    password, dbport = re.fullmatch(r"postgresql://yont_io:([a-f0-9]+)@127.0.0.1:(\d+)/yont_io", dsn).groups()
+    name = f"yont-io-pilot-{instance}-{label}"
+    tag = f"org.watt2work.yont_io.pilot={name}"
+    existing = subprocess.run(
+        [
+            docker,
+            "container",
+            "inspect",
+            "--format",
+            '{{index .Config.Labels "org.watt2work.yont_io.pilot"}}',
+            name,
+        ],
+        capture_output=True,
+        text=True,
+    )
+    if existing.returncode == 0:
+        if existing.stdout.strip() != name:
+            raise SystemExit(f"Port or container belongs to another installation: {name}")
+        subprocess.run([docker, "start", name], check=True, stdout=subprocess.DEVNULL)
+    else:
+        env = {**os.environ, "POSTGRES_USER": "yont_io", "POSTGRES_DB": "yont_io", "POSTGRES_PASSWORD": password}
+        subprocess.run(
+            [
+                docker,
+                "run",
+                "--detach",
+                "--name",
+                name,
+                "--label",
+                tag,
+                "--publish",
+                f"127.0.0.1:{dbport}:5432",
+                "--volume",
+                f"{name}:/var/lib/postgresql/data",
+                "--env",
+                "POSTGRES_USER",
+                "--env",
+                "POSTGRES_DB",
+                "--env",
+                "POSTGRES_PASSWORD",
+                "postgres:17.12",
+            ],
+            env=env,
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+    for _ in range(60):
+        ready = subprocess.run(
+            [docker, "exec", name, "pg_isready", "-h", "127.0.0.1", "-U", "yont_io", "-d", "yont_io"],
+            capture_output=True,
+        )
+        if ready.returncode == 0:
+            break
+        time.sleep(1)
+    else:
+        raise SystemExit(f"PostgreSQL readiness timed out: {name}")
+    print(f"{name} ready on loopback port {dbport}", flush=True)
+# Private keys and secrets stay in the installation directory.
+key = local / f"release-{instance}.pem"
+venv_python = root / ".venv/bin/python"
+if venv_python.exists():
+    subprocess.run([str(venv_python), str(root / "scripts/pilot-keys"), str(key)], check=True)
+    if "YONT_IO_SIGNING_KEY_FILE" not in values:
+        app_port = 8000 if instance == "a" else 8001
+        with envfile.open("a") as f:
+            for key_name, val in {
+                "YONT_IO_SIGNING_KEY_FILE": str(key),
+                "YONT_IO_SIGNING_PUBLIC_KEY_FILE": str(key.with_suffix(".pub")),
+                "YONT_IO_PUBLIC_ORIGIN": f"http://127.0.0.1:{app_port}",
+                "YONT_IO_ARTIFACT_ORIGIN": f"http://localhost:{app_port}",
+            }.items():
+                print(f"export {key_name}={shlex.quote(val)}", file=f)
+print(f"Environment: {envfile}")

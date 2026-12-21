@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="848" viewBox="0 0 1100 848" role="img" aria-labelledby="t d">
+<title id="t">FDE incelemesi ve artifact yayını</title><desc id="d">Oklar iş akışını gösterir. Kesikli ok, kurumun izin verdiği isteğe bağlı dış geliştirme hizmetidir.</desc>
+<defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9Z" fill="#40596A"/></marker></defs>
+<rect width="1100" height="848" rx="16" fill="#FFFFFF"/>
+<text x="30" y="40" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="700" fill="#153B51">FDE incelemesi ve artifact yayını</text>
+<text x="30" y="72" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#445D69">Oklar iş akışını gösterir. Kesikli ok, kurumun izin verdiği isteğe bağlı dış geliştirme hizmetidir.</text>
+<path d="M305 160 H404" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="322" y="146" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">talep</text>
+<path d="M685 160 H784" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" stroke-dasharray="7 6"/>
+<text x="698" y="146" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">izinli veri</text>
+<path d="M166 219 V302" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="176" y="263" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">içe aktar</text>
+<path d="M547 219 V302" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="557" y="263" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">değişiklik</text>
+<path d="M305 358 H404" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="322" y="343" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">aday</text>
+<path d="M685 358 H784" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="709" y="343" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">kanıt</text>
+<path d="M928 418 V504" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="938" y="462" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">onay</text>
+<path d="M790 562 H691" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="713" y="548" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">açılış</text>
+<path d="M410 562 H311" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="333" y="548" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">veri</text>
+<path d="M547 620 V678" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="558" y="656" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">iş girdisi</text>
+<path d="M167 620 V678" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="177" y="656" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">kayıt</text>
+<path d="M928 620 V678" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="939" y="656" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">kayıt</text>
+<rect x="30" y="107" width="275" height="112" rx="12" fill="#EDF6F4" stroke="#327265" stroke-width="2"/>
+<text x="46" y="132" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#327265">TESİS KULLANICISI</text>
+<text x="46" y="163" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Talep veya taslak</text>
+<text x="46" y="189" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">Feedback, yerel AI, dosya</text>
+<rect x="410" y="107" width="275" height="112" rx="12" fill="#EEF4FC" stroke="#476E9F" stroke-width="2"/>
+<text x="426" y="132" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#476E9F">GELİŞTİRME AĞI</text>
+<text x="426" y="163" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">FDE çalışma alanı</text>
+<text x="426" y="189" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">İş kaydı ve sürüm dalı</text>
+<rect x="790" y="107" width="275" height="112" rx="12" fill="#FEF2E5" stroke="#996327" stroke-width="2"/>
+<text x="806" y="132" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#996327">İSTEĞE BAĞLI DIŞ HİZMET</text>
+<text x="806" y="163" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Claude veya Codex</text>
+<text x="806" y="189" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">Kurumun geliştirme hesabı</text>
+<rect x="30" y="306" width="275" height="112" rx="12" fill="#F5F2FA" stroke="#766590" stroke-width="2"/>
+<text x="46" y="331" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#766590">ARTIFACT ADAYI</text>
+<text x="46" y="362" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Web ve Python paketi</text>
+<text x="46" y="388" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">İhtiyaç duyduğu veri izinleri</text>
+<text x="46" y="408" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#344F5C">Sürüm ve uv.lock</text>
+<rect x="410" y="306" width="275" height="112" rx="12" fill="#153B51" stroke="#153B51" stroke-width="2"/>
+<text x="426" y="331" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#B9E0DD">GELİŞTİRME VE CI</text>
+<text x="426" y="362" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#FFFFFF">Forgejo ve Runner</text>
+<text x="426" y="388" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#E5F5FA">Test, SBOM ve önizleme</text>
+<text x="426" y="408" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#E5F5FA">Geçiş ve geri alma provası</text>
+<rect x="790" y="306" width="275" height="112" rx="12" fill="#EEF4FC" stroke="#476E9F" stroke-width="2"/>
+<text x="806" y="331" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#476E9F">YETKİLİ FDE</text>
+<text x="806" y="362" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Yayın incelemesi</text>
+<text x="806" y="388" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">İzin, şema ve sürüm farkı</text>
+<text x="806" y="408" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#344F5C">Onaylanan paket özeti</text>
+<rect x="30" y="508" width="275" height="112" rx="12" fill="#EDF6F4" stroke="#327265" stroke-width="2"/>
+<text x="46" y="533" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#327265">KULLANICI TARAYICISI</text>
+<text x="46" y="564" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Yalıtılmış web ekranı</text>
+<text x="46" y="590" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">Ayrı köken ve veri köprüsü</text>
+<rect x="410" y="508" width="275" height="112" rx="12" fill="#153B51" stroke="#153B51" stroke-width="2"/>
+<text x="426" y="533" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#B9E0DD">yont.io UYGULAMASI</text>
+<text x="426" y="564" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#FFFFFF">Yetki ve veri aracısı</text>
+<text x="426" y="590" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#E5F5FA">Kullanıcı, tesis ve paket izni</text>
+<rect x="790" y="508" width="275" height="112" rx="12" fill="#F5F2FA" stroke="#766590" stroke-width="2"/>
+<text x="806" y="533" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#766590">KURUM İÇİ SÜRÜM</text>
+<text x="806" y="564" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">İmzalı paket</text>
+<text x="806" y="590" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">İşletme bazında etkinleşir</text>
+<rect x="30" y="682" width="275" height="112" rx="12" fill="#F1F3F5" stroke="#596D76" stroke-width="2"/>
+<text x="46" y="707" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#596D76">GERİ BİLDİRİM</text>
+<text x="46" y="738" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Kullanım ve sonuç</text>
+<text x="46" y="764" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">İş kaydına ve sürüme bağlı</text>
+<rect x="410" y="682" width="275" height="112" rx="12" fill="#FEF2E5" stroke="#996327" stroke-width="2"/>
+<text x="426" y="707" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#996327">SUNUCU EKLENTİSİ</text>
+<text x="426" y="738" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Yalıtılmış Python işi</text>
+<text x="426" y="764" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">Girdi alır, JSON üretir</text>
+<rect x="790" y="682" width="275" height="112" rx="12" fill="#F1F3F5" stroke="#596D76" stroke-width="2"/>
+<text x="806" y="707" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#596D76">DENETİM</text>
+<text x="806" y="738" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Sürüm geçmişi</text>
+<text x="806" y="764" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">Kurulum, sürüm, geri alma</text>
+<text x="30" y="822" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#445D69">A işletmesi onaylanan sürüme geçerken B işletmesi kendi seçtiği paketi çalıştırır.</text>
+</svg>

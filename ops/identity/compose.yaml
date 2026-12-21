@@ -1,0 +1,19 @@
+name: yont-io-oidc
+services:
+  idp:
+    image: quay.io/keycloak/keycloak:26.8.2@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
+    command: [start-dev,--import-realm]
+    environment:
+      KC_HOSTNAME: https://localhost:59443
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HEALTH_ENABLED: "true"
+      JAVA_OPTS_KC_HEAP: "-Xms64m -Xmx512m"
+    volumes: ["../.local/identity/realm.json:/opt/keycloak/data/import/yont-io-realm.json:ro","keycloak:/opt/keycloak/data"]
+  caddy:
+    image: caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
+    ports: ["127.0.0.1:59443:59443","127.0.0.1:59444:59444"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro","../.local/pki/ingress.crt:/run/server.crt:ro","../.local/pki/ingress.key:/run/server.key:ro"]
+volumes:
+  keycloak: {}

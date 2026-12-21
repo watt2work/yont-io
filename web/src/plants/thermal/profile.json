@@ -1,0 +1,27 @@
+{
+  "id": "gas-ccgt-v1",
+  "referenceLoad": 0.8,
+  "sensors": {
+    "intake_air_temperature": {"tag":"GT-TT-101","name":"Emiş havası sıcaklığı","group":"intake","unit":"°C","digits":1,"offset":15,"gain":0,"perMW":false},
+    "compressor_discharge_pressure": {"tag":"GT-PT-102","name":"Kompresör çıkış basıncı","group":"intake","unit":"bar(a)","digits":2,"offset":5,"gain":10,"perMW":false},
+    "inlet_filter_dp": {"tag":"GT-PDT-103","name":"Emiş filtresi basınç farkı","group":"intake","unit":"mbar","digits":2,"offset":1.5,"gain":2.5,"perMW":false},
+    "compressor_discharge_temperature": {"tag":"GT-TT-104","name":"Kompresör çıkış sıcaklığı","group":"intake","unit":"°C","digits":1,"offset":220,"gain":145,"perMW":false},
+    "gt_exhaust_temperature": {"tag":"GT-TT-201","name":"Gaz türbini egzoz sıcaklığı","group":"gas","unit":"°C","digits":1,"offset":400,"gain":165,"perMW":false},
+    "fuel_gas_flow": {"tag":"FG-FT-202","name":"Yakıt gazı debisi","group":"gas","unit":"t/h","digits":2,"offset":0.022,"gain":0.106,"perMW":true},
+    "gt_gross_power": {"tag":"GT-JT-203","name":"Gaz türbini brüt gücü","group":"gas","unit":"MW","digits":2,"offset":0.01,"gain":0.665,"perMW":true},
+    "main_steam_pressure": {"tag":"HRSG-PT-301","name":"Ana buhar basıncı","group":"hrsg","unit":"bar(a)","digits":1,"offset":28,"gain":67,"perMW":false},
+    "main_steam_temperature": {"tag":"HRSG-TT-302","name":"Ana buhar sıcaklığı","group":"hrsg","unit":"°C","digits":1,"offset":365,"gain":150,"perMW":false},
+    "stack_temperature": {"tag":"HRSG-TT-303","name":"Baca gazı sıcaklığı","group":"hrsg","unit":"°C","digits":1,"offset":82,"gain":22,"perMW":false},
+    "feedwater_inlet_temperature": {"tag":"HRSG-TT-304","name":"Ekonomizer giriş suyu sıcaklığı","group":"hrsg","unit":"°C","digits":1,"offset":95,"gain":35,"perMW":false},
+    "drum_pressure": {"tag":"HRSG-PT-305","name":"Buhar tamburu basıncı","group":"hrsg","unit":"bar(a)","digits":1,"offset":30,"gain":68,"perMW":false},
+    "steam_flow": {"tag":"ST-FT-401","name":"Buhar türbini giriş debisi","group":"steam","unit":"t/h","digits":1,"offset":0.2,"gain":1.14,"perMW":true},
+    "feedwater_flow": {"tag":"FW-FT-402","name":"Kazan besi suyu debisi","group":"steam","unit":"t/h","digits":1,"offset":0.204,"gain":1.163,"perMW":true},
+    "st_gross_power": {"tag":"ST-JT-403","name":"Buhar türbini brüt gücü","group":"steam","unit":"MW","digits":2,"offset":0.002,"gain":0.365,"perMW":true},
+    "condenser_pressure": {"tag":"CON-PT-501","name":"Kondenser mutlak basıncı","group":"cooling","unit":"kPa(a)","digits":2,"offset":4.1,"gain":2,"perMW":false},
+    "cooling_water_inlet_temperature": {"tag":"CW-TT-502","name":"Soğutma suyu giriş sıcaklığı","group":"cooling","unit":"°C","digits":1,"offset":20,"gain":2.5,"perMW":false},
+    "cooling_water_outlet_temperature": {"tag":"CW-TT-503","name":"Soğutma suyu çıkış sıcaklığı","group":"cooling","unit":"°C","digits":1,"offset":25,"gain":7.5,"perMW":false},
+    "cooling_water_flow": {"tag":"CW-FT-504","name":"Soğutma suyu debisi","group":"cooling","unit":"t/h","digits":0,"offset":18,"gain":36,"perMW":true},
+    "active_power": {"tag":"GEN-JT-701","name":"Net aktif güç","group":"generator","unit":"MW","digits":2,"offset":0,"gain":1,"perMW":true},
+    "auxiliary_power": {"tag":"AUX-JT-702","name":"Santral iç tüketimi","group":"generator","unit":"MW","digits":2,"offset":0.012,"gain":0.03,"perMW":true}
+  }
+}

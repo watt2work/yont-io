@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+if ! command -v docker >/dev/null && [ -x /Applications/Docker.app/Contents/Resources/bin/docker ]; then
+    PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH"
+    export PATH
+fi
+exec docker compose --env-file .local/env -f compose.yaml "$@"

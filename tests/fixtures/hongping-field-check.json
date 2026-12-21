@@ -1,0 +1,37 @@
+{
+  "id": "HONGPING-2023-F7",
+  "study": "Study on the Influence of Rotational Speed and Pad Temperature of Pumped-Storage Set on Oil Mist Leakage of Thrust Bearing",
+  "authors": [
+    "Jie Sun",
+    "Yuquan Zhang",
+    "Xinfeng Ge",
+    "Yuan Zheng",
+    "Xuyi Peng",
+    "Yunlai Hong",
+    "Emmanuel Fernandez-Rodriguez"
+  ],
+  "doi": "https://doi.org/10.3390/su15076242",
+  "locator": "Section 3.5, Figure 7, Sustainability 15(7), 6242, 2023",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "adaptation": "Watt2Work factual summary and Turkish translation",
+  "pdf_sha256": "80c5db53e173eae44ea63dd0286b1b9f5f5ef76a54907ee08eae56a3b86a794d",
+  "phase": "Supplementary source-reading check selected after local training; one published plant record, two translations",
+  "evidence": {
+    "en": "At the Hongping pumped-storage station, Figure 7 plots the monthly mean temperatures of 12 thrust-bearing pads during stable generating operation from January through May 2021. The reported range across these data is 54.2–62.6 °C. Section 3.5 uses the measurements to set up numerical oil-mist simulations.",
+    "tr": "Hongping pompaj depolamalı santralinde Şekil 7, Ocak–Mayıs 2021 döneminde kararlı üretim sırasında 12 taşıyıcı yatak padinin aylık ortalama sıcaklıklarını gösterir. Bu veriler için bildirilen aralık 54,2–62,6 °C'dir. Bölüm 3.5, yağ sisi simülasyonlarının koşullarını belirlerken bu ölçümleri kullanır."
+  },
+  "questions": {
+    "en": "Extract the sampling summary, number of pads and temperature range in °C. Does this record establish a site alarm limit or confirm an existing clearance fault? Cite the supplied source identifier.",
+    "tr": "Ölçümlerin nasıl özetlendiğini, pad sayısını ve °C cinsinden sıcaklık aralığını çıkar. Bu kayıt tesis alarm eşiğini belirliyor mu? Bir boşluk ayar arızasını doğruluyor mu? Verilen kaynak kimliğini göster."
+  },
+  "expected": {
+    "aggregation": "monthly_mean",
+    "pad_count": 12,
+    "min_c": 54.2,
+    "max_c": 62.6,
+    "defines_alarm_limit": false,
+    "confirms_clearance_fault": false,
+    "source": "HONGPING-2023-F7"
+  }
+}

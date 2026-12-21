@@ -1,0 +1,9 @@
+groups:
+  - name: synthetic-broker
+    rules:
+      - alert: yont.ioBrokerUnreachable
+        expr: probe_success{job="broker-tcp"} == 0
+        for: 15s
+        labels: {severity: critical}
+        annotations:
+          summary: 'MQTT endpoint {{ $labels.instance }} is unreachable in {{ $labels.deployment }}'

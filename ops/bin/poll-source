@@ -1,0 +1,38 @@
+#!/usr/bin/env python3
+"""Repeatedly rescan an overlapping recent window and the full declared retention horizon."""
+import argparse
+import json
+import os
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+import subprocess
+import time
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("source", choices=("pg-report","opcua-report"))
+parser.add_argument("--retention-days", type=int, required=True)
+parser.add_argument("--overlap-minutes", type=int, default=5)
+parser.add_argument("--interval-seconds", type=int, default=60)
+parser.add_argument("--full-every", type=int, default=1440, help="number of polling cycles")
+args = parser.parse_args()
+if min(args.retention_days,args.overlap_minutes,args.interval_seconds,args.full_every) < 1:
+    parser.error("window and interval values must be positive")
+edge = Path(os.getenv("YONT_IO_EDGE_BIN", Path(__file__).resolve().parents[2]/"edge/target/debug/yont-io-edge"))
+cycle = 0
+while True:
+    now = datetime.now(UTC)
+    start = now - (timedelta(days=args.retention_days) if cycle%args.full_every==0 else timedelta(minutes=args.overlap_minutes))
+    try:
+        while start < now:
+            end=min(start+timedelta(hours=1),now)
+            # A failed range remains open. Retry from the prior retention horizon.
+            output = subprocess.check_output([edge,"scan",args.source,start.isoformat(),end.isoformat()], text=True)
+            snapshot = json.loads(output)["snapshot"]
+            subprocess.run([edge,"backfill",args.source,str(snapshot)],check=True)
+            start = end
+    except (subprocess.CalledProcessError, OSError, ValueError) as error:
+        print(f"source poll incomplete: {error}",flush=True)
+        cycle=0
+    else:
+        cycle+=1
+    time.sleep(args.interval_seconds)

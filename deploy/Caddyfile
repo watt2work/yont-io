@@ -1,0 +1,11 @@
+{
+    admin off
+    auto_https off
+}
+:8080 {
+    reverse_proxy portal:8000 {
+        transport http {
+            keepalive 3s
+        }
+    }
+}

@@ -1,0 +1,64 @@
+#!/bin/sh
+# One local exercise per private output directory. Preserve previous evidence and all databases.
+set -eu
+# Parse the complete exercise before starting the timed window so edits to this checkout
+# cannot change an already running shell's continuation after the 30-minute capture.
+main() {
+  cd "$(dirname "$0")/../.."
+  . ops/bin/edge-env
+  if ! command -v docker >/dev/null && [ -x /Applications/Docker.app/Contents/Resources/bin/docker ]; then
+    PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH"; export PATH
+  fi
+  dir=${YONT_IO_OUTAGE_DIR:-ops/.local/outage}
+  export YONT_IO_OUTAGE_BROKER_DIR="$PWD/$dir/broker-data"
+  umask 077
+  mkdir -p "$dir/broker-data"
+  if [ -e "$dir/run" ] || [ -e "$dir/pilot.env" ]; then
+    echo "This output directory already contains an exercise. Use a fresh checkout to preserve its evidence." >&2
+    exit 1
+  fi
+  .venv/bin/python ops/outage_setup.py
+  . "$dir/pilot.env"
+  export PYTHONPATH=server YONT_IO_RELAY_READY_FILE="$PWD/$dir/relay-subscribed"
+  o_compose() { docker compose -p "${YONT_IO_OUTAGE_PROJECT:-yont-io-real-outage}" --env-file ops/.local/env -f ops/outage/compose.yaml "$@"; }
+  o_compose up -d broker
+  until nc -z 127.0.0.1 "$EDGE_BROKER_PORT"; do sleep 1; done
+  date -u '+%FT%TZ' > "$dir/broker-online.txt"
+  .venv/bin/python -m uvicorn yont_io.main:app --host 127.0.0.1 --port "$YONT_IO_BACKEND_PORT" --no-access-log >"$dir/api.log" 2>&1 & api=$!
+  .venv/bin/python ops/mtls_bridge.py > "$dir/bridge.log" 2>&1 & gateway=$!
+  for attempt in $(seq 1 90); do
+    curl --fail -s "http://127.0.0.1:$YONT_IO_BACKEND_PORT/health/ready" >/dev/null && break
+    sleep 1
+  done
+  curl --fail -s "http://127.0.0.1:$YONT_IO_BACKEND_PORT/health/ready" >/dev/null
+  ops/.local/venv-relay/bin/python ops/relay.py ingest > "$dir/relay.log" 2>&1 & relay=$!
+  cleanup() {
+    [ -z "${watcher:-}" ] || kill "$watcher" 2>/dev/null || true
+    [ -z "${recovery:-}" ] || kill "$recovery" 2>/dev/null || true
+    kill "$relay" "$gateway" "$api" 2>/dev/null || true
+    o_compose stop broker >/dev/null
+  }
+  trap cleanup EXIT
+  # Establish application/broker connectivity and source subscription before breaking the broker.
+  for attempt in $(seq 1 90); do
+    [ -f "$YONT_IO_RELAY_READY_FILE" ] && curl --fail -s "http://127.0.0.1:$YONT_IO_BACKEND_PORT/health/ready" >/dev/null && break
+    sleep 1
+  done
+  [ -f "$YONT_IO_RELAY_READY_FILE" ]
+  ops/.local/venv-relay/bin/python ops/outage_recover.py --preflight
+  python3 ops/outage_watch.py > "$dir/reachability.ndjson" & watcher=$!
+  ops/.local/venv-relay/bin/python ops/outage_recover.py > "$dir/recovery.log" 2>&1 & recovery=$!
+  o_compose stop broker
+  date -u '+%FT%TZ' > "$dir/broker-stopped.txt"
+  if command -v caffeinate >/dev/null; then
+    caffeinate -i .venv/bin/python ops/outage_generate.py "$dir/run" > "$dir/progress.log"
+  else
+    .venv/bin/python ops/outage_generate.py "$dir/run" > "$dir/progress.log"
+  fi
+  o_compose start broker
+  date -u '+%FT%TZ' > "$dir/broker-restarted.txt"
+  wait "$recovery"
+  wait "$watcher"
+  echo "$dir/recovery_complete.json"
+}
+main "$@"

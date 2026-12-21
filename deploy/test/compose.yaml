@@ -1,0 +1,32 @@
+# Local test services for scripts/check. Ephemeral (no volumes), loopback only.
+services:
+  historian:
+    build:
+      context: ../../ops/db
+      dockerfile: Dockerfile
+    image: yont-io-historian-test:local
+    environment:
+      POSTGRES_PASSWORD: yont-io-test
+    ports:
+      - "127.0.0.1::5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      # The init script creates the extensions; the real server only listens on TCP after init.
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+  journal:
+    image: postgres:17
+    environment:
+      POSTGRES_PASSWORD: yont-io-test
+    ports:
+      - "127.0.0.1::5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres"]
+      interval: 2s
+      timeout: 5s
+      retries: 30

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="848" viewBox="0 0 1100 848" role="img" aria-labelledby="t d">
+<title id="t">Metrik, günlük, iz ve altyapı nöbeti</title><desc id="d">Tüm hedefler kurum içindedir. DMZ ajanı çıkış bağlantısını açar. İzleme düğümü uygulamadan bağımsızdır.</desc>
+<defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9Z" fill="#40596A"/></marker></defs>
+<rect width="1100" height="848" rx="16" fill="#FFFFFF"/>
+<text x="30" y="40" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="700" fill="#153B51">Metrik, günlük, iz ve altyapı nöbeti</text>
+<text x="30" y="72" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#445D69">Tüm hedefler kurum içindedir. DMZ ajanı çıkış bağlantısını açar. İzleme düğümü uygulamadan bağımsızdır.</text>
+<path d="M305 163 H404" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="320" y="148" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">ölçüm</text>
+<path d="M685 163 H784" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="704" y="148" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">kural</text>
+<path d="M305 360 H404" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="320" y="345" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">HTTPS</text>
+<path d="M685 360 H784" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="702" y="345" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">sonuç</text>
+<path d="M305 554 H404" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="320" y="539" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">OTLP</text>
+<path d="M685 195 H738 V329 H784" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M685 552 H738 V390 H784" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<path d="M1065 161 H1083 V554 H1070" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)" stroke-dasharray="7 6"/>
+<text x="799" y="470" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">test iletisinin teslimi</text>
+<path d="M927 620 V679" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="940" y="655" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">kesinti</text>
+<rect x="30" y="107" width="275" height="112" rx="12" fill="#EEF4FC" stroke="#476E9F" stroke-width="2"/>
+<text x="46" y="132" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#476E9F">METRİK KAYNAKLARI</text>
+<text x="46" y="163" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Uygulama ve düğüm</text>
+<text x="46" y="189" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">Host, veri düğümü, broker</text>
+<text x="46" y="209" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#344F5C">Kuyruk ve kaynak gecikmesi</text>
+<rect x="410" y="107" width="275" height="112" rx="12" fill="#F5F2FA" stroke="#766590" stroke-width="2"/>
+<text x="426" y="132" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#766590">METRİK DEPOSU</text>
+<text x="426" y="163" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Prometheus</text>
+<text x="426" y="189" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">İç hedefleri okur</text>
+<text x="426" y="209" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#344F5C">Kural ve süreyi değerlendirir</text>
+<rect x="790" y="107" width="275" height="112" rx="12" fill="#153B51" stroke="#153B51" stroke-width="2"/>
+<text x="806" y="132" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#B9E0DD">ALTYAPI ALARMLARI</text>
+<text x="806" y="163" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#FFFFFF">Alertmanager</text>
+<text x="806" y="189" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#E5F5FA">Gruplama ve yönlendirme</text>
+<text x="806" y="209" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#E5F5FA">Postfix → altyapı nöbeti</text>
+<rect x="30" y="306" width="275" height="112" rx="12" fill="#EEF4FC" stroke="#476E9F" stroke-width="2"/>
+<text x="46" y="331" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#476E9F">GÜNLÜK KAYNAKLARI</text>
+<text x="46" y="362" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Vector</text>
+<text x="46" y="388" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">journald ve konteynerler</text>
+<text x="46" y="408" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#344F5C">Yerel arabellek ve filtre</text>
+<rect x="410" y="306" width="275" height="112" rx="12" fill="#F5F2FA" stroke="#766590" stroke-width="2"/>
+<text x="426" y="331" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#766590">GÜNLÜK DEPOSU</text>
+<text x="426" y="362" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Loki OSS</text>
+<text x="426" y="388" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">Hizmet ve zamana göre ara</text>
+<rect x="790" y="306" width="275" height="112" rx="12" fill="#EDF6F4" stroke="#327265" stroke-width="2"/>
+<text x="806" y="331" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#327265">İŞLETİM EKİBİ</text>
+<text x="806" y="362" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Grafana OSS</text>
+<text x="806" y="388" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">Metrik, günlük, iz ve zaman</text>
+<text x="806" y="408" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#344F5C">Yalnız altyapı işletim rolü</text>
+<rect x="30" y="508" width="275" height="112" rx="12" fill="#EEF4FC" stroke="#476E9F" stroke-width="2"/>
+<text x="46" y="533" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#476E9F">İZ KAYNAKLARI</text>
+<text x="46" y="564" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">OpenTelemetry</text>
+<text x="46" y="590" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">Python ve Rust SDK</text>
+<text x="46" y="610" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#344F5C">Collector üzerinden izler</text>
+<rect x="410" y="508" width="275" height="112" rx="12" fill="#F5F2FA" stroke="#766590" stroke-width="2"/>
+<text x="426" y="533" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#766590">İZ DEPOSU</text>
+<text x="426" y="564" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Tempo OSS</text>
+<text x="426" y="590" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">trace_id ile istek zinciri</text>
+<rect x="790" y="508" width="275" height="112" rx="12" fill="#FEF2E5" stroke="#996327" stroke-width="2"/>
+<text x="806" y="533" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#996327">İKİNCİ SUNUCU</text>
+<text x="806" y="564" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Kalp atışı denetçisi</text>
+<text x="806" y="590" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">Test posta kutusunu izler</text>
+<text x="806" y="610" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#344F5C">Bağımsız arıza alanı</text>
+<rect x="790" y="682" width="275" height="112" rx="12" fill="#FEF2E5" stroke="#996327" stroke-width="2"/>
+<text x="806" y="707" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#996327">YEDEK BİLDİRİM</text>
+<text x="806" y="738" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Ayrı posta yolu</text>
+<text x="806" y="764" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">Nöbetçi ve yerel kayıt</text>
+<rect x="30" y="682" width="655" height="112" rx="12" fill="#F1F3F5" stroke="#596D76" stroke-width="2"/>
+<text x="46" y="712" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#153B51">Tesis yöneticisinin görünümü</text>
+<text x="46" y="746" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" fill="#153B51">yont.io API, tesis iznini her özet sorgusunda uygular.</text>
+<text x="46" y="774" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="19" font-weight="400" fill="#153B51">System, eksik aralığı ve abonenin ne kadar geride kaldığını gösterir.</text>
+<text x="30" y="822" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#445D69">Kesikli çizgi, ana uyarı zincirinden ikinci sunucuya ulaşması beklenen kalp atışını gösterir.</text>
+</svg>

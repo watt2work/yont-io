@@ -1,0 +1,11 @@
+#!/bin/sh
+# Install script lockfiles into project-owned environments. Services survive package-cache cleanup.
+set -eu
+cd "$(dirname "$0")/../.."
+for name in fixture relay; do
+    if [ "$name" = fixture ]; then script=ops/fixtures/opcua.py; else script=ops/relay.py; fi
+    dest=ops/.local/venv-$name
+    [ -x "$dest/bin/python" ] || uv venv --python 3.12 "$dest"
+    uv export --script "$script" --frozen -o "ops/.local/$name.requirements" >/dev/null
+    uv pip sync --link-mode copy --python "$dest/bin/python" --require-hashes "ops/.local/$name.requirements"
+done

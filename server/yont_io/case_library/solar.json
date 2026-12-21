@@ -1,0 +1,639 @@
+[
+  {
+    "id": "PV-01",
+    "category": "electrical",
+    "evidence": "historian_pattern",
+    "tr": {
+      "title": "Dizi akımı akranlarının gerisinde",
+      "component": "PV dizisi, MPPT girişi ve ortak DC besleme",
+      "applicability": "Dizi bazında akım okunan, etkin portları tanımlı eviriciler. Benzer yönelim ve ışınım koşullarındaki dizileri, evirici çalışırken ve kısıtlama ile kırpılma dışındaki pencerelerde karşılaştırın.",
+      "symptom": "Tek bir dizinin akımı veya ortak beslemeye bağlı birkaç dizinin akımı akran medyanının altında kalır.",
+      "signals": [
+        "Dizi akımı",
+        "Düzlem ışınımı",
+        "Evirici DC gücü",
+        "Evirici AC gücü",
+        "Aktif güç sınırı"
+      ],
+      "method": "Dizi akımını uygun akran medyanına bölün. Oran düşüşünün süresini, aynı beslemeye bağlı dizilerin eşzamanlılığını ve devre dışı kalmış paralel kol payıyla uyumunu inceleyin.",
+      "test": "Tek port düşüşü, paralel kol kaybı, ortak besleme düşüşü ve DC üretim sürerken sıfır okuyan bir kanalı etiketli tekrar oynatımla ayırın.",
+      "interpretation": "Tekil kalıcı düşüş dizi arızasıyla, belirgin kesirli kademe paralel kol veya sigortayla, eşzamanlı düşüş ortak beslemeyle uyumludur. Üretim sürerken sıfır okuma ölçüm doğrulaması gerektirir.",
+      "gap": "Port–dizi ve ortak besleme eşlemesi, akım ölçeği ile etkin ve boş giriş ayrımı doğrulanmalı. Bazı ekipmanlarda dizi serisi kesik.",
+      "value": "Arızalı dizi adayını, etkilenen port sayısını ve düşük akım süresini belirleyerek saha kontrolünü daraltır."
+    },
+    "en": {
+      "title": "String current trails comparable peers",
+      "component": "PV string, MPPT input and shared DC feed",
+      "applicability": "Use inverters with string-level current and a known active-port map. Compare strings with similar orientation and irradiance while the inverter is generating outside curtailment and clipping.",
+      "symptom": "One string, or a group on a shared feed, stays below the peer median current.",
+      "signals": [
+        "String current",
+        "Plane-of-array irradiance",
+        "Inverter DC power",
+        "Inverter AC power",
+        "Active power limit"
+      ],
+      "method": "Divide string current by the matched peer median. Check how long the ratio remains low, whether strings on a common feed fall together, and whether the drop matches the share of a lost parallel branch.",
+      "test": "Replay labeled single-port undercurrent, parallel-branch loss, shared-feed drops and a zero reading during sustained DC generation.",
+      "interpretation": "An isolated persistent drop supports a string fault hypothesis. Fractional steps suggest branch or fuse loss, and synchronized drops suggest a shared feed. A zero reading during generation calls for a measurement check.",
+      "gap": "Verify port-to-string and shared-feed mapping, current scaling and active versus spare ports. String history is interrupted on some equipment.",
+      "value": "Report candidate strings, affected port count and undercurrent duration to focus inspection."
+    },
+    "readiness": "available"
+  },
+  {
+    "id": "PV-02",
+    "category": "performance",
+    "evidence": "signal_inventory",
+    "tr": {
+      "title": "Düşük güneş açısında tekrarlayan dizi gölgesi",
+      "component": "Dizi alanı ve yakın gölge kaynakları",
+      "applicability": "Dizi akımı ve düzlem ışınımı birlikte gelen sahalar. Dizi yönelimi ve sıra geometrisi benzer akranları seçin, düşük güneş açılı pencereleri gündüzün geri kalanından ayrı değerlendirin.",
+      "symptom": "Aynı dizi sabah akranlarından geç üretime başlar veya akşam onlardan erken düşer.",
+      "signals": [
+        "Dizi akımı",
+        "Akran dizi akımı",
+        "Düzlem ışınımı",
+        "Ölçüm zamanı"
+      ],
+      "method": "Akran-normalize akım profilinde günün başına veya sonuna bitişik kısa düşüşleri bulun. Desenin güneş konumuyla kaymasını ve öğlen toparlanmasını izleyin.",
+      "test": "Birden fazla açık günün eğrilerini güneş konumunda hizalayın. Tekrarlayan kenar düşüşlerini gün ortasında süren veya giderek uzayan akım kaybıyla karşılaştırın.",
+      "interpretation": "Kısa, tekrarlayan ve gün içinde toparlanan düşüş geometrik gölgeyle uyumludur. Öğlene taşan düşüş, kalıcı gölge veya dizi arızası incelemesine gider.",
+      "gap": "Engel ve bitki örtüsü kaydı ile yerinde görüş doğrulaması eksik olabilir. Kenar düşüşlerinin haftalık süre eğilimi tutulmalı.",
+      "value": "Gölgeye bağlanabilecek dakika ve enerji kaybını ölçer, gereksiz dizi arızası uyarılarını azaltmayı hedefler."
+    },
+    "en": {
+      "title": "Recurring string shading at low sun angles",
+      "component": "PV string field and nearby obstructions",
+      "applicability": "Use synchronized string current and plane-of-array irradiance. Select peers with comparable orientation and row geometry, then review low-sun windows separately from the rest of daylight.",
+      "symptom": "The same string starts later than its peers in the morning or loses current sooner in the evening.",
+      "signals": [
+        "String current",
+        "Peer string current",
+        "Plane-of-array irradiance",
+        "Measurement timestamp"
+      ],
+      "method": "Find short current deficits touching the beginning or end of the daylight profile relative to peers. Track movement with solar geometry and test for midday recovery.",
+      "test": "Align multiple clear-day profiles by solar position. Compare recurring edge deficits with losses that persist at midday or lengthen over successive days.",
+      "interpretation": "A short recurring deficit with daytime recovery is consistent with geometric shading. A deficit extending into midday warrants checking persistent obstruction or a string fault.",
+      "gap": "An obstruction and vegetation record or a field sightline inspection may be missing. Keep a weekly trend of edge-deficit duration.",
+      "value": "Quantify affected minutes and plausible shade loss to reduce unnecessary string-fault flags."
+    },
+    "readiness": "available"
+  },
+  {
+    "id": "PV-03",
+    "category": "performance",
+    "evidence": "partial_coverage",
+    "tr": {
+      "title": "Kirlenme kaybı ile dizi arızasını ayırma",
+      "component": "Modül yüzeyi, temiz referans ve yıkama takibi",
+      "applicability": "Işınım ve dizi akımı kaydı olan, temiz referans dönemi tanımlanabilen diziler. Kısıtlı ve düşük ışınımlı aralıkları karşılaştırma dışında tutun.",
+      "symptom": "Işınıma göre beklenen üretimden fark günler boyunca büyür veya bir günde aniden artar.",
+      "signals": [
+        "Dizi akımı",
+        "Düzlem ışınımı",
+        "Aktif güç sınırı",
+        "Temizlik kaydı",
+        "Yağış kaydı",
+        "Kirlenme referansı"
+      ],
+      "method": "Belgelenmiş temiz dönemde ışınım–akım referansı kurun. Günlük kaybı toplam ölçülen ve beklenen akımdan hesaplayın, akranları ve yıkama ya da yağış öncesi ve sonrası pencereleri karşılaştırın.",
+      "test": "Kayıtlı yıkama sonrasında toparlanan kaybı, temizlik olmadan oluşan ani düşüşle ve temizlikten sonra süren kayıpla karşılaştırın.",
+      "interpretation": "Yavaş birikim ve temizliğe eşlik eden toparlanma kirlenmeyi destekler. Tekil ani düşüşte dizi arızası, temizliğe rağmen süren kayıpta gölge veya yaşlanma incelenir.",
+      "gap": "Temizlik, yağış ve bağımsız kirlenme referansları her kapsamda bulunmuyor. Varsayılan kayıp oranını temiz dönem veya saha kaydıyla doğrulayın.",
+      "value": "Yıkama öncesi ve sonrası kayıp farkını ve geri kazanılabilecek üretimi tahmin etmeye yardım eder."
+    },
+    "en": {
+      "title": "Separating module soiling from string faults",
+      "component": "Module surface, clean reference and cleaning records",
+      "applicability": "Use strings with irradiance and current history for which a clean baseline can be identified. Exclude curtailed and low-irradiance intervals from comparison.",
+      "symptom": "The gap from irradiance-adjusted production grows across days or increases in a single step.",
+      "signals": [
+        "String current",
+        "Plane-of-array irradiance",
+        "Active power limit",
+        "Cleaning record",
+        "Rainfall record",
+        "Soiling reference"
+      ],
+      "method": "Fit an irradiance-to-current reference during a documented clean period. Calculate daily loss from summed measured and expected current, then compare peers and periods before and after cleaning or rain.",
+      "test": "Compare recovery after logged cleaning with abrupt loss outside cleaning periods and loss that persists after cleaning.",
+      "interpretation": "Gradual loss with cleaning-related recovery supports soiling. An isolated sudden drop suggests checking string health. Persistent loss after cleaning calls for a shading or aging review.",
+      "gap": "Cleaning, rainfall and independent soiling references are available only in some scopes. Confirm any assumed loss against a known clean period or field records.",
+      "value": "Estimate pre-to-post cleaning loss change and potentially recoverable generation."
+    },
+    "readiness": "partial"
+  },
+  {
+    "id": "PV-04",
+    "category": "operations",
+    "evidence": "signal_inventory",
+    "tr": {
+      "title": "Gündüz evirici üretim kesintisi",
+      "component": "Evirici, besleme bölümü ve tesis bağlantısı",
+      "applicability": "Gün ışığında akranların üretim yaptığı ve güç zaman serilerinin sağlıklı geldiği pencereler. Kısıtlama ve kırpılma olasılığını güç sınırı verisiyle inceleyin.",
+      "symptom": "Bir eviricinin AC gücü düşerken akranları üretimde kalır veya aynı elektrik bölümündeki bir grup eşzamanlı üretim kaybeder.",
+      "signals": [
+        "Evirici AC gücü",
+        "Akran AC gücü",
+        "Düzlem ışınımı",
+        "Aktif güç sınırı",
+        "Evirici çalışma durumu"
+      ],
+      "method": "Gücü ışınım ve akran davranışıyla karşılaştırıp kesintinin başlangıç, bitiş ve ekipman kapsamını çıkarın. Eşzamanlı olayları elektriksel bölüm haritasında gruplayın. Etkilenen eviricilerin anma güçlerini toplayarak bölüm kapasitesinin hangi payının devre dışı kaldığını hesaplayın.",
+      "test": "Gündüz tek evirici duruşunu, bölüm geneli kesintiyi, geceyi ve sıfır limitli üretim komutunu etiketli zaman pencerelerinde karşılaştırın.",
+      "interpretation": "Tekil duruş yerel evirici incelemesine, aynı bölümde eşzamanlı duruş ortak besleme incelemesine yönlendirir. Duruş nedenini durum kayıtları, limit ve işletme kaydıyla doğrulayın.",
+      "gap": "Durum kelimesi ayrı bir veri kaynağında bulunabilir. Güç serisi eksik bölümlerde olay kapsamı belirsiz kalır. Kod sözlüğü ve duruş kaydı gerekir.",
+      "value": "Duruş başlangıcını, süresini ve etkilenen ekipman kapsamını ölçerek emreamadelik incelemesini destekler."
+    },
+    "en": {
+      "title": "Daytime inverter production loss",
+      "component": "Inverter, electrical section and plant connection",
+      "applicability": "Use daylight intervals when peers are producing and power telemetry is healthy. Review the power command for curtailment and check for clipping.",
+      "symptom": "One inverter loses AC production while its peers continue, or several units in a common electrical section fall together.",
+      "signals": [
+        "Inverter AC power",
+        "Peer AC power",
+        "Plane-of-array irradiance",
+        "Active power limit",
+        "Inverter operating status"
+      ],
+      "method": "Compare output with irradiance and peers to establish start, end and equipment scope. Group concurrent outages by the electrical section map. Sum the affected inverters’ rated powers to estimate the share of section capacity out of service.",
+      "test": "Compare labeled single-inverter loss, section-wide loss, nighttime and a zero-limit generation command.",
+      "interpretation": "An isolated event points to local inverter investigation. Concurrent unit losses in one section suggest a shared feed. Cross-check status, limit and operations records to establish cause.",
+      "gap": "Status words may reside in a separate historian. Missing power history leaves outage scope uncertain. A code dictionary and outage log are needed.",
+      "value": "Measure downtime start, duration and equipment scope for availability review."
+    },
+    "readiness": "available"
+  },
+  {
+    "id": "PV-05",
+    "category": "control",
+    "evidence": "partial_coverage",
+    "tr": {
+      "title": "Güç platosu, kısıtlama ve kırpılma ayrımı",
+      "component": "Evirici aktif güç kontrolü ve AC anma gücü",
+      "applicability": "Gündüz için ölçeği doğrulanmış güç sınırı ve evirici AC anma gücü gerekir. Yüzde, oran ve mutlak güç komutlarını ortak birime dönüştürün.",
+      "symptom": "Işınım artarken AC güç düz bir çizgide kalır ya da üretim sıfıra yaklaşır.",
+      "signals": [
+        "Evirici AC gücü",
+        "Aktif güç komutu",
+        "AC anma gücü",
+        "Düzlem ışınımı",
+        "Kısıtlama talimatı"
+      ],
+      "method": "AC güç platosunu zaman uyumlu komutla ve anma gücüyle karşılaştırın. Birbirini doğrulamayan komut ve gerçekleşen güç değerlerini ayrı işaretleyin.",
+      "test": "Değişen komutu izleyen üretim, anma gücünde doygunluk, sıfır komut ve komut düşmeden görülen güç kesintisini etiketli örneklerde sınayın.",
+      "interpretation": "Düşürülmüş komutu izleyen güç kısıtlamayla, anma çevresindeki plato kırpılmayla uyumludur. Üretim beklenirken açıklanamayan sıfır güç duruş incelemesine gider.",
+      "gap": "Bazı ekipmanlarda geçerli komut serisi ya da anma bilgisi bulunmuyor. Sabit durum alanları, komut ölçeği ve talimat kaydı doğrulanmalı.",
+      "value": "Kısıtlama ve tasarım kırpılmasına ait süre ve enerji kaybını ayrı ayrı tahmin ederek duruş sınıflamasını iyileştirir."
+    },
+    "en": {
+      "title": "Distinguishing curtailment, clipping and lost output",
+      "component": "Inverter active-power control and AC rating",
+      "applicability": "Requires a validated limit scale and AC rating for daylight assessment. Normalize percentage, ratio and absolute-power commands to a common basis.",
+      "symptom": "AC output flattens as irradiance rises, or generation drops close to zero.",
+      "signals": [
+        "Inverter AC power",
+        "Active power command",
+        "AC rating",
+        "Plane-of-array irradiance",
+        "Curtailment instruction"
+      ],
+      "method": "Compare the output plateau with the time-aligned command and AC rating. Flag command-versus-output contradictions.",
+      "test": "Review labeled examples of output following a changing limit, saturation near rating, a zero command and a power drop without a corresponding command change.",
+      "interpretation": "Tracking a reduced limit supports curtailment. A plateau near rating is consistent with clipping. Unexplained zero output during expected generation warrants outage investigation.",
+      "gap": "Some equipment lacks a usable command or rating. Verify fixed status fields, command scaling and instruction records.",
+      "value": "Estimate duration and energy loss for curtailment and clipping separately to improve outage classification."
+    },
+    "readiness": "partial"
+  },
+  {
+    "id": "PV-06",
+    "category": "performance",
+    "evidence": "partial_coverage",
+    "tr": {
+      "title": "Evirici dönüşüm verimi düşüyor",
+      "component": "Eviricinin DC–AC dönüşüm katı",
+      "applicability": "Aynı zaman tabanında güvenilir DC giriş ve AC çıkış gücü ölçülen eviriciler. Benzer yük ve sıcaklık rejimlerini karşılaştırın, kısıtlı pencereleri ayırın.",
+      "symptom": "Bir evirici benzer DC girişe sahip akranlarından daha az AC güç verir.",
+      "signals": [
+        "Toplam DC güç",
+        "AC çıkış gücü",
+        "Evirici iç sıcaklığı",
+        "Aktif güç sınırı"
+      ],
+      "method": "Kararlı üretim pencerelerinde AC/DC oranını hesaplayıp yük dilimi ve akran medyanına göre sapmayı izleyin. Her iki güç kanalını ortak birime normalleştirin.",
+      "test": "Bilinen sağlıklı yük dilimlerinde oranı doğrulayın. Tekil verim kaybını bütün cihazları etkileyen ortak güç ölçeği kaymasıyla karşılaştırın.",
+      "interpretation": "Yalnız bir cihazda kalan düşüş, soğutma ya da güç katı incelemesine alınır. Ortak kademe önce DC ve AC ölçüm ölçeğiyle sınanır.",
+      "gap": "Bazı bölümlerde DC giriş gücü kaydı eksik. Cihaza özgü verim eğrisi ile kanal birim ve ölçek kayıtları gerekli.",
+      "value": "Akrana göre verim açığını ve olası dönüşüm kaybını benzer çalışma koşullarında ölçer.",
+      "chart": "Şematik karşılaştırmada bir eviricinin dönüşüm verimi akran kümesinin altında kalıyor. Aynı DC yük dilimindeki değerler karşılaştırmayı daha anlamlı kılar."
+    },
+    "en": {
+      "title": "Inverter conversion efficiency is declining",
+      "component": "Inverter DC-to-AC conversion stage",
+      "applicability": "Use reliable, synchronized DC input and AC output power. Compare similar load and temperature regimes and isolate curtailed periods.",
+      "symptom": "One inverter delivers less AC output than peers with comparable DC input.",
+      "signals": [
+        "Total DC input power",
+        "AC output power",
+        "Internal inverter temperature",
+        "Active power limit"
+      ],
+      "method": "Calculate AC/DC during stable generation and track the gap by load bin relative to the peer median. Normalize both power channels to consistent units.",
+      "test": "Confirm the ratio in healthy load ranges. Compare isolated conversion loss with a shared power-scale change affecting multiple units.",
+      "interpretation": "A deficit limited to one unit supports checking cooling or the power stage. A shared step calls for a DC and AC scaling check first.",
+      "gap": "Some sections lack DC power data. Equipment efficiency curves and verified channel units and scaling are needed.",
+      "value": "Measure the peer-relative efficiency gap and potential conversion loss under comparable conditions.",
+      "chart": "In the illustrated comparison, one inverter’s conversion efficiency falls below the peer group. Comparing equal DC load bands helps interpret the gap."
+    },
+    "readiness": "partial"
+  },
+  {
+    "id": "PV-07",
+    "category": "thermal",
+    "evidence": "signal_inventory",
+    "tr": {
+      "title": "Eviricide sıcaklığa bağlı güç düşürme",
+      "component": "Evirici iç soğutması ve ısıl güç sınırı",
+      "applicability": "İç sıcaklık ve AC güç aynı anda izlenebiliyorsa benzer yükteki eviricileri karşılaştırın. Ortak sıcak hava etkisi için güvenilir ortam sıcaklığı veya uygun akran grubu gerekir.",
+      "symptom": "Eviricinin iç sıcaklığı yükselirken AC gücü düşer.",
+      "signals": [
+        "Evirici iç sıcaklığı",
+        "AC çıkış gücü",
+        "Ortam sıcaklığı",
+        "Düzlem ışınımı",
+        "Aktif güç sınırı",
+        "Soğutma durumu"
+      ],
+      "method": "Önerilen inceleme kapsamında güç ve sıcaklık sapmalarını akranlara göre zaman uyumlu izleyin. Güç düşüşünün başlangıcını cihaza özgü sıcaklık–güç eğrisiyle karşılaştırın.",
+      "test": "Tek eviricinin ısındığı, sıcak havada akranların birlikte düşürdüğü ve iç sıcaklık normal kaldığı halde gücün düşük olduğu pencereleri ayırın.",
+      "interpretation": "Isınma tek cihazda belirginse fan veya hava yolu incelemesi gerekir. Birlikte ısınma ortak çevresel sınırla uyumludur. Isıl iz yoksa limit ve dönüşüm verimi incelenir.",
+      "gap": "Cihaza özgü güç düşürme eğrisi ve güvenilir ortam sensörü gerekli. Meteoroloji cihazının gövde sıcaklığı, evirici veya ortam sıcaklığı yerine kullanılmamalı.",
+      "value": "Isıya bağlanabilecek güç düşüşü süre ve enerjisini tahmin ederek soğutma bakımını önceliklendirmeye yardım eder."
+    },
+    "en": {
+      "title": "Temperature-related inverter derating",
+      "component": "Internal inverter cooling and thermal power limit",
+      "applicability": "Compare similarly loaded inverters with synchronized internal temperature and AC power. A reliable ambient sensor or a matched peer group is needed to identify shared heat exposure.",
+      "symptom": "AC output falls as inverter internal temperature rises.",
+      "signals": [
+        "Internal inverter temperature",
+        "AC output power",
+        "Ambient temperature",
+        "Plane-of-array irradiance",
+        "Active power limit",
+        "Cooling status"
+      ],
+      "method": "For the proposed review, track synchronized temperature and power departures from comparable peers. Compare the start of reduced output with the equipment-specific derating curve.",
+      "test": "Compare single-unit overheating, shared derating in hot weather and low output with normal inverter temperature.",
+      "interpretation": "An isolated hot inverter warrants fan or airflow inspection. Shared heating is consistent with an environmental limit. Without a thermal signature, check command limits and conversion efficiency.",
+      "gap": "The equipment-specific thermal curve and valid ambient readings are needed. Weather instrument housing temperature has a different measurement purpose.",
+      "value": "Estimate duration and energy associated with thermal derating to prioritize cooling maintenance."
+    },
+    "readiness": "available"
+  },
+  {
+    "id": "PV-08",
+    "category": "electrical",
+    "evidence": "partial_coverage",
+    "tr": {
+      "title": "DC yalıtım zayıflaması ve ark belirtisi",
+      "component": "DC kablolama, konnektörler ve evirici koruması",
+      "applicability": "Yalıtım telemetrisi olan DC devreleri. Ark değerlendirmesi için ekipmana özgü ark olayı veya sayaç serisinin de geçerli olması gerekir.",
+      "symptom": "Toprağa karşı yalıtım göstergesi düşer, devreye giriş gecikebilir veya ark algılama sayacı artabilir.",
+      "signals": [
+        "Toprağa karşı yalıtım",
+        "Ark olay sayacı",
+        "Evirici başlatma durumu",
+        "Ortam nemi",
+        "Düzlem ışınımı"
+      ],
+      "method": "Yalıtımın gün içi toparlanma biçimini cihaza uygun sınırlarla inceleyin. Ark sayacı artışını ve evirici başlatma engelini ayrı olaylar olarak ilişkilendirin.",
+      "test": "Nemle geçici düşüş, kalıcı düşük yalıtım, sayaç artışı ve sayaç sıfırlaması için etiketlenmiş kayıtları tekrar oynatın.",
+      "interpretation": "Gün içi toparlanan düşüş nemle, kalıcı düşük değer DC kablo veya konnektör sorunu ile uyumludur. Ark algılaması ayrı ve öncelikli güvenlik incelemesi gerektirir.",
+      "gap": "Bazı ekipmanlarda yalıtım veya ark sayacı alanı boş. Korumaya özgü sınırlar, sayaç anlamı ve olay kayıtları doğrulanmalı.",
+      "value": "Düşük yalıtım süresi ile doğrulanmış ark sayacı artışını belirleyerek bakım incelemesine somut kanıt sağlar."
+    },
+    "en": {
+      "title": "Weak DC insulation and arc indicators",
+      "component": "DC wiring, connectors and inverter protection",
+      "applicability": "Use DC circuits with valid insulation telemetry. Arc assessment also requires a verified equipment arc event or counter series.",
+      "symptom": "The ground-insulation indicator drops, startup may be delayed, or the arc-detection counter increases.",
+      "signals": [
+        "Insulation to ground",
+        "Arc event counter",
+        "Inverter startup status",
+        "Ambient humidity",
+        "Plane-of-array irradiance"
+      ],
+      "method": "Compare intraday insulation recovery with equipment-specific limits. Correlate arc counter increments and blocked inverter starts as separate evidence.",
+      "test": "Replay labeled records for temporary humidity-related deterioration, a persistent insulation loss, an arc counter increment and a counter reset.",
+      "interpretation": "Recovery through the day is consistent with moisture. Persistent low insulation suggests DC cabling or connectors. An arc indication calls for a separate prioritized safety review.",
+      "gap": "Some equipment has no useful insulation or arc counter signal. Verify protection settings, counter semantics and event records.",
+      "value": "Measure persistent low-insulation duration and confirmed arc counter increments to support maintenance triage."
+    },
+    "readiness": "partial"
+  },
+  {
+    "id": "PV-09",
+    "category": "instrumentation",
+    "evidence": "quality_review",
+    "tr": {
+      "title": "Düzlem ışınımı ölçümünün güvenilirliği",
+      "component": "Piranometreler ve meteoroloji zaman tabanı",
+      "applicability": "Düzlem, yönelim ve ön ya da arka yüz eşlemesi bilinen sensörler. İkili karşılaştırma için aynı düzleme bakan, eşzamanlı ve geçerli iki kanal gerekir.",
+      "symptom": "Işınım kanalları ayrışır, açık gökyüzü sınırını aşar, gün içi zamanlaması kayar veya sabit değer tekrarlar.",
+      "signals": [
+        "Düzlem ışınımı",
+        "Akran ışınımı",
+        "Açık gökyüzü referansı",
+        "Ölçüm zamanı",
+        "Veri kalite durumu"
+      ],
+      "method": "Aynı düzlem sensörleri arasındaki farkı, açık gökyüzü zarfına taşmayı, eğri zaman kaymasını ve donmuş ölçümü ayrı ölçün. Kalite kontrolünden geçmeyen pencereleri kayıp ayrıştırmasından çıkarın.",
+      "test": "Temiz ve hizalı sensör günlerini sapma, saat kayması, sabit okuma ve yanlış düzlem eşlemesi örnekleriyle karşılaştırın.",
+      "interpretation": "Akran ayrışması kirlenme ya da yönelim farkına, aşım kalibrasyon veya ölçeğe, tutarlı faz kayması saat sapmasına işaret edebilir. Düzlemler farklıysa eşleşme önce doğrulanır.",
+      "gap": "Bazı meteoroloji serileri kesik veya düşük kaliteli. Yatay ışınım etiketi eşlenmeyebilir. Sensör konumu, düzlemi ve kalibrasyonu belgelenmeli.",
+      "value": "Güvenilir ışınım pencerelerinin oranını ve hatalı ölçümün etkilediği üretim tahmini kapsamını ölçer."
+    },
+    "en": {
+      "title": "Reliability of plane-of-array irradiance",
+      "component": "Pyranometers and weather-station timebase",
+      "applicability": "Use sensors with known plane, orientation and front- or back-side mapping. Pair checks require synchronized, valid sensors measuring the same plane.",
+      "symptom": "Irradiance channels disagree, exceed the clear-sky envelope, shift in time or repeat a fixed value.",
+      "signals": [
+        "Plane-of-array irradiance",
+        "Peer irradiance",
+        "Clear-sky reference",
+        "Measurement timestamp",
+        "Data quality state"
+      ],
+      "method": "Measure same-plane disagreement, clear-sky exceedance, curve timing shifts and frozen readings. Exclude failed windows from detailed loss allocation and report coverage.",
+      "test": "Compare clear-day data from clean aligned sensors with disagreement, time shift, frozen reading and wrong-plane examples.",
+      "interpretation": "Peer disagreement may indicate contamination or orientation, exceedance may indicate calibration or scaling, and consistent phase shift may indicate clock drift. Verify plane mapping first.",
+      "gap": "Some weather series are interrupted or unreliable. Horizontal irradiance may be unmapped. Sensor location, plane and calibration need documentation.",
+      "value": "Quantify valid irradiance coverage and the share of production estimates affected by suspect inputs."
+    },
+    "readiness": "partial"
+  },
+  {
+    "id": "PV-10",
+    "category": "instrumentation",
+    "evidence": "repair_required",
+    "tr": {
+      "title": "Modül sıcaklığı sensörü temsil etmiyor",
+      "component": "PV modül sıcaklığı sensörü ve montaj yeri",
+      "applicability": "Doğrudan sensör okumasını yalnız temsil ettiği modül, yüzey ve montaj yeri doğrulanınca kullanın. Alternatif ısıl model için ışınım, ortam sıcaklığı ve mümkünse rüzgâr gerekir.",
+      "symptom": "Güçlü ışınımda modül sıcaklığı ortam sıcaklığına yakın kalır, ısıl modelden belirgin ayrışır veya hiç ölçülmez.",
+      "signals": [
+        "Modül sıcaklığı",
+        "Ortam sıcaklığı",
+        "Düzlem ışınımı",
+        "Rüzgâr hızı",
+        "Modül sensörü kalite durumu"
+      ],
+      "method": "Yüksek ışınımlı pencerelerde ölçüm ile montaja uygun ısıl model farkını inceleyin. Model tahminine başvurulan pencereleri etiketleyin ve sensör montajını doğrulayın.",
+      "test": "Montajı doğrulanmış referansla gölgeli veya gevşek montaj şüphesi olan okumaları karşılaştırın. Sensör arızası ve eksik ölçümde tahmin kaynağının nasıl işaretlendiğini sınayın.",
+      "interpretation": "Ortamı izleyen hatalı profil yanlış montaj veya yanlış kanal ihtimalini doğurur. Meteoroloji cihazı gövde sıcaklığının ölçüm noktası ayrıdır.",
+      "gap": "Modül sensörü bazı ekipmanlarda yok veya montaj yeri belirsiz. Montaj fotoğrafı, kanal eşlemesi ve geçerli meteoroloji verisi gerekli.",
+      "value": "Sıcaklık kaynaklı kayıp payına duyulan güveni ve sensör doğrulaması gerektiren pencere sayısını ölçmeye yardım eder."
+    },
+    "en": {
+      "title": "Module temperature sensor is unrepresentative",
+      "component": "PV module temperature sensor and mounting location",
+      "applicability": "Use direct readings when the representative module, surface and mounting location are verified. A thermal fallback needs irradiance, ambient temperature and preferably wind speed.",
+      "symptom": "In strong irradiance, the module reading stays near ambient temperature, departs substantially from the thermal estimate or is unavailable.",
+      "signals": [
+        "Module temperature",
+        "Ambient temperature",
+        "Plane-of-array irradiance",
+        "Wind speed",
+        "Module sensor quality state"
+      ],
+      "method": "Check the measured-to-modeled temperature difference under strong irradiance using a mounting-specific model. Mark model-derived intervals and verify sensor placement.",
+      "test": "Compare a verified reference mounting with suspected shade or loose contact. Check how estimated values are marked during sensor failure or unavailability.",
+      "interpretation": "A trace following ambient points to placement or channel mapping. Weather instrument housing temperature describes a different measurement location.",
+      "gap": "Some equipment lacks a module sensor or a known mounting location. Mounting evidence, channel mapping and valid weather inputs are needed.",
+      "value": "Estimate the confidence of thermal-loss allocation and count windows needing sensor verification."
+    },
+    "readiness": "repair"
+  },
+  {
+    "id": "PV-11",
+    "category": "electrical",
+    "evidence": "partial_coverage",
+    "tr": {
+      "title": "Evirici toplamı ile bağlantı sayacı ayrışıyor",
+      "component": "AC toplama hattı, trafo ve bağlantı noktası sayacı",
+      "applicability": "Eviriciler ve sayaç aynı elektriksel sınırı kapsamalı. Kayıt zamanları, güç birimi, ihracat işareti ve olası yardımcı tüketimler uyumlu olmalı.",
+      "symptom": "Eviricilerin toplam AC gücü ile bağlantı noktasındaki sayaç gücü arasındaki fark büyür veya aniden oran değiştirir.",
+      "signals": [
+        "Evirici AC gücü",
+        "Bağlantı noktası gücü",
+        "Bağlantı noktası enerjisi",
+        "Ölçüm zamanı",
+        "Trafo çalışma durumu"
+      ],
+      "method": "Önerilen inceleme kapsamında eşzamanlı evirici toplamı ile işareti doğrulanmış sayaç gücü arasındaki kalanı hesaplayın. Yüke bağlı kayıp ve boşta kaybı ayrı referanslayın.",
+      "test": "Normal yük eğrisi, yavaş kayıp artışı, sayaç işaret dönüşü, birim sıçraması ve eksik evirici verisi örneklerinde kalanı inceleyin.",
+      "interpretation": "Yükle değişen kalıcı artış hat veya trafo incelemesine, ani oran adımı sayaç ölçeğine, ters işaret yön sözleşmesine işaret eder.",
+      "gap": "Bazı bağlantı noktası sayaçları tanımlı ancak değer üretmiyor. Bağlantı haritası, nominal trafo kayıpları ve sayaç işareti doğrulanmalı.",
+      "value": "Evirici–sayaç enerji mutabakat farkını ölçer ve muhtemel teknik kaybı ölçüm sorunu adayından ayırmaya yardım eder."
+    },
+    "en": {
+      "title": "Inverter total and connection meter diverge",
+      "component": "AC collector circuit, transformer and connection-point meter",
+      "applicability": "The inverter fleet and meter must cover the same electrical boundary. Align timestamps, power units, export sign and any auxiliary loads.",
+      "symptom": "The residual between total inverter AC power and connection-meter power increases or changes abruptly by a fixed ratio.",
+      "signals": [
+        "Inverter AC power",
+        "Connection-point power",
+        "Connection-point energy",
+        "Measurement timestamp",
+        "Transformer status"
+      ],
+      "method": "For the proposed review, compute the residual between synchronized inverter output and sign-normalized meter power. Establish separate baselines for load-related and no-load losses.",
+      "test": "Compare normal load curves with gradual loss growth, reversed meter sign, a scale step and incomplete inverter coverage.",
+      "interpretation": "Persistent load-related growth warrants checking the collector circuit or transformer. Abrupt proportional change suggests scale, and reversed sign points to the export convention.",
+      "gap": "Some provisioned connection-meter signals have no usable readings. Verify electrical mapping, transformer loss data and meter sign.",
+      "value": "Measure the generation-to-meter reconciliation gap and prioritize likely technical losses for review."
+    },
+    "readiness": "partial"
+  },
+  {
+    "id": "PV-12",
+    "category": "quality",
+    "evidence": "repair_required",
+    "tr": {
+      "title": "GES telemetrisinde akış kesintisi",
+      "component": "Saha veri kaydedicisi, haberleşme ve historian akışı",
+      "applicability": "Yalnız devredeki kanalları, kaynağın belgelenmiş raporlama aralığı ve varlık kapsamına göre değerlendirin. Seyrek ve olay bazlı sinyaller farklı kapsama kuralları ister.",
+      "symptom": "Bir saha, evirici grubu veya sinyal ailesi beklenen zamanda yeni ölçüm göndermez.",
+      "signals": [
+        "Son ölçüm zamanı",
+        "Beklenen örnek aralığı",
+        "Alınan örnek sayısı",
+        "Haberleşme durumu",
+        "Ekipman AC gücü"
+      ],
+      "method": "Varlık ve sinyal ailesi bazında beklenen ile alınan örneği karşılaştırın. Son örnek zamanını ve birlikte sessizleşen bölgeleri izleyin.",
+      "test": "Tam akış kesintisini, tek bölümdeki kesintiyi, planlı seyrek raporlamayı ve boş portları etiketli zaman çizelgesinde ayırın.",
+      "interpretation": "Çok sayıda sinyalin birlikte kesilmesi ortak akışa, tek bir bölümün kesilmesi bölüm bağlantısına işaret edebilir. Okuma yoksa üretim durumu belirsiz kalır.",
+      "gap": "Beklenen kadans, etkin port listesi ve akış onarımının başlangıç ve kapanış bilgileri eksik olabilir.",
+      "value": "Etkilenen ekipman sayısını, veri erişim oranını ve kör kalınan süreyi ölçer.",
+      "chart": "Karşılaştırılan telemetri akışlarında düzenli, seyrek ve kesik kayıtlar bir arada görülüyor. Kullanılmayan girişleri ayırmak, eksik veri oranının yorumunu değiştiriyor."
+    },
+    "en": {
+      "title": "Missing solar telemetry flow",
+      "component": "Field logger, communications and historian feed",
+      "applicability": "Evaluate active channels against the documented source cadence and asset coverage. Sparse and event-driven points require their own completeness expectations.",
+      "symptom": "A facility, inverter group or signal family stops delivering readings when expected.",
+      "signals": [
+        "Latest measurement time",
+        "Expected reporting interval",
+        "Received sample count",
+        "Communications status",
+        "Equipment AC power"
+      ],
+      "method": "Compare expected and observed samples by asset and signal family. Track last received time and groups of points that go silent together.",
+      "test": "Compare complete stream loss, a missing electrical section, deliberately sparse reporting and unused ports on a labeled timeline.",
+      "interpretation": "Simultaneous loss across many points suggests a shared feed problem. A missing section points to its local path. Missing telemetry leaves production unknown.",
+      "gap": "Expected cadence, active channel inventory and incident start and recovery records may be incomplete.",
+      "value": "Quantify affected assets, reporting coverage and time without visibility.",
+      "chart": "The telemetry comparison includes regular, sparse and interrupted reporting. Separating unused inputs changes how the fraction of missing records is interpreted."
+    },
+    "readiness": "repair"
+  },
+  {
+    "id": "PV-13",
+    "category": "operations",
+    "evidence": "event_records",
+    "tr": {
+      "title": "Duruş kaydı ile telemetri uyuşmuyor",
+      "component": "Evirici duruş kaydı ve emreamadelik hesabı",
+      "applicability": "Aynı ekipman kimliği ve zaman dilimine eşlenebilen gündüz güç serisi, limit ve işletme duruş kaydı gerekir. Kapsam dışı süreler sözleşmeye göre yorumlanır.",
+      "symptom": "Güç verisi duruş gösterirken olay kaydı bulunmaz veya kayıttaki neden güç sınırıyla tutarsızdır.",
+      "signals": [
+        "Evirici AC gücü",
+        "Aktif güç sınırı",
+        "Düzlem ışınımı",
+        "Duruş aralığı",
+        "Duruş sınıfı"
+      ],
+      "method": "Telemetride aday gündüz duruşu aralığını bulun. Olay kaydıyla ekipman ve zaman örtüşmesini hesaplayın, kısıtlama ve arıza sınıfını limit kanıtına karşı inceleyin.",
+      "test": "Eşleşen arıza, kayıtsız duruş ve limit kaydıyla uyuşmayan kısıtlama örneklerini elle incelenmiş olay pencerelerinde sınayın.",
+      "interpretation": "Eksik eşleşme kayıt tamamlama adayıdır. Sınıf uyuşmazlığında emreamadelik hesabına alınacak düzeltmeyi talimat ve işletme gerekçesi belirler.",
+      "gap": "Duruş kayıtları düzenli akışta olmayabilir. Olay kimliği, saat dilimi, ekipman eşlemesi ve yerel emreamadelik sınıfları gerekli.",
+      "value": "Eşleşmeyen duruş süresi ve sınıf uyuşmazlığının zamana dayalı emreamadelik hesabına etkisi ölçülebilir."
+    },
+    "en": {
+      "title": "Outage records disagree with telemetry",
+      "component": "Inverter outage records and availability accounting",
+      "applicability": "Requires daylight power, limit and outage records joined by equipment and timebase. Interpret exclusions under the applicable availability rules.",
+      "symptom": "Power data indicates a daytime outage without a record, or the recorded class conflicts with limit telemetry.",
+      "signals": [
+        "Inverter AC power",
+        "Active power limit",
+        "Plane-of-array irradiance",
+        "Outage interval",
+        "Outage class"
+      ],
+      "method": "Identify candidate daytime interruptions. Join them to log entries by equipment and time overlap, and check reported curtailment or fault classifications against the limit evidence.",
+      "test": "Use manually adjudicated windows covering matched faults, unlogged downtime and a curtailment class inconsistent with limit data.",
+      "interpretation": "Unmatched downtime is a candidate for log completion. Classification disagreements need operating evidence and instruction review before changing availability calculations.",
+      "gap": "Outage records may arrive outside a regular feed. Event identity, time zone, asset mapping and local availability classes are needed.",
+      "value": "Measure unmatched outage duration and the effect of classification differences on time-based availability."
+    },
+    "readiness": "records_required"
+  },
+  {
+    "id": "PV-14",
+    "category": "operations",
+    "evidence": "missing_inputs",
+    "tr": {
+      "title": "Evirici duruşu için durum ve hata kodu kanıtı",
+      "component": "Evirici durum kelimesi, hata kodu ve olay dizisi",
+      "applicability": "Güç kesintisi zamanı ile aynı eviriciye ait durum geçmişi eşleşmeli. Durum bitleri ve hata kodları cihaz ailesine ve yazılım sürümüne uygun sözlükle çözülür.",
+      "symptom": "Duruş zamanı güçten görülebilir, ancak öncü uyarıların ve duruş kodunun anlamı belirsizdir.",
+      "signals": [
+        "Evirici AC gücü",
+        "Durum kelimesi",
+        "Hata kodu",
+        "Yalıtım uyarısı",
+        "İç sıcaklık uyarısı",
+        "Aktif güç sınırı"
+      ],
+      "method": "Önerilen inceleme kapsamında güç kaybı etrafındaki durum geçişlerini ve hata kodlarını doğrulanmış sözlükle çözün. Isıl, DC ve komut uyarılarını zaman sırasına yerleştirin.",
+      "test": "Sözlüğü, sahada incelenmiş duruş kayıtlarıyla karşılaştırın. Eksik, eski veya çelişkili durum kodları içeren olaylarda belirsizliğin korunduğunu kontrol edin.",
+      "interpretation": "Duruştan önceki uyarı ve eşleşen kod, neden adayını güçlendirir. Ardıl alarm veya seyrek örneklenen durum kelimesi tek başına neden atfına yetmez.",
+      "gap": "Cihaza özgü durum ve hata kodu tablosu, zaman eşlemesi ve doğrulanmış saha olayları gerekli. Tanımlı alarm noktalarının bir kısmı değer taşımıyor.",
+      "value": "Yorumlanabilen duruşların oranını ve olası neden adayına ulaşma süresini ölçer."
+    },
+    "en": {
+      "title": "Status words and fault codes for inverter outage review",
+      "component": "Inverter status word, fault code and event sequence",
+      "applicability": "Align the outage in power data with the same inverter's status history. Decode bits and fault codes with a dictionary applicable to the equipment family and firmware.",
+      "symptom": "Power data identifies when the inverter stopped, while the meaning of preceding warnings and the shutdown code remains unclear.",
+      "signals": [
+        "Inverter AC power",
+        "Status word",
+        "Fault code",
+        "Insulation warning",
+        "Internal temperature warning",
+        "Active power limit"
+      ],
+      "method": "For the proposed review, decode status changes and fault codes around the power drop with the verified dictionary. Order thermal, DC and command warnings by timestamp.",
+      "test": "Compare decoded sequences with outage records reviewed in the field. Check that missing, stale and contradictory codes preserve uncertainty.",
+      "interpretation": "A preceding warning and a consistent code strengthen a cause hypothesis. Trailing alarms and sparse status samples provide limited attribution evidence.",
+      "gap": "Equipment-specific code tables, aligned timebases and verified field events are needed. Some configured alarm points have no usable readings.",
+      "value": "Measure the share of outages with interpretable evidence and the time needed to isolate a cause candidate."
+    },
+    "readiness": "records_required"
+  },
+  {
+    "id": "PV-15",
+    "category": "quality",
+    "evidence": "quality_review",
+    "tr": {
+      "title": "PV verisinde birim, ölçek ve sayaç sapması",
+      "component": "Ölçüm normalizasyonu ve enerji sayacı",
+      "applicability": "Güç, gerilim, akım ve sayaç serilerini performans hesabına almadan önce her kanalın birimini, ölçeğini ve geçerlilik dönemini doğrulayın.",
+      "symptom": "Güç veya akım beklenmedik bir katla değişir, örnekler donar, sıçrama hızla geri döner veya enerji sayacı geriler.",
+      "signals": [
+        "AC güç",
+        "DC güç",
+        "DC akım",
+        "DC gerilim",
+        "Birikimli enerji",
+        "Ölçüm birimi"
+      ],
+      "method": "Dönem geçerli birim ve ölçeklerle normalleştirin. Donma, tekil sıçrama ve sayaç sıfırlamasını işaretleyin. Sayaç artışını zaman uyumlu güç integraline karşı denetleyin.",
+      "test": "Birim ve ölçek değişimi, sabit okuma, geri dönen sıçrama, sayaç sıfırlaması ve gerçek üretim geçişini etiketli örneklerde ayırın.",
+      "interpretation": "Ortak oranla gelen adım ölçek değişimi adayıdır. Birikimli enerji düşüşünde sıfırlama, taşma veya yanlış sayaç semantiği incelenir.",
+      "gap": "DC ve AC anma bilgileri, modül ve dizi envanteri, değişiklik tarihçesi ile kaynak sayaç tanımı doğrulanmalı.",
+      "value": "Kalite nedeniyle karantinaya alınan aralıkları ve güç–enerji mutabakat farkını sayısallaştırır."
+    },
+    "en": {
+      "title": "Unit, scaling and counter drift in PV data",
+      "component": "Measurement normalization and energy counter",
+      "applicability": "Verify each power, voltage, current and counter channel's unit, scale and effective period before using it in performance calculations.",
+      "symptom": "Power or current changes by an unexpected factor, values freeze, a spike reverses quickly or an energy counter falls.",
+      "signals": [
+        "AC power",
+        "DC power",
+        "DC current",
+        "DC voltage",
+        "Cumulative energy",
+        "Measurement unit"
+      ],
+      "method": "Normalize with time-effective units and scaling. Flag freezes, transient spikes and counter resets. Reconcile counter increments against integrated synchronized power.",
+      "test": "Compare labeled unit and scale changes, frozen values, reverting spikes, counter resets and genuine production transitions.",
+      "interpretation": "A synchronized multiplicative step suggests a scaling change. A cumulative energy decrease calls for checking reset, rollover or counter semantics.",
+      "gap": "Verify DC and AC ratings, module and string inventory, change history and source counter definitions.",
+      "value": "Quantify affected data windows and the energy reconciliation residual."
+    }
+  }
+]

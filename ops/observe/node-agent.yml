@@ -1,0 +1,17 @@
+receivers:
+  hostmetrics:
+    collection_interval: 5s
+    scrapers:
+      cpu: {}
+      memory: {}
+      filesystem: {}
+      disk: {}
+      network: {}
+processors:
+  resource:
+    attributes: [{key: service.name, value: yont-io-node, action: upsert}]
+exporters:
+  otlphttp: {endpoint: "http://collector:4318"}
+service:
+  pipelines:
+    metrics: {receivers: [hostmetrics], processors: [resource], exporters: [otlphttp]}

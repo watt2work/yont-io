@@ -1,0 +1,13 @@
+{
+  "adaptation": "Reduced each 60-second public bench cycle to selected measured-channel statistics. Preserved the public experimental labels separately from features. Omitted virtual sensor channels.",
+  "archive_url": "https://archive.ics.uci.edu/static/public/447/condition+monitoring+of+hydraulic+systems.zip",
+  "attribution": "Nikolai Helwig, Eliseo Pignanelli, Andreas Schütze (2015), UCI Machine Learning Repository.",
+  "derived_sha256": "c876fa001a87292ff1bb98635eb8afb82c55c60baf2084f9128402b78f301cdc",
+  "kind": "public-bench",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "name": "UCI 447 — Condition monitoring of hydraulic systems",
+  "raw_sha256": "24128aad2ee45eea7e6b63ebbd9992cdf25d0483a2cebefbfc13bc69079af1f2",
+  "rows": 2205,
+  "source": "https://doi.org/10.24432/C5CW21"
+}

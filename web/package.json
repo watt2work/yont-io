@@ -1,0 +1,46 @@
+{
+  "name": "yont-io-portal",
+  "version": "0.6.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "prebuild": "node scripts/check-topology.mjs && node scripts/check-i18n.mjs && biome check --diagnostic-level=error .",
+    "build": "vue-tsc --noEmit && vite build",
+    "topology:check": "node scripts/check-topology.mjs --require-sources",
+    "topology:review": "node scripts/check-topology.mjs --record",
+    "preview": "vite preview",
+    "test:e2e": "playwright test",
+    "lint": "biome check .",
+    "i18n:check": "node scripts/check-i18n.mjs"
+  },
+  "dependencies": {
+    "@tanstack/vue-table": "9.3.1",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "diff": "9.0.0",
+    "exceljs": "4.4.0",
+    "fflate": "0.8.3",
+    "lucide-vue-next": "^0.468.0",
+    "maplibre-gl": "^5.6.0",
+    "reka-ui": "2.12.0",
+    "tailwind-merge": "3.7.3",
+    "three": "^0.174.0",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.10",
+    "@playwright/test": "^1.51.0",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "^22.13.10",
+    "@types/three": "^0.174.0",
+    "@vitejs/plugin-vue": "^5.2.3",
+    "esbuild": "0.25.12",
+    "tailwindcss": "4.3.5",
+    "typescript": "~5.7.3",
+    "vite": "^6.2.2",
+    "vue-tsc": "^2.2.8"
+  }
+}

@@ -1,0 +1,18 @@
+World geometry: Natural Earth, Admin 0 Countries at 1:110m, v5.1.2, public domain.
+Properties were removed. https://www.naturalearthdata.com/about/terms-of-use/
+https://github.com/nvkelso/natural-earth-vector/blob/v5.1.2/geojson/ne_110m_admin_0_countries.geojson
+
+Facility map (offline):
+fleet-world.geojson and fleet-labels.json: Natural Earth Admin 0 Countries 1:10m, v5.1.1.
+Country polygons retain 32% of the input vertices with topology-preserving simplification.
+Label coordinates and English/Turkish country names come from the same country records.
+https://naturalearth.s3.amazonaws.com/5.1.1/10m_cultural/ne_10m_admin_0_countries.zip
+turkey-provinces.geojson: Natural Earth Admin 1 States and Provinces Lines 1:10m, v5.1.0.
+Turkey internal boundary lines retain 32% of the input vertices. All coordinates are geographic (WGS84).
+https://naturalearth.s3.amazonaws.com/5.1.0/10m_cultural/ne_10m_admin_1_states_provinces_lines.zip
+Natural Earth data is in the public domain: https://www.naturalearthdata.com/about/terms-of-use/
+
+Atlas globe relief: NASA Blue Marble Next Generation with Topography, July 2004.
+NASA Earth Observatory / Reto Stöckli. The 5400 x 2700 composite was reprojected
+to a single Web Mercator tile for offline use. This is a static global basemap.
+https://science.nasa.gov/earth/earth-observatory/blue-marble-next-generation/base-topography/

@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""Supervise rule, model, local SMTP and mTLS Python workers for the full synthetic portal."""
+
+import argparse
+import os
+import signal
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+os.chdir(root)
+python = root / ".venv/bin/python"
+if (
+    "YONT_IO_DATABASE_URL" not in os.environ
+    or os.environ.get("YONT_IO_INSTANCE_ID") != "yont-io-domains-a"
+    or Path(sys.prefix) != python.parent.parent
+):
+    os.execv(
+        "/bin/sh",
+        [
+            "sh",
+            "-ec",
+            '. ops/bin/edge-env; exec "$@"',
+            "yont_io",
+            str(python),
+            str(Path(__file__).resolve()),
+            *sys.argv[1:],
+        ],
+    )
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument(
+    "--vm",
+    default="yont-io-sandbox-r4",
+    help="Dedicated gVisor Lima guest provisioned by sandbox/provision-lima",
+)
+options = parser.parse_args()
+os.environ.update(
+    {
+        "PYTHONPATH": str(root / "server"),
+        "YONT_IO_BACKEND_PORT": os.getenv("YONT_IO_FULL_PORT", "15880"),
+        "EDGE_HTTPS_PORT": "58449",
+        "YONT_IO_CONDITION_BINARY": str(root / "analytics/target/debug/yont-io-condition"),
+    }
+)
+os.environ.setdefault("YONT_IO_SMTP_HOST", "127.0.0.1")
+os.environ.setdefault("YONT_IO_SMTP_PORT", "59127")
+os.environ.setdefault("YONT_IO_SMTP_TLS", "0")
+commands = [
+    ["ops/mtls_bridge.py"],
+    ["-m", "yont_io.domain.condition_worker", "rule"],
+    ["-m", "yont_io.domain.condition_worker", "model"],
+    ["-m", "yont_io.notifications"],
+    [
+        "sandbox/worker.py",
+        "--pki",
+        os.environ["EDGE_PKI"],
+        "--gateway",
+        "https://localhost:58449",
+        "--site",
+        os.environ["YONT_IO_SITE_ID"],
+        "--vm",
+        options.vm,
+    ],
+]
+jobs = []
+
+
+def interrupted(*unused):
+    raise KeyboardInterrupt
+
+
+signal.signal(signal.SIGTERM, interrupted)
+try:
+    for cmd in commands:
+        jobs.append(subprocess.Popen([str(python), *cmd]))
+    while all(p.poll() is None for p in jobs):
+        time.sleep(1)
+    raise SystemExit("A full-pilot worker exited.")
+except KeyboardInterrupt:
+    pass
+finally:
+    for p in jobs:
+        if p.poll() is None:
+            p.terminate()
+    for p in jobs:
+        try:
+            p.wait(timeout=6)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            p.wait()

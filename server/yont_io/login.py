@@ -1,0 +1,279 @@
+"""Email code and Google sign-in. Accounts are keyed by verified email; new users only get `operator`."""
+
+import hashlib
+import hmac
+import secrets
+from datetime import datetime, timezone
+from urllib.parse import quote, urlsplit
+from uuid import uuid4
+
+from authlib.integrations.base_client import OAuthError
+from authlib.integrations.starlette_client import OAuth
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import JSONResponse, RedirectResponse
+from psycopg.types.json import Jsonb
+from pydantic import BaseModel, Field
+
+from . import mailer
+from .auth import client_ip, open_session, principal_for_token, session_body, set_session_cookie
+from .config import settings
+from .db import connect
+from .ratelimit import DAY, HOUR, Limited, hit
+
+router = APIRouter(prefix="/session")
+CODE_TTL = 600
+MAX_ATTEMPTS = 5
+INVALID = "Kod geçersiz veya süresi doldu."
+GOOGLE_ISSUERS = {"https://accounts.google.com", "accounts.google.com"}
+EMAIL_PATTERN = r"^[^@\s]{1,64}@[^@\s]+\.[^@\s]+$"
+
+
+def secret_key(purpose):
+    return hmac.new(settings.session_secret.encode(), b"yont-io-login:" + purpose, hashlib.sha256).digest()
+
+
+def normalize(address):
+    return address.strip().lower()
+
+
+def email_key(address):
+    """Stable keyed hash of a normalised address: the only form of it kept in code and rate tables."""
+    return hmac.new(secret_key(b"email"), normalize(address).encode(), hashlib.sha256).hexdigest()
+
+
+def code_hmac(address, code):
+    return hmac.new(secret_key(b"code"), f"{normalize(address)}:{code}".encode(), hashlib.sha256).hexdigest()
+
+
+def is_admin_email(address):
+    """Exact domain match: `x@eviloperator.example` and `x@operator.example.evil` are not `operator.example`."""
+    local, at, domain = normalize(address).rpartition("@")
+    return bool(local and at) and domain in settings.admin_email_domains
+
+
+def audit(db, subject, action, method, email=None, ip=None, **detail):
+    detail = {"email": email, "method": method, "ip": ip, **detail}
+    db.execute(
+        "INSERT INTO sw_audit(subject,site_id,module,action,detail) VALUES (%s,NULL,'auth',%s,%s)",
+        (subject, action, Jsonb({k: v for k, v in detail.items() if v is not None})),
+    )
+
+
+def require_method(method):
+    if method not in settings.enabled_methods:
+        raise HTTPException(404)
+
+
+def limited(error):
+    return JSONResponse(
+        {"detail": "Çok fazla deneme. Lütfen biraz sonra tekrar deneyin.", "retry_after": error.retry_after},
+        status_code=429,
+        headers={"Retry-After": str(error.retry_after)},
+    )
+
+
+class Start(BaseModel):
+    email: str = Field(max_length=254, pattern=EMAIL_PATTERN)
+
+
+class Verify(Start):
+    code: str = Field(max_length=16)
+
+
+@router.post("/email/start", status_code=202)
+def email_start(body: Start, request: Request, tasks: BackgroundTasks):
+    require_method("email")
+    address, ip = normalize(body.email), client_ip(request)
+    key = email_key(address)
+    try:
+        hit("login-ip", ip, 30, HOUR)
+        hit("email-hour", key, 5, HOUR)
+        hit("email-day", key, 20, DAY)
+    except Limited as error:
+        return limited(error)
+    code = f"{secrets.randbelow(10**6):06d}"
+    with connect() as db:
+        user = db.execute("SELECT subject,active FROM sw_user WHERE email=%s", (address,)).fetchone()
+        if user and not user["active"]:
+            # Same answer as for everybody else, but no code exists for a disabled account.
+            audit(db, user["subject"], "login_failed", "email", address, ip, reason="disabled")
+        else:
+            db.execute("UPDATE sw_login_code SET consumed_at=now() WHERE email_hash=%s AND consumed_at IS NULL", (key,))
+            db.execute(
+                """INSERT INTO sw_login_code(email_hash,code_hmac,expires_at,ip)
+                   VALUES (%s,%s,now()+make_interval(secs => %s),%s)""",
+                (key, code_hmac(address, code), CODE_TTL, ip),
+            )
+            audit(db, user["subject"] if user else "anonymous", "login_code_sent", "email", address, ip)
+            tasks.add_task(mailer.send_login_code, address, code)
+    return {"status": "sent", "resend_after": 60}
+
+
+def find_or_create_user(db, address, display_name=None):
+    """The account that owns a verified address, created as a plain operator when it does not exist yet."""
+    user = db.execute("SELECT * FROM sw_user WHERE email=%s FOR UPDATE", (address,)).fetchone()
+    if user:
+        return user, False
+    subject = "u:" + str(uuid4())
+    created = db.execute(
+        """INSERT INTO sw_user(subject,display_name,roles,sites,email) VALUES (%s,%s,%s,%s,%s)
+           ON CONFLICT(email) DO NOTHING RETURNING *""",
+        (subject, display_name or address.split("@")[0], ["operator"],
+         list(settings.platform_sites) or [settings.site_id], address),
+    ).fetchone()
+    if created:
+        return created, True
+    return db.execute("SELECT * FROM sw_user WHERE email=%s FOR UPDATE", (address,)).fetchone(), False
+
+
+def link_identity(db, provider, provider_subject, subject, address):
+    db.execute(
+        """INSERT INTO auth_identity(provider,provider_subject,user_subject,email) VALUES (%s,%s,%s,%s)
+           ON CONFLICT DO NOTHING""",
+        (provider, provider_subject, subject, address),
+    )
+
+
+def finish_login(db, user, address, method, request):
+    """Recompute the platform administrator flag, stamp the login and open the session; returns the token."""
+    db.execute(
+        "UPDATE sw_user SET platform_admin=platform_admin_manual OR %s, last_login_at=now() WHERE subject=%s",
+        (is_admin_email(address), user["subject"]),
+    )
+    token = open_session(db, user["subject"], request=request, method=method)
+    audit(db, user["subject"], "login_success", method, address, client_ip(request))
+    return token
+
+
+def invalid():
+    return JSONResponse({"detail": INVALID}, status_code=400)
+
+
+@router.post("/email/verify")
+def email_verify(body: Verify, request: Request):
+    require_method("email")
+    address, ip = normalize(body.email), client_ip(request)
+    try:
+        hit("login-ip", ip, 30, HOUR)
+    except Limited as error:
+        return limited(error)
+    key, token = email_key(address), None
+    with connect() as db:
+        row = db.execute(
+            "SELECT * FROM sw_login_code WHERE email_hash=%s ORDER BY id DESC LIMIT 1 FOR UPDATE", (key,)
+        ).fetchone()
+        now = datetime.now(timezone.utc)
+        live = row and not row["consumed_at"] and row["expires_at"] > now and row["attempts"] < MAX_ATTEMPTS
+        if not live:
+            audit(db, "anonymous", "login_failed", "email", address, ip, reason="no_code")
+        elif not hmac.compare_digest(row["code_hmac"], code_hmac(address, body.code.strip())):
+            burned = row["attempts"] + 1 >= MAX_ATTEMPTS
+            db.execute(
+                "UPDATE sw_login_code SET attempts=attempts+1, consumed_at=CASE WHEN %s THEN now() END WHERE id=%s",
+                (burned, row["id"]),
+            )
+            audit(db, "anonymous", "login_failed", "email", address, ip, reason="wrong_code")
+        else:
+            db.execute("UPDATE sw_login_code SET consumed_at=now() WHERE id=%s", (row["id"],))
+            user, created = find_or_create_user(db, address)
+            if not user["active"]:
+                audit(db, user["subject"], "login_failed", "email", address, ip, reason="disabled")
+            else:
+                if created:
+                    audit(db, user["subject"], "user_created", "email", address, ip)
+                link_identity(db, "email", address, user["subject"], address)
+                token = finish_login(db, user, address, "email", request)
+    if token is None:
+        return invalid()
+    principal = principal_for_token(token, request)
+    response = JSONResponse(session_body(principal, token))
+    return set_session_cookie(response, token)
+
+
+# Google -----------------------------------------------------------------------------------------
+
+_google = {}
+
+
+def google_client():
+    """The Google OAuth client. One instance per credential pair, so discovery metadata is fetched once."""
+    pair = (settings.google_client_id, settings.google_client_secret)
+    if pair not in _google:
+        oauth = OAuth()
+        oauth.register(
+            "google",
+            server_metadata_url="https://accounts.google.com/.well-known/openid-configuration",
+            client_id=pair[0],
+            client_secret=pair[1],
+            client_kwargs={"scope": "openid email profile"},
+        )
+        _google.clear()
+        _google[pair] = oauth.google
+    return _google[pair]
+
+
+def safe_next(value):
+    """Only a path on this very site: no scheme, host, protocol-relative or backslash tricks."""
+    if not value or not value.startswith("/") or value.startswith("//") or "\\" in value:
+        return "/"
+    if any(ord(c) < 32 or ord(c) == 127 for c in value):
+        return "/"
+    parts = urlsplit(value)
+    return value if not parts.scheme and not parts.netloc else "/"
+
+
+def failure(code, request=None, email=None):
+    if request is not None:
+        with connect() as db:
+            audit(db, "anonymous", "login_failed", "google", email, client_ip(request), reason=code)
+    return RedirectResponse("/?login_error=" + quote(code), status_code=302)
+
+
+@router.get("/google")
+async def google_start(request: Request, next: str = "/"):
+    require_method("google")
+    request.session["login_next"] = safe_next(next)
+    redirect = settings.origin_for_host(request.url.hostname) + "/api/v1/session/google/callback"
+    return await google_client().authorize_redirect(request, redirect)
+
+
+def google_account(claims, request):
+    """Resolve the user for verified Google claims: identity, then verified email, then a new operator."""
+    address, sub = normalize(claims["email"]), str(claims["sub"])
+    with connect() as db:
+        ip = client_ip(request)
+        identity = db.execute(
+            "SELECT user_subject FROM auth_identity WHERE provider='google' AND provider_subject=%s", (sub,)
+        ).fetchone()
+        created = False
+        if identity:
+            user = db.execute("SELECT * FROM sw_user WHERE subject=%s FOR UPDATE", (identity["user_subject"],)).fetchone()
+        else:
+            user, created = find_or_create_user(db, address, claims.get("name"))
+        if not user["active"]:
+            audit(db, user["subject"], "login_failed", "google", address, ip, reason="disabled")
+            return None
+        if created:
+            audit(db, user["subject"], "user_created", "google", address, ip)
+        link_identity(db, "google", sub, user["subject"], address)
+        return finish_login(db, user, user["email"] or address, "google", request)
+
+
+@router.get("/google/callback")
+async def google_callback(request: Request):
+    require_method("google")
+    target = safe_next(request.session.pop("login_next", "/"))
+    try:
+        token = await google_client().authorize_access_token(request)
+    except OAuthError as error:
+        return failure("google_denied" if error.error == "access_denied" else "google_failed", request)
+    claims = token.get("userinfo") or {}
+    if claims.get("iss") not in GOOGLE_ISSUERS or not claims.get("sub") or not claims.get("email"):
+        return failure("google_failed", request)
+    if claims.get("email_verified") not in (True, "true"):
+        return failure("email_unverified", request, normalize(claims["email"]))
+    cookie = await run_in_threadpool(google_account, claims, request)
+    if cookie is None:
+        return failure("disabled")
+    return set_session_cookie(RedirectResponse(target, status_code=302), cookie)

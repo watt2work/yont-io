@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""Create keys for one isolated, synthetic installation. Existing keys are preserved."""
+
+from pathlib import Path
+import os
+import sys
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+path = Path(sys.argv[1])
+path.parent.mkdir(parents=True, exist_ok=True)
+try:
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+except FileExistsError:
+    key = serialization.load_pem_private_key(path.read_bytes(), password=None)
+else:
+    key = Ed25519PrivateKey.generate()
+    with os.fdopen(fd, "wb") as f:
+        f.write(
+            key.private_bytes(
+                serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
+            )
+        )
+public = key.public_key().public_bytes(
+    serialization.Encoding.PEM, serialization.PublicFormat.SubjectPublicKeyInfo
+)
+pub = path.with_suffix(".pub")
+if pub.exists() and pub.read_bytes() != public:
+    raise SystemExit("Existing public key differs from this installation.")
+if not pub.exists():
+    pub.write_bytes(public)

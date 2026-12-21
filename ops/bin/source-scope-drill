@@ -1,0 +1,51 @@
+#!/bin/sh
+# Fresh second-site installation; retain evidence and both private DBs after the probe.
+set -eu
+cd "$(dirname "$0")/../.."
+case "${1:-grants}" in
+    grants) . ops/bin/edge-env ;;
+    native) . ops/bin/source-tls-env; export YONT_IO_OUTAGE_EQUIPMENT_ID=generator-2 ;;
+    *) echo "Use grants or native." >&2; exit 2 ;;
+esac
+export PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH"
+export YONT_IO_OUTAGE_DIR="ops/.local/scope-b-$(date -u '+%Y%m%d%H%M%S')"
+export YONT_IO_OUTAGE_SITE_ID=hes-b YONT_IO_OUTAGE_API_PORT=58117 YONT_IO_OUTAGE_TLS_PORT=58457 YONT_IO_TEST_BROKER_PORT=59888
+umask 077
+YONT_IO_CERT_SITE=hes-b ops/bin/prepare
+.venv/bin/python ops/outage_setup.py
+. "$YONT_IO_OUTAGE_DIR/pilot.env"
+dir="$PWD/$YONT_IO_OUTAGE_DIR"
+export YONT_IO_OUTAGE_MQTT_CONFIG_DIR="$dir/mqtt-conf" YONT_IO_OUTAGE_BROKER_DIR="$dir/broker-data"
+export YONT_IO_RELAY_READY_FILE="$dir/relay-subscribed" YONT_IO_TEST_RELAY_LOG="$dir/relay.log"
+mkdir -p "$YONT_IO_OUTAGE_MQTT_CONFIG_DIR" "$YONT_IO_OUTAGE_BROKER_DIR"
+sed 's/hes-a/hes-b/g' ops/broker/acl > "$YONT_IO_OUTAGE_MQTT_CONFIG_DIR/acl"
+cp ops/broker/mosquitto.conf "$YONT_IO_OUTAGE_MQTT_CONFIG_DIR/"
+profile() { docker compose -p "yont-io-$(basename "$dir")" --env-file ops/.local/env -f ops/outage/compose.yaml "$@"; }
+profile up -d broker
+export PYTHONPATH=server
+.venv/bin/python -m uvicorn yont_io.main:app --host 127.0.0.1 --port "$YONT_IO_BACKEND_PORT" --no-access-log > "$dir/api.log" 2>&1 & api=$!
+.venv/bin/python ops/mtls_bridge.py > "$dir/bridge.log" 2>&1 & gateway=$!
+cleanup() {
+    if [ -n "${relay:-}" ]; then kill "$relay" 2>/dev/null || true; fi
+    kill "$api" "$gateway" 2>/dev/null || true
+    profile stop broker >/dev/null
+}
+trap cleanup EXIT
+for attempt in $(seq 1 90); do
+    curl --fail -s "http://127.0.0.1:$YONT_IO_BACKEND_PORT/health/ready" >/dev/null && break
+    sleep 1
+done
+curl --fail -s "http://127.0.0.1:$YONT_IO_BACKEND_PORT/health/ready" >/dev/null
+ops/.local/venv-relay/bin/python ops/relay.py ingest > "$YONT_IO_TEST_RELAY_LOG" 2>&1 & relay=$!
+for attempt in $(seq 1 30); do
+    [ -f "$YONT_IO_RELAY_READY_FILE" ] && break
+    sleep 1
+done
+[ -f "$YONT_IO_RELAY_READY_FILE" ]
+if [ "${1:-grants}" = native ]; then
+    export EDGE_EQUIPMENT_ID="$YONT_IO_OUTAGE_EQUIPMENT_ID" EDGE_SPOOL="$dir/native.db" EDGE_INGEST_ORIGIN="https://localhost:$EDGE_HTTPS_PORT"
+    .venv/bin/python ops/fixtures/native_scope.py > "$dir/result.json"
+else
+    ops/.local/venv-relay/bin/python ops/fixtures/revoke.py > "$dir/result.json"
+fi
+cat "$dir/result.json"

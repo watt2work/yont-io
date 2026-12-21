@@ -1,0 +1,18 @@
+name: yont-io-private-utility
+services:
+  postfix:
+    image: local/yont-io-private-utility:1
+    build: .
+    ports: ["127.0.0.1:59127:25"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    entrypoint: ["/run/postfix-entrypoint"]
+    volumes: ["mailqueue:/var/spool/postfix","./postfix-entrypoint:/run/postfix-entrypoint:ro"]
+  files:
+    image: local/yont-io-private-utility:1
+    profiles: [restore]
+    environment: {RESTIC_REPOSITORY: /repo, RESTIC_PASSWORD: "${RESTIC_PASSWORD:?generate local recovery credentials}"}
+    entrypoint: [restic]
+    volumes: ["repo:/repo","../.local/waves/primary:/waves:ro","../.local/restic-restored:/restored"]
+volumes:
+  mailqueue: {}
+  repo: {}

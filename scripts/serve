@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+instance=${1:-a}
+case "$instance" in
+  a) env_file=.local/pilot.env; port=8000 ;;
+  b) env_file=.local/pilot-b.env; port=8001 ;;
+  *) echo "usage: scripts/serve [a|b]" >&2; exit 2 ;;
+esac
+. "$env_file"
+[ -x .venv/bin/uvicorn ] || uv sync --locked --python 3.12
+exec .venv/bin/uvicorn --app-dir server yont_io.main:app --host 127.0.0.1 --port "$port" --no-access-log

@@ -1,0 +1,12 @@
+# Source from the project root in a shell with a running synthetic installation.
+set -a
+. ops/.local/env
+. ops/.local/app.env
+EDGE_PKI="$PWD/ops/.local/pki"
+EDGE_SPOOL="$PWD/ops/.local/spool/pilot.db"
+EDGE_WAVE_ROOT="$PWD/ops/.local/wave-input"
+YONT_IO_WAVE_ROOT="$PWD/ops/.local/waves/primary"
+YONT_IO_WAVE_COPY_ROOT="$PWD/ops/.local/waves/secondary"
+set +a
+# Existing loopback-only reference installation. Source source-tls-env for the secured reporting fixtures.
+export EDGE_SOURCE_PROFILE=loopback-plaintext

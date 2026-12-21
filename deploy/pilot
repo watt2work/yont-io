@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""Operate a named isolated pilot using a single prebuilt application and historian image."""
+import argparse
+import os
+from pathlib import Path
+import secrets
+import shutil
+import subprocess
+
+p=argparse.ArgumentParser(description=__doc__)
+p.add_argument("instance",choices=["a","b"])
+p.add_argument("action",choices=["up","stop","status","config"])
+args=p.parse_args()
+root=Path(__file__).resolve().parents[1]
+dirname=root/".local"/("installed-"+args.instance)
+dirname.mkdir(parents=True,exist_ok=True,mode=0o700)
+for n in ("keys","waves","copies"):
+    (dirname/n).mkdir(mode=0o700,exist_ok=True)
+env=dirname/"compose.env"
+if not env.exists():
+    config={"CONFIG_DIR":str(dirname),"APP_UID":os.getuid(),"APP_GID":os.getgid(),"PORT":18080 if args.instance=="a" else 18081,
+            "YONT_IO_INSTANCE_ID":"yont-io-installed-"+args.instance,"YONT_IO_SITE_ID":"hes-"+args.instance,
+            "YONT_IO_ENTERPRISE":"Sentetik HES "+args.instance.upper()}
+    for k in ["MAIN_PASSWORD","JOURNAL_PASSWORD","SESSION_KEY","PROXY_TOKEN","OPERATOR_PASSWORD","ENGINEER_PASSWORD"]:
+        config[k]=secrets.token_hex(32)
+    with os.fdopen(os.open(env,os.O_EXCL|os.O_CREAT|os.O_WRONLY,0o600),"w") as f:
+        for k,v in config.items():
+            print(f'{k}="{v}"',file=f)
+subprocess.run([str(root/".venv/bin/python"),str(root/"scripts/pilot-keys"),str(dirname/"keys/release.pem")],check=True)
+docker=shutil.which("docker") or "/Applications/Docker.app/Contents/Resources/bin/docker"
+os.environ["PATH"]=str(Path(docker).parent)+os.pathsep+os.environ["PATH"]
+cmd=[docker,"compose","--project-name","yont-io-installed-"+args.instance,"--env-file",str(env),"-f",str(root/"deploy/compose.yaml")]
+if os.environ.get("YONT_IO_EMA_SOCKET_DIR"):
+    cmd.extend(["-f", str(root / "deploy/compose.ema.yaml")])
+sub={"up":["up","-d","--wait"],"stop":["stop"],"status":["ps"],"config":["config","--quiet"]}[args.action]
+raise SystemExit(subprocess.call(cmd+sub))

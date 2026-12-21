@@ -1,0 +1,16 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+storage:
+  tsdb:
+    retention:
+      time: 7d
+      size: 256MB
+rule_files:
+  - /etc/yont-io-hydro/rules.yml
+scrape_configs:
+  - job_name: hydro-models
+    scrape_timeout: 5s
+    sample_limit: 2000
+    static_configs:
+      - targets: [hydro-monitor-gateway:9187]

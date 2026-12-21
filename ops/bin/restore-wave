@@ -1,0 +1,26 @@
+#!/bin/sh
+# Restore an approved source file through a local encrypted restic repository.
+set -eu
+cd "$(dirname "$0")/../.."
+. ops/bin/edge-env
+if ! command -v docker >/dev/null && [ -x /Applications/Docker.app/Contents/Resources/bin/docker ]; then PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH"; export PATH; fi
+file=${1:?provide an immutable primary waveform .f64le file}
+case "$file" in "$YONT_IO_WAVE_ROOT"/*/*.f64le) ;; *) echo 'Expected a source in the configured wave root.' >&2; exit 2;; esac
+r() { docker compose --env-file ops/.local/utility.env -f ops/utility/compose.yaml --profile restore run --rm -T files "$@"; }
+# Repository initialization is intentionally explicit to avoid replacing existing backups.
+r snapshots >/dev/null
+name=$(basename "$file")
+dest=$(mktemp -d ops/.local/restic-restored/check.XXXXXXXX)
+r backup --json --stdin --stdin-filename "$name" < "$file" > "$dest/backup.jsonl"
+snapshot=$(python3 - "$dest/backup.jsonl" <<'PYCODE'
+import json,sys
+from pathlib import Path
+summaries=[v for line in Path(sys.argv[1]).read_text().splitlines() if (v:=json.loads(line)).get('message_type')=='summary']
+if len(summaries)!=1 or not summaries[0].get('snapshot_id'):raise SystemExit("No committed snapshot")
+print(summaries[0]['snapshot_id'])
+PYCODE
+)
+r check --read-data
+r restore "$snapshot" --target "/restored/$(basename "$dest")"
+cmp "$file" "$dest/$name"
+echo "$dest/$name"

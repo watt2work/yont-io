@@ -1,0 +1,237 @@
+/* ---------------------------------------------------------------------------------------------
+ * Administration redesign: sidebar shell, cards, tables, forms. Scoped to .admin-shell so the
+ * shared .panel / table / .form-fields rules keep their look on every other screen.
+ * Loaded after admin.css.
+ * ------------------------------------------------------------------------------------------- */
+.admin-shell .stack,
+.admin-shell .adm-work {
+  gap: 18px;
+}
+.admin-shell .panel {
+  border-radius: 10px;
+}
+.admin-shell .panel-head,
+.admin-shell .adm-head {
+  padding: 16px 20px;
+  gap: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.admin-shell .panel-head h2,
+.admin-shell .adm-head h3 {
+  font: 650 var(--text-lg)/1.35 var(--heading-font);
+  letter-spacing: -0.01em;
+}
+.admin-shell .panel-head p {
+  margin-top: 4px;
+  font-size: var(--text-base);
+}
+.admin-shell .panel-pad,
+.admin-shell .adm-work .inset {
+  padding: 20px;
+}
+.admin-shell .adm-work .inset {
+  display: grid;
+  gap: 14px;
+}
+.admin-shell .adm-work .panel > .adm-note {
+  padding: 0 20px 16px;
+}
+.admin-shell .empty {
+  padding: 28px 20px;
+  text-align: center;
+}
+.admin-shell .notice {
+  border-radius: 8px;
+}
+
+/* KPI cards: the first card carries the headline figure. */
+.admin-shell .adm-cards {
+  grid-template-columns: repeat(auto-fit, minmax(176px, 1fr));
+  gap: 12px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  overflow: visible;
+}
+.admin-shell .adm-cards div {
+  display: grid;
+  align-content: space-between;
+  gap: 10px;
+  min-height: 92px;
+  padding: 16px 18px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.admin-shell .adm-cards dt {
+  font-size: var(--text-sm);
+  font-weight: 560;
+  line-height: 1.35;
+}
+.admin-shell .adm-cards dd {
+  margin: 0;
+  font-size: var(--text-2xl);
+  line-height: 1.1;
+}
+.admin-shell .adm-cards div:first-child {
+  background: var(--tint);
+  border-color: var(--tint-border);
+}
+.admin-shell .adm-cards div:first-child dd {
+  color: var(--text);
+}
+.admin-shell .adm-segment {
+  border-radius: 8px;
+  background: var(--surface);
+}
+.admin-shell .adm-segment button {
+  border-radius: 6px;
+  font-weight: 600;
+}
+
+/* Tables: comfortable density, quiet header, right-aligned action column. */
+.admin-shell :is(.adm-table, .table-wrap) {
+  border-top: 0;
+}
+.admin-shell :is(.adm-table, .table-wrap) :is(th, td) {
+  padding: 13px 20px;
+  vertical-align: middle;
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+}
+.admin-shell :is(.adm-table, .table-wrap) th {
+  position: static;
+  background: var(--sidebar);
+  color: var(--dim);
+  font-size: var(--text-xs);
+  font-weight: 650;
+  letter-spacing: 0.02em;
+}
+.admin-shell :is(.adm-table, .table-wrap) tbody tr:last-child td {
+  border-bottom: 0;
+}
+.admin-shell :is(.adm-table, .table-wrap) tbody tr:hover {
+  background: var(--surface);
+}
+.admin-shell .table-wrap td {
+  overflow-wrap: break-word;
+}
+.admin-shell :is(th, td).adm-actions {
+  width: 1%;
+  text-align: end;
+  white-space: nowrap;
+}
+.admin-shell td.adm-actions > * + * {
+  margin-inline-start: 2px;
+}
+.adm-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.admin-shell td .adm-chips {
+  max-width: 340px;
+}
+.admin-shell .adm-pager {
+  border-top: 1px solid var(--line);
+}
+
+/* Forms: card section with labelled fields, check lists as chips, actions on their own row. */
+.admin-shell .adm-form,
+.admin-shell .form-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  align-items: start;
+  gap: 16px 18px;
+  padding: 20px;
+}
+.admin-shell .panel > :is(.table-wrap, .adm-table) + :is(form.adm-form, form.form-fields) {
+  border-top: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface) 55%, transparent);
+}
+.admin-shell .adm-form .wide,
+.admin-shell .adm-form fieldset,
+.admin-shell .adm-form label:has(textarea),
+.admin-shell .form-fields .wide,
+.admin-shell .form-fields fieldset {
+  grid-column: 1 / -1;
+}
+.admin-shell .adm-form label,
+.admin-shell .form-fields > label {
+  font-size: var(--text-sm);
+  font-weight: 560;
+}
+.admin-shell .adm-form fieldset,
+.admin-shell .form-fields fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px 14px 14px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.admin-shell .adm-form legend,
+.admin-shell .form-fields legend {
+  padding-inline: 6px;
+  font-size: var(--text-sm);
+  font-weight: 650;
+  color: var(--dim);
+}
+.admin-shell .adm-form fieldset p,
+.admin-shell .form-fields fieldset p {
+  flex-basis: 100%;
+}
+.admin-shell :is(.adm-form, .form-fields) fieldset .check {
+  margin: 0;
+  padding: 6px 11px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 500;
+}
+.admin-shell :is(.adm-form, .form-fields) fieldset .check:has(:checked) {
+  border-color: var(--tint-border);
+  background: var(--tint);
+}
+.admin-shell .form-actions,
+.admin-shell .form-fields > .panel-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.admin-shell .adm-form > button,
+.admin-shell .form-fields > button {
+  justify-self: start;
+  align-self: end;
+}
+.admin-shell .form-intro {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 3px;
+}
+.admin-shell .form-intro h3 {
+  font: 650 var(--text-md)/1.35 var(--heading-font);
+}
+.admin-shell .form-intro p {
+  font-size: var(--text-sm);
+  color: var(--dim);
+}
+@media (max-width: 760px) {
+  .admin-shell :is(.adm-table, .table-wrap) :is(th, td) {
+    padding: 11px 14px;
+  }
+  .admin-shell .adm-form,
+  .admin-shell .form-fields,
+  .admin-shell .panel-pad {
+    padding: 16px;
+  }
+  .admin-shell .panel-head,
+  .admin-shell .adm-head {
+    padding: 14px 16px;
+  }
+}

@@ -1,0 +1,69 @@
+/* Süzülen kaydırma tutamağı. Kök kaydırma yerel kalır (klavye, tekerlek, dokunma, sayfada ara);
+   yalnız yerel çubuk gizlenir ve yer ayrılmaz. Yalnız hassas işaretçide (fare, izleme dörtgeni)
+   devrededir; dokunmatikte tarayıcının kendi süzülen çubuğu kalır. İç kaydırmalı alanlar
+   (kenar çubuğu, tablo, diyalog, liste) alttaki "İç kaydırma alanları" bölümündeki tek sistemi alır. */
+@media (hover: hover) and (pointer: fine) {
+  html { scrollbar-width: none; }
+  html::-webkit-scrollbar { display: none; width: 0; height: 0; }
+}
+
+.overlay-scroll {
+  position: fixed; top: 0; right: 0; bottom: 0; width: 16px;
+  z-index: 2147483000; pointer-events: none; display: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .overlay-scroll.is-active { display: block; }
+}
+.overlay-scroll__thumb {
+  position: absolute; top: 0; right: 4px; width: 7px; min-height: 36px;
+  border-radius: 999px;
+  /* Tema değişkenlerinden: metin rengi gövde, zemin rengi ince kenar; açık ve koyu zeminde görünür. */
+  background: color-mix(in srgb, var(--text, #888) 55%, transparent);
+  border: 1px solid color-mix(in srgb, var(--bg, #fff) 70%, transparent);
+  opacity: 0; transition: opacity .25s ease, width .15s ease, background-color .15s ease;
+  will-change: transform; touch-action: none;
+}
+.overlay-scroll.is-visible { pointer-events: auto; }
+.overlay-scroll.is-visible .overlay-scroll__thumb { opacity: 1; }
+.overlay-scroll.is-dragging .overlay-scroll__thumb,
+.overlay-scroll__thumb:hover {
+  width: 10px;
+  background: color-mix(in srgb, var(--text, #888) 78%, transparent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .overlay-scroll__thumb { transition: none; }
+}
+
+/* İç kaydırma alanları ------------------------------------------------------------------------------
+   Sayfa tutamağıyla aynı dil: ince, tema renkli, yerel kaydırma korunur (klavye, tekerlek, sayfada ara).
+   Her kaydırılabilir öğe `*` ile bu görünümü alır; bileşen başına scrollbar-* yazılmaz.
+   Yalnız hassas işaretçide devrededir; dokunmatikte tarayıcının kendi süzülen çubuğu kalır.
+   Yardımcı sınıflar:
+     .scroll-stable  kaydırma çubuğu belirip kaybolunca içerik yatayda zıplamasın (scrollbar-gutter)
+     .scroll-quiet   menü ve açılır listeler: tutamak yalnız üzerine gelince ya da odaktayken görünür;
+                     yer önceden ayrılır, içeriğin ya da kenarın üstüne binmez. */
+:root {
+  --scroll-size: 8px;
+  --scroll-thumb: color-mix(in srgb, var(--dim, #888) 45%, transparent);
+  --scroll-thumb-hover: color-mix(in srgb, var(--dim, #888) 75%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  @supports (scrollbar-color: auto) {
+    * { scrollbar-width: thin; scrollbar-color: var(--scroll-thumb) transparent; }
+    *:hover { scrollbar-color: var(--scroll-thumb-hover) transparent; }
+    .scroll-quiet { scrollbar-color: transparent transparent; }
+    .scroll-quiet:is(:hover, :focus-within) { scrollbar-color: var(--scroll-thumb) transparent; }
+    .scroll-quiet:is(:hover, :focus-within) *:hover { scrollbar-color: var(--scroll-thumb-hover) transparent; }
+  }
+  /* scrollbar-color bilmeyen WebKit: eşdeğer ::-webkit-scrollbar. scrollbar-width verilmez, yoksa bu kurallar yok sayılır. */
+  @supports not (scrollbar-color: auto) {
+    *::-webkit-scrollbar { width: var(--scroll-size); height: var(--scroll-size); background: transparent; }
+    *::-webkit-scrollbar-track, *::-webkit-scrollbar-corner { background: transparent; }
+    *::-webkit-scrollbar-thumb { background: var(--scroll-thumb); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+    *:hover::-webkit-scrollbar-thumb { background: var(--scroll-thumb-hover); background-clip: content-box; }
+    .scroll-quiet::-webkit-scrollbar-thumb { background: transparent; background-clip: content-box; }
+    .scroll-quiet:is(:hover, :focus-within)::-webkit-scrollbar-thumb { background: var(--scroll-thumb); background-clip: content-box; }
+    .scroll-quiet:is(:hover, :focus-within)::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); background-clip: content-box; }
+  }
+}
+.scroll-stable, .scroll-quiet { scrollbar-gutter: stable; }

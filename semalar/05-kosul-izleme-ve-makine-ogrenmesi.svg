@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="848" viewBox="0 0 1100 848" role="img" aria-labelledby="t d">
+<title id="t">Bakım kuralından ve modelden alarma</title><desc id="d">Aynı ekipmanın sinyalleri geçmişte ve canlıda aynı özellik tanımıyla değerlendirilir.</desc>
+<defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9Z" fill="#40596A"/></marker></defs>
+<rect width="1100" height="848" rx="16" fill="#FFFFFF"/>
+<text x="30" y="40" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="700" fill="#153B51">Bakım kuralından ve modelden alarma</text>
+<text x="30" y="72" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#445D69">Aynı ekipmanın sinyalleri geçmişte ve canlıda aynı özellik tanımıyla değerlendirilir.</text>
+<path d="M305 163 H404" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="319" y="148" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">örnek</text>
+<path d="M685 163 H784" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="696" y="148" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">özellik</text>
+<path d="M167 219 V302" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="177" y="261" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">geçmiş</text>
+<path d="M548 219 V302" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="558" y="261" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">özellik sürümü</text>
+<path d="M927 219 V302" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="937" y="261" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">aday kural</text>
+<path d="M305 360 H404" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="317" y="345" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">eğitim</text>
+<path d="M685 360 H784" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="696" y="345" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">aday</text>
+<path d="M927 418 V504" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="937" y="462" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">etkin sürüm</text>
+<path d="M790 562 H691" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="704" y="547" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">kanıt</text>
+<path d="M410 562 H311" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="329" y="547" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">olay</text>
+<path d="M167 620 V678" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="177" y="655" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">inceleme</text>
+<path d="M547 620 V678" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="557" y="655" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">bildirim</text>
+<path d="M927 620 V678" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="937" y="655" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">sağlık</text>
+<rect x="30" y="107" width="275" height="112" rx="12" fill="#F5F2FA" stroke="#766590" stroke-width="2"/>
+<text x="46" y="132" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#766590">KURUM İÇİ VERİ</text>
+<text x="46" y="163" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">TimescaleDB ve dalga</text>
+<text x="46" y="189" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">Değer, birim, kalite, zaman</text>
+<text x="46" y="209" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#344F5C">Sensör ve kalibrasyon sürümü</text>
+<rect x="410" y="107" width="275" height="112" rx="12" fill="#EEF4FC" stroke="#476E9F" stroke-width="2"/>
+<text x="426" y="132" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#476E9F">ORTAK ÖZELLİK HATTI</text>
+<text x="426" y="163" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Polars ve RustFFT</text>
+<text x="426" y="189" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">Pencere, RMS, değişim hızı</text>
+<text x="426" y="209" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#344F5C">Uygun dalgada bant enerjisi</text>
+<rect x="790" y="107" width="275" height="112" rx="12" fill="#EDF6F4" stroke="#327265" stroke-width="2"/>
+<text x="806" y="132" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#327265">BAKIM MÜHENDİSİ</text>
+<text x="806" y="163" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Koşul izleme kuralı</text>
+<text x="806" y="189" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">Rejim, eşik, süre, histerezis</text>
+<rect x="30" y="306" width="275" height="112" rx="12" fill="#F5F2FA" stroke="#766590" stroke-width="2"/>
+<text x="46" y="331" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#766590">EĞİTİM KÜMESİ</text>
+<text x="46" y="362" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Geçmiş ve etiketler</text>
+<text x="46" y="388" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">Zaman blokları ve ekipman</text>
+<text x="46" y="408" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#344F5C">Kaynak ve sözlük revizyonu</text>
+<rect x="410" y="306" width="275" height="112" rx="12" fill="#EEF4FC" stroke="#476E9F" stroke-width="2"/>
+<text x="426" y="331" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#476E9F">KURUM İÇİ EĞİTİM</text>
+<text x="426" y="362" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Linfa ve MLflow</text>
+<text x="426" y="388" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">PCA veya lojistik regresyon</text>
+<text x="426" y="408" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#344F5C">Deney ve aday paket özeti</text>
+<rect x="790" y="306" width="275" height="112" rx="12" fill="#FEF2E5" stroke="#996327" stroke-width="2"/>
+<text x="806" y="331" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#996327">YAYIN KARARI</text>
+<text x="806" y="362" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Gölge ve onay</text>
+<text x="806" y="388" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">Bakım sorumlusu ve FDE</text>
+<text x="806" y="408" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#344F5C">İmzalı kural veya model</text>
+<rect x="30" y="508" width="275" height="112" rx="12" fill="#EDF6F4" stroke="#327265" stroke-width="2"/>
+<text x="46" y="533" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#327265">OPERATÖR</text>
+<text x="46" y="564" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Events ve Trend</text>
+<text x="46" y="590" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">Skor, eşik ve sinyal kanıtı</text>
+<rect x="410" y="508" width="275" height="112" rx="12" fill="#153B51" stroke="#153B51" stroke-width="2"/>
+<text x="426" y="533" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#B9E0DD">yont.io EVENTS</text>
+<text x="426" y="564" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#FFFFFF">Alarm motoru</text>
+<text x="426" y="590" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#E5F5FA">Sabit alarm kimliği</text>
+<text x="426" y="610" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#E5F5FA">Kanıt revizyonu ve geçiş</text>
+<rect x="790" y="508" width="275" height="112" rx="12" fill="#EEF4FC" stroke="#476E9F" stroke-width="2"/>
+<text x="806" y="533" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#476E9F">CANLI DEĞERLENDİRME</text>
+<text x="806" y="564" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Kural ve model işçisi</text>
+<text x="806" y="590" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">Aynı zamanlı özellikler</text>
+<text x="806" y="610" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#344F5C">Kalite ve onaylı sürüm</text>
+<rect x="30" y="682" width="275" height="112" rx="12" fill="#EDF6F4" stroke="#327265" stroke-width="2"/>
+<text x="46" y="707" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#327265">BAKIM VAKASI</text>
+<text x="46" y="738" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Vardiya devri</text>
+<text x="46" y="764" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">İş emri ve uzman sonucu</text>
+<text x="46" y="784" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#344F5C">Eğitim için aday etiket</text>
+<rect x="410" y="682" width="275" height="112" rx="12" fill="#F1F3F5" stroke="#596D76" stroke-width="2"/>
+<text x="426" y="707" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#596D76">BİLDİRİM KUYRUĞU</text>
+<text x="426" y="738" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Operatör ve nöbetçi</text>
+<text x="426" y="764" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">Portal, MQTT ve e-posta</text>
+<rect x="790" y="682" width="275" height="112" rx="12" fill="#F1F3F5" stroke="#596D76" stroke-width="2"/>
+<text x="806" y="707" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#596D76">MODELİN İZLENMESİ</text>
+<text x="806" y="738" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Skor ve veri değişimi</text>
+<text x="806" y="764" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">İnceleme ve sürüm geri alma</text>
+<text x="30" y="822" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#445D69">Geç veri aynı alarmın kanıtını günceller. Operatör alındısı ve bakım vakası özgün alarm kimliğini taşır.</text>
+</svg>

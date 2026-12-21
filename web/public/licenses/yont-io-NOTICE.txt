@@ -1,0 +1,77 @@
+Watt2Work yont.io (Your Own Neural Toolkit for Industrial Operations)
+Copyright 2026 the Watt2Work yont.io contributors
+
+Original yont.io code and documentation are licensed under the Apache License,
+Version 2.0. Third-party material carries its own terms and credits.
+
+The following paths are relative to web/public in the source tree and to the
+root of the built portal.
+
+DM Sans and Space Grotesk are licensed under the SIL Open Font License 1.1.
+Their copyright notices and license texts are in licenses/dm-sans-OFL.txt
+and licenses/space-grotesk-OFL.txt.
+
+Interface icons come from Lucide and include work from Feather by Cole Bemis.
+The notice supplied with the icon package is in licenses/lucide.txt.
+The Google G used on the Google sign-in button is a trademark of Google LLC.
+https://developers.google.com/identity/branding-guidelines
+
+Natural Earth supplied the public-domain map geometry. The globe image is
+based on NASA Blue Marble Next Generation, credited to NASA Earth Observatory
+and Reto Stöckli. Source and adaptation details are in maps/NOTICE.txt.
+
+Wind turbine blade profiles are adapted from the OpenFAST r-test NREL 5-MW
+baseline. The source credits TU Delft for the DU airfoil coordinates.
+The revision, changes and Apache 2.0 license are in licenses/openfast-blade.txt.
+
+Poly Haven supplied CC0 textures and lighting for the plant models.
+Hydropower sources and artist credits are in licenses/hydro-surfaces.txt.
+Additional sources for the solar and thermal scenes are listed below.
+  Empty Workshop      https://polyhaven.com/a/empty_workshop
+  Machine Shop 02     https://polyhaven.com/a/machine_shop_02
+  Concrete Floor 02   https://polyhaven.com/a/concrete_floor_02
+  Asset terms         https://polyhaven.com/license
+
+The two data adaptations below are distributed under Creative Commons
+Attribution 4.0 International (CC BY 4.0).
+https://creativecommons.org/licenses/by/4.0/
+
+Condition monitoring of hydraulic systems. Nikolai Helwig, Eliseo Pignanelli
+and Andreas Schütze (2015), UCI Machine Learning Repository.
+https://doi.org/10.24432/C5CW21
+yont.io reduced measured channels to per-cycle statistics, retained experimental
+labels separately and omitted virtual sensor channels in uci447-cycle-features.csv.
+
+Hydropower Turbine Friction Monitoring Dataset, version 1. Lars-Johan Sandström,
+Kim Berglund, Pär Marklund and Gregory F. Simmons (2025), Luleå University of
+Technology. https://doi.org/10.5878/4q73-hp36
+For kaplan_quality.csv, yont.io selected closing-pressure windows from two Kaplan
+turbines, computed baselines and introduced simulated data-quality faults
+alongside unaltered controls.
+
+Additional scene credits and changes are listed in
+plants/geothermal/gediz/LICENSES.json and plants/wind/ege/LICENSES.json.
+
+yont.io builds on the Watt2Work contributors' industrial operations software.
+Watt2Work adapted the application identity, module names, deployment,
+demonstrations and synthetic references for this public edition.
+
+The source tree documents the following calibrations and data adaptations.
+The cited datasets and publications retain their respective terms.
+
+* ABB hydropower unit data, Ahmed, Dagnino and Ding, CC BY 4.0.
+  https://doi.org/10.5281/zenodo.5525295
+  Fitted parameters for simulated machine behavior in plants/hes/calibration.py.
+* Kelmarsh wind farm data, Cubico Sustainable Investments, CC BY 4.0.
+  https://doi.org/10.5281/zenodo.16807551
+  Turbine model curves and calibration in plants/res/calibration.py.
+* Geothermal plant cycle, Şimşek and Güngör Çelik, 2025.
+  https://doi.org/10.3390/pr13103063
+  Derived operating points in plants/jes/calibration.py.
+* Wasilczuk, Wodtke and Dąbrowski, 2017, CC BY 4.0.
+  https://doi.org/10.3390/lubricants5040048
+  Selected field observations and translations in
+  server/yont_io/hydro_data/c01_field_sources.json.
+* Sun et al., 2023, CC BY 4.0. https://doi.org/10.3390/su15076242
+  Summary and Turkish translation of Figure 7 in
+  tests/fixtures/hongping-field-check.json.

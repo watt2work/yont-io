@@ -1,0 +1,748 @@
+[
+  {
+    "id": "CCGT-01",
+    "category": "performance",
+    "evidence": "team_reported",
+    "tr": {
+      "title": "Eş gaz türbinlerinde egzoz ve güç farkı",
+      "component": "Gaz türbini ve giriş kılavuz kanatları",
+      "applicability": "Benzer tasarımlı gaz türbinlerinde karşılaştırılabilir kararlı yük dönemleri.",
+      "symptom": "Eş türbinlerin egzoz sıcaklığı ve elektrik gücü benzer çalışma koşullarında ayrışır.",
+      "signals": [
+        "Egzoz sıcaklığı",
+        "Kılavuz kanat açısı",
+        "Aktif güç",
+        "Kompresör giriş sıcaklığı"
+      ],
+      "method": "Yük, giriş havası ve işletim modu eşleştirilir. Eş türbinlerin sıcaklık ve güç farkı kılavuz kanat açısına koşullu olarak hesaplanır.",
+      "test": "Referans farklı kararlı dönemlerden kurulur. Ayrılmış dönemlerde benzer ve farklı kanat açıklığına sahip eşleşmeler ayrı karşılaştırılır.",
+      "interpretation": "Kanat açısıyla birlikte değişen fark ayar incelemesini destekler. Eş açıda süren güç açığı kompresör durumu ve ölçüm doğruluğunu incelemeye açar.",
+      "gap": "Ortam koşullarına düzeltilmiş ünite gücü referansı, performans testi ve ayar geçmişi gerekir.",
+      "value": "Eşlenmiş dönemlerdeki açıklanamayan güç farkı ve teknik incelemeye kadar geçen süre ölçülebilir.",
+      "chart": "Karşılaştırılan dönemlerde eş türbinlerin toplam güç katkısı referans düzeyinin altına iniyor. Grafik, farkın hangi türbinden geldiğini tek başına ayırmaya yetmiyor."
+    },
+    "en": {
+      "title": "Exhaust and power divergence across peer gas turbines",
+      "component": "Gas turbine and inlet guide vanes",
+      "applicability": "Comparable steady-load periods on gas turbines of similar design.",
+      "symptom": "Peer turbines diverge in exhaust temperature and electrical output under similar operating conditions.",
+      "signals": [
+        "Exhaust temperature",
+        "Guide-vane angle",
+        "Active power",
+        "Compressor inlet temperature"
+      ],
+      "method": "Match load, inlet air and operating mode. Calculate peer temperature and power differences conditional on guide-vane angle.",
+      "test": "Build a reference from separate steady periods. Compare matches with similar and different vane angles in held-out periods.",
+      "interpretation": "A difference that tracks vane angle supports a settings review. A persistent power deficit at matched angles warrants a review of compressor condition and measurement accuracy.",
+      "gap": "An ambient-corrected unit power reference, performance-test evidence and settings history are needed.",
+      "value": "Measure unexplained power divergence in matched periods and the time to technical review.",
+      "chart": "Across the compared periods, the combined output of the peer turbines falls below the reference level. The aggregate series leaves each turbine’s contribution to the difference unresolved."
+    }
+  },
+  {
+    "id": "CCGT-02",
+    "category": "operations",
+    "evidence": "historian_pattern",
+    "tr": {
+      "title": "Bakım dönüşünde kalıcı seviye değişimi",
+      "component": "Türbin yatakları ve yüksek basınçlı kazan devresi",
+      "applicability": "Uzun duruştan önce ve sonra karşılaştırılabilir kararlı işletim pencereleri.",
+      "symptom": "Yatak titreşimi veya buhar devresi basıncı yeniden devreye girişten sonra farklı bir seviyede kalır.",
+      "signals": [
+        "Yatak titreşimi",
+        "Yük",
+        "Kazan devre basıncı",
+        "Başlatma ve durdurma durumu"
+      ],
+      "method": "Duruşlar etrafında aynı yük ve işletim modundaki medyanlar karşılaştırılır. Bir defalık değişim ile sonrasındaki eğilim ayrı hesaplanır.",
+      "test": "Baz çizgisi duruş öncesi bölümden kurulur. Ayrılmış dönüş dönemlerinde basamak ve eğilim, bakım dışı yeniden devreye girişlerle karşılaştırılır.",
+      "interpretation": "Yataylaşan basamak ekipman işi, sensör değişimi veya set değeriyle ilişkili olabilir. Basamaktan sonra süren eğilim gelişen sapmayı destekler.",
+      "gap": "Bakım iş kapsamı, prob ve balans geçmişi ile basınç set değeri değişiklikleri gerekir.",
+      "value": "Değişen işletim düzeyinin teyit süresi ve yanlış yükseltilen uyarıların oranı ölçülebilir."
+    },
+    "en": {
+      "title": "Persistent level changes after maintenance",
+      "component": "Turbine bearings and high-pressure boiler circuit",
+      "applicability": "Comparable steady operating windows before and after an extended outage.",
+      "symptom": "Bearing vibration or steam-circuit pressure settles at a different level after return to service.",
+      "signals": [
+        "Bearing vibration",
+        "Load",
+        "Boiler circuit pressure",
+        "Start and stop state"
+      ],
+      "method": "Compare medians at matched load and operating mode around outages. Estimate the one-time shift and the subsequent trend separately.",
+      "test": "Fit the baseline on pre-outage data. Compare shifts and trends in held-out returns with restarts unrelated to maintenance.",
+      "interpretation": "A step that stabilizes may reflect equipment work, a sensor change or a setpoint change. A continued trend supports an evolving deviation.",
+      "gap": "Maintenance scope, probe and balancing history, and pressure-setpoint changes are needed.",
+      "value": "Measure the time to confirm a changed operating level and the fraction of unnecessary escalations."
+    }
+  },
+  {
+    "id": "CCGT-03",
+    "category": "mechanical",
+    "evidence": "historian_pattern",
+    "tr": {
+      "title": "Buhar türbini rotorunda kritik devir titreşimi",
+      "component": "Yüksek ve orta basınç bölümü rotor ve yatakları",
+      "applicability": "Benzer ısıl durumda gerçekleşen yol alma ve yavaşlama çevrimleri.",
+      "symptom": "Kritik devir geçişindeki şaft titreşimi tepesi büyür veya tepe farklı devirde oluşur.",
+      "signals": [
+        "Şaft titreşimi",
+        "Rotor devri",
+        "Yatak ölçüm yönü",
+        "Yol alma durumu"
+      ],
+      "method": "Titreşim devir eksenine hizalanır. Aynı rotor geçişi için tepe genliği ve tepenin görüldüğü devir ayrı izlenir.",
+      "test": "Ayrılmış çevrimlerde sonuç, benzer ısıl durum ve hızlanma profilindeki geçmiş geçişlerle ve komşu yataklarla karşılaştırılır.",
+      "interpretation": "Tekrarlayan genlik artışı veya kritik devir kayması, destek rijitliği ve ölçüm düzeni incelemesini destekler.",
+      "gap": "Devirle eşzamanlı genlik ve faz, prob montaj geçmişi ve rotor-yatak bakım kapsamı gerekir.",
+      "value": "Doğrulanan rotor incelemelerinde tepe değişiminin kaç çevrim önceden görüldüğü ölçülebilir.",
+      "chart": "Tekrarlı kalkışlarda izlenen yatak titreşiminin tipik tepe genliği yükseliyor. Bu eğilimin rotor durumuyla ilişkisi için devir ve faz kanıtı gerekiyor."
+    },
+    "en": {
+      "title": "Steam turbine rotor vibration at critical speed",
+      "component": "High- and intermediate-pressure rotor and bearings",
+      "applicability": "Run-up and coast-down cycles under comparable thermal conditions.",
+      "symptom": "Shaft vibration peaks grow during a critical-speed crossing, or the peak shifts to a different speed.",
+      "signals": [
+        "Shaft vibration",
+        "Rotor speed",
+        "Bearing measurement axis",
+        "Run-up state"
+      ],
+      "method": "Align vibration to the speed axis. Track peak amplitude and the speed at the peak separately for the same rotor crossing.",
+      "test": "Compare held-out cycles with past crossings at similar thermal states and acceleration profiles, and with adjacent bearings.",
+      "interpretation": "Repeated amplitude growth or critical-speed shifts support a review of support stiffness and the measurement setup.",
+      "gap": "Speed-synchronous amplitude and phase, probe installation history, and rotor and bearing maintenance records are needed.",
+      "value": "Measure how many cycles ahead the change was visible in cases corroborated by rotor inspection.",
+      "chart": "The typical peak bearing vibration increases across repeated starts. Speed and phase records are needed to relate that trend to the rotor condition."
+    }
+  },
+  {
+    "id": "CCGT-04",
+    "category": "fluid",
+    "evidence": "field_reported",
+    "tr": {
+      "title": "Tamamlama suyu ihtiyacı ve su-buhar çevrimi kaybı",
+      "component": "Atık ısı kazanı ve su-buhar çevrimi",
+      "applicability": "Kararlı yükte su ekleme debisi ve ana çevrim akışlarının birlikte kaydedildiği dönemler.",
+      "symptom": "Benzer buhar üretiminde tamamlama suyu ihtiyacı artar veya besleme suyu ile buhar dengesi açılır.",
+      "signals": [
+        "Tamamlama suyu debisi",
+        "Besleme suyu debisi",
+        "Buhar debisi",
+        "Depo seviyesi",
+        "Tahliye hattı sıcaklığı"
+      ],
+      "method": "Besleme suyu ve buhar akışlarından çevrim dengesi kurulur. Depo birikimi, planlı boşaltma ve yardımcı tüketim hesaba katılır.",
+      "test": "Ayrılmış pencerelerde denge açığı normal işletim ve belgelenmiş kayıp dönemleri arasında karşılaştırılır. Uygun eş hatlar ek karşılaştırma sağlar.",
+      "interpretation": "Açık ve yerel hat ısınması birlikte görülüyorsa kayıp bölgesi daralır. Depo veya boşaltma değişimi tek başına benzer su ihtiyacı yaratabilir.",
+      "gap": "Bağımsız kaçak debisi, eksiksiz depo dengesi ve tahliye vanası durum kayıtları gerekir.",
+      "value": "Dengeyle açıklanamayan su kütlesi ve kayıp bölgesinin daraltılması için geçen süre ölçülebilir.",
+      "chart": "İncelenen kayıp yolları için bildirilen değerler farklı. Debileri karşılaştırmadan önce ölçü birimi ve zaman tabanının uyumunu doğrulayın."
+    },
+    "en": {
+      "title": "Rising makeup and water-steam circuit loss",
+      "component": "Heat-recovery steam generator and water-steam circuit",
+      "applicability": "Steady-load periods with concurrent makeup and main circuit flow records.",
+      "symptom": "Makeup water demand rises at comparable steam production, or the feedwater-to-steam balance diverges.",
+      "signals": [
+        "Makeup water flow",
+        "Feedwater flow",
+        "Steam flow",
+        "Tank level",
+        "Drain-line temperature"
+      ],
+      "method": "Build a balance from feedwater and steam flows. Account for tank accumulation, scheduled discharge and auxiliary consumption.",
+      "test": "Compare mass balance deviations across held-out normal and documented loss periods. Comparable parallel circuits provide another control.",
+      "interpretation": "A mass imbalance with localized line heating narrows the search for a loss. Tank or discharge changes can also raise makeup demand.",
+      "gap": "Independent leak-flow measurements, a complete tank balance and drain-valve state records are needed.",
+      "value": "Measure unexplained water mass and the time required to narrow the loss location.",
+      "chart": "Reported loss values differ across the investigated paths. Confirm consistent units and time bases before comparing flow rates."
+    }
+  },
+  {
+    "id": "CCGT-05",
+    "category": "fluid",
+    "evidence": "team_reported",
+    "tr": {
+      "title": "Drenaj kaçağı ve kalkışta su darbesi belirtisi",
+      "component": "Alçak basınç ön ısıtıcısı ve drenaj hattı",
+      "applicability": "Farklı bekleme sürelerine sahip duruş ve yeniden devreye giriş çevrimleri.",
+      "symptom": "Duruşta ön ısıtıcı beklenenden hızlı boşalır veya soğur. Sonraki kalkışta vuruntu kaydı görülebilir.",
+      "signals": [
+        "Ön ısıtıcı basıncı",
+        "Ön ısıtıcı sıcaklığı",
+        "Besleme suyu debisi",
+        "Pompa durumu",
+        "Kalkış kaydı"
+      ],
+      "method": "Duruş sırasındaki basınç ve sıcaklık düşüşü, bekleme süresi ve benzer devrelerle karşılaştırılır. Kalkış kayıtları aynı zaman çizelgesine alınır.",
+      "test": "Vuruntu kaydı bulunan ayrılmış kalkışlar, benzer duruş süresi ve termal başlangıç koşulundaki olaysız kalkışlarla karşılaştırılır.",
+      "interpretation": "Hızlı boşalma ve sonrasındaki vuruntu, drenaj yolunu öncelikli inceleme adayı yapar. Dolum durumu ve başka geçiş etkileri de benzer belirti üretebilir.",
+      "gap": "Drenaj vanası geri bildirimi, hat sıcaklığı ve zaman damgalı vardiya kayıtları gerekir.",
+      "value": "Belgelenen kalkış olaylarında erken boşalma belirtisinin ön süresi ve yanlış eşleşme oranı ölçülebilir."
+    },
+    "en": {
+      "title": "Drain leakage and signs of water hammer at restart",
+      "component": "Low-pressure preheater and drain line",
+      "applicability": "Shutdown and restart cycles spanning different idle periods.",
+      "symptom": "The preheater drains or cools faster than expected during shutdown. A knock may be recorded on the following start.",
+      "signals": [
+        "Preheater pressure",
+        "Preheater temperature",
+        "Feedwater flow",
+        "Pump state",
+        "Start record"
+      ],
+      "method": "Compare pressure and temperature decay during shutdown with idle duration and comparable circuits. Align restart records on the same timeline.",
+      "test": "Compare held-out starts with documented knocking against uneventful starts at similar idle durations and initial thermal states.",
+      "interpretation": "Rapid drainage followed by knocking makes the drain path a candidate for review. Fill state and other transition effects can produce similar symptoms.",
+      "gap": "Drain-valve feedback, downstream line temperature and timestamped shift records are needed.",
+      "value": "Measure the lead time of the drainage indication and the false-match rate in documented start events."
+    }
+  },
+  {
+    "id": "CCGT-06",
+    "category": "thermal",
+    "evidence": "field_reported",
+    "tr": {
+      "title": "Buhar sıcaklık sapmasında püskürtme ve kazan etkisi",
+      "component": "Atık ısı kazanı ve buhar sıcaklığı düzenleme suyu hattı",
+      "applicability": "Yüksek basınç ve yeniden kızdırma hatlarında benzer yükteki kararlı dönemler.",
+      "symptom": "Çıkış buhar sıcaklığı eşlenmiş koşullarda hedefin üstünde veya altında kalır.",
+      "signals": [
+        "Buhar giriş sıcaklığı",
+        "Buhar çıkış sıcaklığı",
+        "Püskürtme komutu",
+        "Vana konumu",
+        "Püskürtme debisi",
+        "Yük"
+      ],
+      "method": "Püskürtme öncesi ve sonrası sıcaklık farkı, komut ve debiyle birlikte değerlendirilir. Yük bazlı kazan çıkış referansı ayrı kurulur.",
+      "test": "Ayrılmış pencerelerde kapalı komutta soğuma, açık komutta akış yokluğu ve püskürtmesiz sıcaklık sapması ayrı karşılaştırılır.",
+      "interpretation": "Kapalı komutta yerel soğuma iç kaçağı destekler. Açık komutta akış yokluğu vana, hat veya ölçüm incelemesi gerektirir. Püskürtme etkisi dışında süren sapma ısı aktarımıyla ilişkili olabilir.",
+      "gap": "Devreye özgü hedef sıcaklıklar, doğrulanmış debi ölçümü ve yük bazlı kazan çıkış referansı gerekir.",
+      "value": "Hedef dışı süre ve doğru inceleme koluna yönlendirilen teyitli vaka payı ölçülebilir."
+    },
+    "en": {
+      "title": "Spray and boiler effects in steam temperature deviations",
+      "component": "Heat-recovery steam generator and attemperation water line",
+      "applicability": "Comparable steady-load periods in high-pressure and reheat circuits.",
+      "symptom": "Outlet steam temperature stays above or below target under matched operating conditions.",
+      "signals": [
+        "Inlet steam temperature",
+        "Outlet steam temperature",
+        "Spray command",
+        "Valve position",
+        "Spray flow",
+        "Load"
+      ],
+      "method": "Evaluate the temperature change across the attemperator alongside spray command and flow. Build a separate load-dependent boiler outlet reference.",
+      "test": "Compare cooling under a closed command, absent flow under an open command, and deviations with spray inactive in held-out windows.",
+      "interpretation": "Local cooling under a closed command supports internal leakage. Absent flow under an open command warrants a valve, line or measurement review. Deviations beyond the spray effect may involve heat transfer.",
+      "gap": "Circuit target curves, validated flow measurement and a load-dependent boiler outlet reference are needed.",
+      "value": "Measure time outside the temperature target and the fraction of corroborated cases routed to the appropriate review."
+    }
+  },
+  {
+    "id": "CCGT-07",
+    "category": "fluid",
+    "evidence": "field_reported",
+    "tr": {
+      "title": "Kapalı buhar bypass vanasında iç kaçak belirtisi",
+      "component": "Buhar bypass vanası ve çıkış hattı",
+      "applicability": "Buhar boşaltma hedefi bilinen ve kapanma sonrası koşulları kaydedilen bypass hatları.",
+      "symptom": "Kapalı konumdaki vananın çıkış hattı benzer koşullarda sıcak kalır veya tekrarlayan sıcaklık değişimleri gösterir.",
+      "signals": [
+        "Bypass konumu",
+        "Çıkış hattı sıcaklığı",
+        "Kondenser basıncı",
+        "Yük"
+      ],
+      "method": "Kondensere boşaltan hatlarda çıkış sıcaklığı mutlak kondenser basıncından türetilen doyma sıcaklığıyla karşılaştırılır. Ara kızdırma hattına boşaltan devrelerde eşlenmiş sıcaklık davranışı referans alınır.",
+      "test": "Ayrılmış kapanma dönemleri, benzer yük ve basınçtaki beklenen soğuma eğrileriyle karşılaştırılır. Geri bildirim tutarlılığı ayrıca incelenir.",
+      "interpretation": "Kapanma sonrası kalıcı ısınma buhar geçişini destekler. Isıl gecikme, geri iletim ve yanlış kapalı konum geri bildirimi ayrıca incelenir.",
+      "gap": "Bağımsız kaçak debisi, çıkış sıcaklığı sensör kapsamı ve kapanma doğrulaması gerekir.",
+      "value": "Şüpheli kapalı çalışma süresi ve doğrulanan buhar geçişinin enerji etkisi ölçülebilir.",
+      "chart": "Bypass kollarındaki çıkış sıcaklıkları birbirinden ayrışıyor. Doyma sıcaklığına göre değerlendirme için eşzamanlı kondenser basıncı ve vananın kapalı olduğunu gösteren geri bildirim gerekiyor."
+    },
+    "en": {
+      "title": "Internal leakage indication in a closed steam bypass",
+      "component": "Steam bypass valve and downstream line",
+      "applicability": "Bypass paths with known discharge destinations and recorded post-closure conditions.",
+      "symptom": "The line downstream of a closed valve stays warm or exhibits recurring temperature excursions under similar conditions.",
+      "signals": [
+        "Bypass position",
+        "Downstream line temperature",
+        "Condenser pressure",
+        "Load"
+      ],
+      "method": "For condenser discharge, compare downstream temperature with saturation temperature derived from absolute condenser pressure. For reheat discharge, use matched line temperature behavior as the reference.",
+      "test": "Compare held-out closure periods against expected cooldown curves at matched load and pressure. Review position feedback separately.",
+      "interpretation": "Persistent downstream heating after closure supports steam passage. Thermal lag, heat conduction and incorrect closed feedback also warrant review.",
+      "gap": "Independent leak-flow measurements, downstream temperature coverage and closure verification are needed.",
+      "value": "Measure suspected closed-state leakage duration and the energy effect of corroborated steam passage.",
+      "chart": "Downstream temperatures differ across the bypass branches. A comparison with saturation requires concurrent condenser pressure and confirmation that the valves were closed."
+    }
+  },
+  {
+    "id": "CCGT-08",
+    "category": "control",
+    "evidence": "field_reported",
+    "tr": {
+      "title": "Vana komutu ile konum geri bildirimi ayrışıyor",
+      "component": "Kumandalı buhar ve yardımcı devre vanaları",
+      "applicability": "Komut ve geri bildirimin aynı saatle kaydedildiği açma ve kapama hareketleri.",
+      "symptom": "Konum komutu izlemez, geç gelir veya hareket tamamlandıktan sonra kalıcı fark gösterir.",
+      "signals": [
+        "Vana komutu",
+        "Konum geri bildirimi",
+        "Uç konum durumu",
+        "Hat basıncı"
+      ],
+      "method": "Her komut adımından ilk harekete ve hedefe varışa kadar süreler, yön ve başlangıç konumuna göre ayrılır. Kalıcı takip hatası ayrı ölçülür.",
+      "test": "Ayrılmış hareketler, aynı yön ve açıklığa sahip normal hareketlerle karşılaştırılır. Hareket yokluğu, gecikme ve konum ofseti ayrı değerlendirilir.",
+      "interpretation": "Hareket yokluğu mekanik engel veya geri bildirim sorunuyla uyumludur. Gecikme sürtünme ya da tahrik etkisini, kalıcı ofset kalibrasyonu incelemeye açar.",
+      "gap": "Tasarım hareket süreleri, uç konum doğrulaması ve yeterli çözünürlükte komut geçmişi gerekir.",
+      "value": "Doğrulanmış takip sapmalarının algılanma süresi ve sağlam hareketlerdeki yanlış uyarı oranı ölçülebilir."
+    },
+    "en": {
+      "title": "Valve command and position feedback divergence",
+      "component": "Actuated steam and auxiliary circuit valves",
+      "applicability": "Opening and closing strokes with command and feedback recorded on the same clock.",
+      "symptom": "Position fails to follow the command, responds late or retains a tracking offset after movement.",
+      "signals": [
+        "Valve command",
+        "Position feedback",
+        "End-position state",
+        "Line pressure"
+      ],
+      "method": "Measure command-to-motion and command-to-target times by direction and starting position. Calculate persistent tracking error separately.",
+      "test": "Compare held-out strokes against normal strokes at matched direction and travel. Evaluate absent motion, delay and tracking offset separately.",
+      "interpretation": "Absent motion is consistent with obstruction or a feedback fault. Delay prompts a review of friction or actuation, while persistent offset prompts a calibration review.",
+      "gap": "Design stroke times, end-position verification and sufficiently resolved command history are needed.",
+      "value": "Measure time to detect corroborated tracking deviations and false warnings on healthy strokes."
+    }
+  },
+  {
+    "id": "CCGT-09",
+    "category": "performance",
+    "evidence": "historian_pattern",
+    "tr": {
+      "title": "Kompresör verim düşüşünde kirlenme belirtisi",
+      "component": "Gaz türbini kompresörü",
+      "applicability": "Giriş koşulları ve kılavuz kanat açıklığı eşlenebilen kararlı performans pencereleri.",
+      "symptom": "Kompresör verimi ve eşlenmiş güç birlikte düşer. Belgeli temizlik sonrasında değişim görülebilir.",
+      "signals": [
+        "Giriş basıncı ve sıcaklığı",
+        "Çıkış basıncı ve sıcaklığı",
+        "Kılavuz kanat açısı",
+        "Aktif güç"
+      ],
+      "method": "Geçerli mutlak basınç ve sıcaklıklardan izentropik verim hesaplanır. Eşlenmiş referanstan sapma ile belgeli yıkama çevresindeki değişim ayrı izlenir.",
+      "test": "Ayrılmış yıkama dönemlerinin öncesi ve sonrası eşlenir. Aynı karşılaştırma yıkamasız kontrol tarihlerinde ölçüm oynaklığını tahmin etmek için yapılır.",
+      "interpretation": "Kontrol oynaklığını aşan ve birden çok olayda tekrarlanan iyileşme kirlenmeyi destekler. Ölçüm sürüklenmesi ve başka performans kayıpları ayrı incelenir.",
+      "gap": "Doğrulanmış yıkama günlüğü, sıcaklık kanalı kontrolü ve karşılaştırılabilir performans testi gerekir.",
+      "value": "Kontrol aralığını aşan tekrarlanabilir verim farkı ve eşlenmiş güç değişimi ölçülebilir.",
+      "chart": "Olası yıkama dönemleriyle eşlenen verim değişimleri farklı yönlere gidiyor. Etkiyi ayırmak için doğrulanmış bakım kaydı ve karşılaştırılabilir yük gerekiyor."
+    },
+    "en": {
+      "title": "Compressor fouling indication in efficiency decline",
+      "component": "Gas turbine compressor",
+      "applicability": "Steady performance windows with comparable inlet conditions and guide-vane positions.",
+      "symptom": "Compressor efficiency and matched power output decline together. A shift may follow documented cleaning.",
+      "signals": [
+        "Inlet pressure and temperature",
+        "Outlet pressure and temperature",
+        "Guide-vane angle",
+        "Active power"
+      ],
+      "method": "Calculate isentropic efficiency from valid absolute pressures and temperatures. Track deviation from the matched reference and change around documented washes separately.",
+      "test": "Match conditions before and after held-out washes. Apply the same comparison around no-wash control dates to estimate measurement variability.",
+      "interpretation": "Repeated recovery beyond control variability supports fouling. Sensor drift and other performance losses require separate review.",
+      "gap": "Verified wash logs, temperature-channel checks and comparable performance-test evidence are needed.",
+      "value": "Measure repeatable efficiency changes beyond control variability and changes in matched power output.",
+      "chart": "Efficiency changes around possible wash periods vary in direction. Confirmed maintenance records and matched loads are needed to estimate the effect."
+    }
+  },
+  {
+    "id": "CCGT-10",
+    "category": "performance",
+    "evidence": "historian_pattern",
+    "tr": {
+      "title": "Hava giriş filtresinde artan basınç kaybı",
+      "component": "Gaz türbini hava giriş filtreleri",
+      "applicability": "Filtre kademesi basınç farkı ve hava giriş koşulları ölçülen kararlı dönemler.",
+      "symptom": "Eşlenmiş hava akışında filtre basınç kaybı büyür ve güç performansı düşebilir.",
+      "signals": [
+        "Kademe basınç farkı",
+        "Hava debisi veya temsili yük",
+        "Giriş hava sıcaklığı",
+        "Nem",
+        "Aktif güç"
+      ],
+      "method": "Basınç farkı akış ve hava yoğunluğuna göre normalize edilir. Kademeli eğilim ile kısa süreli sıçramalar ayrı izlenir.",
+      "test": "Ayrılmış filtre kullanım dönemlerinde eğilim, eşlenmiş temiz referans ve ıslak ya da soğuk hava pencereleriyle karşılaştırılır.",
+      "interpretation": "Kademeli ve kalıcı artış kirlenmeyle uyumludur. Hava koşuluyla eşleşen sıçrama ıslanma veya buzlanma olasılığını artırır.",
+      "gap": "Doğrulanmış filtre değişim günlüğü, güvenilir kademe basıncı ve yerel hava koşulları gerekir. Hava ve yakıt filtrelerine ait değişim kayıtları ayrı eşlenmelidir.",
+      "value": "Karşılaştırılabilir saatlerde fazla giriş kaybı, güç duyarlılığı ve erken inceleme süresi ölçülebilir.",
+      "chart": "Kaynak karşılaştırmasında, emiş basınç kaybına karşı güç duyarlılığı başvuru değerinden daha yüksek görünüyor. Yüke ve hava koşullarına göre düzeltilmiş bir referans gerekiyor."
+    },
+    "en": {
+      "title": "Rising pressure loss across inlet air filters",
+      "component": "Gas turbine inlet air filters",
+      "applicability": "Steady periods with filter-stage differential pressure and inlet conditions recorded.",
+      "symptom": "Filter pressure loss grows at matched air flow and power performance may decline.",
+      "signals": [
+        "Stage differential pressure",
+        "Air flow or load proxy",
+        "Inlet air temperature",
+        "Humidity",
+        "Active power"
+      ],
+      "method": "Normalize differential pressure by flow and air density. Track gradual drift separately from short spikes.",
+      "test": "In held-out filter service periods, compare trends with a matched clean reference and wet or cold weather windows.",
+      "interpretation": "Gradual persistent increases are consistent with fouling. Weather-linked spikes support a review for wetting or icing.",
+      "gap": "Verified filter replacement dates, reliable stage pressure and local weather records are needed. Air and fuel filter replacement records require separate equipment identifiers.",
+      "value": "Measure additional inlet loss, power sensitivity and lead time in comparable operating hours.",
+      "chart": "The reported sensitivity of output to inlet pressure loss exceeds the comparison reference. Interpretation requires a baseline adjusted for load and ambient conditions."
+    }
+  },
+  {
+    "id": "CCGT-11",
+    "category": "thermal",
+    "evidence": "historian_pattern",
+    "tr": {
+      "title": "Yanma basıncı salınımlarında kalıcı artış",
+      "component": "Gaz türbini yanma sistemi",
+      "applicability": "Aynı yanma çalışma modunda ve benzer yükte bağımsız izleme kanalları bulunan dönemler.",
+      "symptom": "Yanma dinamiği bantlarındaki basınç genliği büyür ve yakıt kademelendirme davranışı değişebilir.",
+      "signals": [
+        "Yanma dinamiği bant genliği",
+        "Pilot yakıt konumu",
+        "Yakıt kademe konumu",
+        "Giriş hava sıcaklığı",
+        "Yük"
+      ],
+      "method": "Yük ve hava koşulları eşleştirilir. Eşit zaman ağırlığıyla bağımsız monitörlerin ve frekans bantlarının eğilimleri ile yakıt kademeleri karşılaştırılır.",
+      "test": "Ayrılmış çalışma dönemlerinde eğilim, diğer bağımsız monitör ve bantlarda aranır. Tek kanallı sapmalar ayrı kontrol örnekleridir.",
+      "interpretation": "Bağımsız izlerde birlikte değişim süreç kaynaklı ihtimali artırır. Yakıt dağılımındaki değişim ile yanma kontrol modu, neden değerlendirmesinde ayrı kanıtlardır.",
+      "gap": "Yanma kontrol modu geçmişi, ayar değişiklikleri ve monitör doğrulaması gerekir.",
+      "value": "Kanallar arası tutarlılık ve tekrarlayan artışın incelemeye ne kadar önce yansıdığı ölçülebilir.",
+      "chart": "Giriş havası etkisi hesaba katıldığında, birden fazla yanma dinamiği kanalında yükseliş görülüyor. Kanallar arası karşılaştırma ortak değişimin izlenmesini sağlıyor."
+    },
+    "en": {
+      "title": "Persistent growth in combustion pressure oscillations",
+      "component": "Gas turbine combustion system",
+      "applicability": "Periods at matched load and combustion mode with independent monitoring channels.",
+      "symptom": "Pressure amplitudes rise in combustion dynamics bands, sometimes alongside changes in fuel staging.",
+      "signals": [
+        "Combustion dynamics band amplitude",
+        "Pilot fuel position",
+        "Fuel staging position",
+        "Inlet air temperature",
+        "Load"
+      ],
+      "method": "Match load and inlet conditions. Use time-weighted trends to compare independent monitors and frequency bands alongside fuel staging.",
+      "test": "Check for the same trend in independent monitors and bands in held-out periods. Use single-channel deviations as separate controls.",
+      "interpretation": "A shared shift across independent traces supports a process explanation. Fuel distribution and combustion control mode provide distinct evidence for attribution.",
+      "gap": "Combustion control mode history, settings changes and monitor verification are needed.",
+      "value": "Measure cross-channel consistency and the lead time of recurring increases before review.",
+      "chart": "Several combustion dynamics channels trend upward after adjustment for inlet conditions. Comparing channels helps track the shared change."
+    }
+  },
+  {
+    "id": "CCGT-12",
+    "category": "thermal",
+    "evidence": "historian_pattern",
+    "tr": {
+      "title": "Egzoz sıcaklık deseninde bölgesel sapma",
+      "component": "Türbin çıkışı termokupl dizisi",
+      "applicability": "Yedekli ölçüm noktaları olan çevresel sıcaklık dizilerinde kararlı yük pencereleri.",
+      "symptom": "Bir egzoz bölgesi kendi tarihsel desenine göre kalıcı olarak soğur veya ısınır.",
+      "signals": [
+        "Konumsal egzoz sıcaklığı",
+        "Eş termokupl ölçümü",
+        "Halka sıcaklık medyanı",
+        "Yük",
+        "Ölçüm kalitesi"
+      ],
+      "method": "Her konumun halka medyanına göre farkı ve kendi yük koşullu olağan ofseti hesaplanır. Eş termokuplların birlikte değişimi ölçülür.",
+      "test": "Eşlenmiş yükteki ayrılmış dönemlerde yerel çift değişimleri, tek sensör sürüklenmesi, donmuş örnekler ve halka geneli değişimlerle karşılaştırılır.",
+      "interpretation": "Eş sensörlerin birlikte kayması yerel ısıl etkiyle uyumludur. Tek sensörde veya tüm halkada değişim, sensör ve ortak süreç nedenlerini ayrı ayrı düşündürür.",
+      "gap": "Egzoz konumunu yanma bölgesine bağlayan akış eşlemesi, kanal ölçek kontrolü ve saha inceleme kaydı gerekir.",
+      "value": "Bakım incelemesiyle desteklenen yerel belirtilerde erken uyarı süresi ve sensör kaynaklı yanlış uyarı payı ölçülebilir."
+    },
+    "en": {
+      "title": "Localized deviation in the exhaust temperature pattern",
+      "component": "Turbine exhaust thermocouple array",
+      "applicability": "Steady-load periods on circumferential arrays with redundant measurement points.",
+      "symptom": "One exhaust region cools or heats persistently relative to its own historical pattern.",
+      "signals": [
+        "Exhaust temperature by position",
+        "Paired thermocouple measurement",
+        "Ring median temperature",
+        "Load",
+        "Measurement quality"
+      ],
+      "method": "Estimate each position's difference from the ring median and its own load-conditioned baseline offset. Measure whether paired thermocouples shift together.",
+      "test": "In held-out matched periods, compare local paired shifts with single-sensor drift, frozen values and ring-wide changes.",
+      "interpretation": "A shift shared by paired sensors is consistent with a local thermal effect. Single-point and ring-wide changes prompt separate sensor and common-process reviews.",
+      "gap": "An exhaust-to-combustor flow map, channel-scale verification and field inspection records are needed.",
+      "value": "Measure lead time on corroborated local deviations and the share of false warnings attributable to sensors."
+    }
+  },
+  {
+    "id": "CCGT-13",
+    "category": "control",
+    "evidence": "historian_pattern",
+    "tr": {
+      "title": "Alev alma gecikmesi ve tamamlanmayan kalkış",
+      "component": "Yanma odaları ve kalkış sırası",
+      "applicability": "Kanal başına alev doğrulaması ve zaman eşli kalkış kayıtları bulunan çevrimler.",
+      "symptom": "Bir yanma bölgesi tekrar tekrar geç alev alır veya kalkış alev doğrulama sırasında ya da sonrasında kesilir.",
+      "signals": [
+        "Bölgesel alev doğrulaması",
+        "Yakıt basıncı",
+        "Yakıt izin durumu",
+        "Rotor devri",
+        "Kalkış adımı"
+      ],
+      "method": "Her kalkışta alev doğrulaması zamanları ortak kalkış işaretine göre sıralanır. Yerel gecikme ile tüm bölgelerin ortak gecikmesi ayrı ölçülür.",
+      "test": "Ayrılmış başarılı ve kesilen kalkışlarda fark dağılımları karşılaştırılır. Alev doğrulaması tamamlandıktan sonra kesilen kalkışlar ayrı grupta değerlendirilir.",
+      "interpretation": "Aynı bölgede tekrarlayan gecikme yerel ateşleme ya da yakıt yoluyla uyumludur. Birlikte gecikme ortak besleme veya sıra kontrolünü incelemeye açar.",
+      "gap": "Yüksek çözünürlüklü ham olay zamanları, alev algılayıcı kapsamı ve ateşleyici bakım kayıtları gerekir.",
+      "value": "Doğrulanan kesintilerde geciken bölgeyi doğru belirleme oranı ve inceleme süresi ölçülebilir."
+    },
+    "en": {
+      "title": "Delayed flame establishment and incomplete starts",
+      "component": "Combustion zones and startup sequence",
+      "applicability": "Cycles with zone-level flame confirmation and synchronized startup records.",
+      "symptom": "One combustion zone repeatedly establishes flame late, or a start stops during or after flame confirmation.",
+      "signals": [
+        "Zone flame confirmation",
+        "Fuel pressure",
+        "Fuel permissive state",
+        "Rotor speed",
+        "Startup step"
+      ],
+      "method": "Order flame confirmations against a common startup marker. Measure local delay and common delay across zones separately.",
+      "test": "Compare timing distributions for held-out successful and aborted starts. Evaluate starts aborted after full flame confirmation as a separate group.",
+      "interpretation": "Repeated delay in one zone is consistent with a local igniter or fuel-path issue. Common delays prompt a review of shared supply or sequence control.",
+      "gap": "High-resolution event timestamps, flame detector coverage and igniter maintenance records are needed.",
+      "value": "Measure the rate of correctly locating the delayed zone in corroborated interruptions and the time to review."
+    }
+  },
+  {
+    "id": "CCGT-14",
+    "category": "mechanical",
+    "evidence": "historian_pattern",
+    "tr": {
+      "title": "Mil hattında kalkışa bağlı titreşim basamakları",
+      "component": "Çok yataklı türbin-jeneratör mil hattı",
+      "applicability": "Yeniden devreye girişleri çevreleyen eşlenmiş yük ve ısıl durum pencereleri.",
+      "symptom": "Bazı yatakların şaft titreşimi, gövde titreşimi veya metal sıcaklığı kalkış sonrası yeni bir seviyeye oturur.",
+      "signals": [
+        "Şaft titreşimi",
+        "Gövde titreşimi",
+        "Yatak metal sıcaklığı",
+        "Rotor devri",
+        "Kaplin durumu"
+      ],
+      "method": "Kalkış öncesi ve sonrası eşlenmiş kararlı dönemler karşılaştırılır. Komşu yataklarda aynı veya ters yöndeki basamaklar ve çalışma içi eğilimler ayrı ölçülür.",
+      "test": "Ayrılmış kalkışlar, benzer sıcaklık ve yükteki olaysız kalkışlar ve kesintisiz işletim dönemleriyle karşılaştırılır.",
+      "interpretation": "Kalkışa bağlı karşıt yatak değişimleri yük dağılımıyla uyumludur. Sıcaklık etkisi, hizalama, balans ve yatak durumu ayrı kanıt gerektirir.",
+      "gap": "Mil temel frekansında genlik ve faz, yeterli sıcaklık arşiv çözünürlüğü, hizalama kayıtları ve ekipmana özgü limitler gerekir.",
+      "value": "Doğrulanan olaylarda hangi yatakların birlikte değiştiği ve incelemeye kadar geçen süre ölçülebilir."
+    },
+    "en": {
+      "title": "Restart-related vibration steps across a shaft train",
+      "component": "Multi-bearing turbine-generator shaft train",
+      "applicability": "Matched load and thermal-state windows surrounding returns to service.",
+      "symptom": "Shaft vibration, casing vibration or bearing metal temperature settles at a new level after a start.",
+      "signals": [
+        "Shaft vibration",
+        "Casing vibration",
+        "Bearing metal temperature",
+        "Rotor speed",
+        "Coupling state"
+      ],
+      "method": "Compare matched steady periods before and after a restart. Measure aligned or opposing shifts at adjacent bearings separately from trends during continuous operation.",
+      "test": "Compare held-out restarts with uneventful restarts at similar temperature and load and with uninterrupted operating periods.",
+      "interpretation": "Opposing bearing shifts after restart are consistent with load redistribution. Thermal effects, alignment, balance and bearing condition require distinct evidence.",
+      "gap": "Shaft-frequency amplitude and phase, adequate temperature archive resolution, alignment records and equipment-specific limits are needed.",
+      "value": "Measure which bearings move together in corroborated events and the time to technical review."
+    }
+  },
+  {
+    "id": "CCGT-15",
+    "category": "mechanical",
+    "evidence": "team_reported",
+    "tr": {
+      "title": "Besleme suyu pompası emiş tarafında titreşim",
+      "component": "Kazan besleme suyu pompası ve motor yatakları",
+      "applicability": "Benzer debi ve basma koşullarında çalışan eş pompaların kararlı pencereleri.",
+      "symptom": "Bir pompanın emiş tarafında titreşim, eş pompa veya aynı ekipmanın geçmişiyle karşılaştırıldığında artar.",
+      "signals": [
+        "Eksen bazında yatak titreşimi",
+        "Pompa debisi",
+        "Emiş basıncı",
+        "Motor akımı",
+        "Pompa durumu"
+      ],
+      "method": "Debi ve işletim rejimi eşleştirilir. Emiş tarafı ve diğer yataklar için eksen bazlı dağılımlar eş pompayla ayrı karşılaştırılır.",
+      "test": "Ayrılmış debi aralıklarında farkın tekrar edip etmediği sınanır. Pompa değişimi ve kararlı işletim pencereleri ayrı değerlendirilir.",
+      "interpretation": "Tek yatakta artış yerel mekanik incelemeyi destekler. Debiye veya emiş koşuluna bağlı artış hidrolik bir etkiyle uyumludur. Ortak değişim sistem koşullarını gündeme getirir.",
+      "gap": "Geçerli titreşim limitleri, yeterli emiş koşulu ölçümleri ve bakım inceleme bulguları gerekir.",
+      "value": "Debiye göre düzeltilmiş titreşim farkı ve doğrulama öncesi gözlem süresi ölçülebilir."
+    },
+    "en": {
+      "title": "Suction-side vibration in a boiler feedwater pump",
+      "component": "Boiler feedwater pump and motor bearings",
+      "applicability": "Steady windows on comparable pumps at similar flow and discharge conditions.",
+      "symptom": "Suction-side vibration rises relative to a peer pump or the equipment's own history.",
+      "signals": [
+        "Bearing vibration by axis",
+        "Pump flow",
+        "Suction pressure",
+        "Motor current",
+        "Pump state"
+      ],
+      "method": "Match flow and operating regime. Compare axis-specific distributions for the suction-side and other bearings separately against the peer pump.",
+      "test": "Check whether the difference recurs in held-out flow ranges. Evaluate pump changeovers separately from steady operation.",
+      "interpretation": "An increase at one bearing supports local mechanical review. Growth associated with flow or suction conditions is consistent with a hydraulic effect. Common shifts suggest system-level conditions.",
+      "gap": "Applicable vibration limits, adequate suction measurements and maintenance findings are needed.",
+      "value": "Measure flow-adjusted vibration divergence and observation time before corroboration."
+    }
+  },
+  {
+    "id": "CCGT-16",
+    "category": "thermal",
+    "evidence": "field_reported",
+    "tr": {
+      "title": "Hava soğutmalı kondenserde vakum sapması",
+      "component": "Hava soğutmalı kondenser ve vakum sistemi",
+      "applicability": "Fan düzeni, hava koşulları ve buhar yükü eşlenebilen kararlı dönemler.",
+      "symptom": "Eşlenmiş soğutma koşullarında kondenser mutlak basıncı yükselir ve buhar türbini gücü düşebilir.",
+      "signals": [
+        "Kondenser mutlak basıncı",
+        "Giriş havası sıcaklığı",
+        "Kondens sıcaklığı",
+        "Fan durumu",
+        "Vakum sistemi yükü",
+        "Buhar yükü"
+      ],
+      "method": "Eşlenmiş buhar yükünde basınç sapması hesaplanır. Doyma ile giriş havası sıcaklığı arasındaki fark ve kondens aşırı soğuması birlikte incelenir.",
+      "test": "Ayrılmış işletim dönemleri bağımsız sızdırmazlık incelemeleri, fan ve hava koşulu değişimleriyle eşleştirilir. Her etki ayrı karşılaştırılır.",
+      "interpretation": "Aşırı soğuma ve vakum sistemi yükü birlikte yükselirse hava girişi daha olasıdır. Aynı fan düzeninde hava tarafı sıcaklık farkının büyümesi soğutma kapasitesi incelemesini destekler.",
+      "gap": "Vakum düşme sınaması kayıtları, ölçülü vakum sistemi yükü ve yerel rüzgâr bağlamı gerekir.",
+      "value": "Karşılaştırılabilir işletimde fazla kondenser basıncı, etkilenmiş üretim süresi ve doğrulama süresi ölçülebilir.",
+      "chart": "Kondenser basınç farkı referansın üzerinde kalırken büyüklüğü dönemler arasında değişiyor. Hava girişi ve soğutma etkilerini ayırmak için tamamlayıcı ölçüler gerekiyor."
+    },
+    "en": {
+      "title": "Vacuum deviation in an air-cooled condenser",
+      "component": "Air-cooled condenser and vacuum system",
+      "applicability": "Steady periods with comparable fan configuration, weather and steam load.",
+      "symptom": "Absolute condenser pressure rises at matched cooling conditions and steam turbine output may decline.",
+      "signals": [
+        "Absolute condenser pressure",
+        "Inlet air temperature",
+        "Condensate temperature",
+        "Fan state",
+        "Vacuum system load",
+        "Steam load"
+      ],
+      "method": "Estimate pressure deviation at matched steam load. Evaluate the saturation-to-inlet-air temperature difference alongside condensate subcooling.",
+      "test": "Match held-out operating periods with independent leak investigation records and changes in fan and air conditions. Compare the effects separately.",
+      "interpretation": "Rising subcooling and vacuum system load together support air ingress. A larger steam-to-air temperature approach at the same fan configuration warrants a cooling-capacity review.",
+      "gap": "Vacuum decay test records, measured vacuum system load and local wind context are needed.",
+      "value": "Measure excess condenser pressure, affected generation time and time to corroboration under comparable operation.",
+      "chart": "The condenser pressure residual remains above its reference and varies between periods. Additional measurements are needed to distinguish air ingress from cooling effects."
+    }
+  },
+  {
+    "id": "CCGT-17",
+    "category": "operations",
+    "evidence": "event_records",
+    "tr": {
+      "title": "Ünite açmasında ilk olay adayı ve olay zinciri",
+      "component": "Koruma olayları, kontrol komutları ve ekipman geri bildirimi",
+      "applicability": "Koruma ve kumanda kayıtları ortak zaman eksenine alınabilen ünite açmaları.",
+      "symptom": "Açma öncesinde birden çok alarm veya komut farkı görülür. Bunların bir bölümü açmanın sonucu olarak oluşabilir.",
+      "signals": [
+        "Koruma olayları",
+        "Açma geri bildirimi",
+        "Vana komutu ve konumu",
+        "İşletim izinleri",
+        "Kayıt saati durumu"
+      ],
+      "method": "Koruma, komut ve geri bildirim kayıtları saat belirsizliğiyle sıralanır. Açma öncesi kanıt, koruma mantığıyla ilişkilendirilir.",
+      "test": "Ayrılmış olaylar, manuel olay dizisi incelemeleriyle karşılaştırılır. Geç gelen geri bildirim, eksik kayıt ve çakışan zaman aralıkları ayrı değerlendirilir.",
+      "interpretation": "Öncesi ve sırası kanıtlanan olay ilk belirti adayıdır. Çakışan zamanlar veya eksik kritik kaynaklar kararsız sonuç verir.",
+      "gap": "Ham olay dizisi, saat eşleme bilgisi, koruma mantığı ve sahada doğrulanmış olay incelemeleri gerekir.",
+      "value": "Teyitli olaylarda doğru aday gösterme oranı, kararsız bırakılan olay payı ve yeniden kurulum süresi ölçülebilir."
+    },
+    "en": {
+      "title": "First-out candidate and sequence evidence after a unit trip",
+      "component": "Protection events, control commands and equipment feedback",
+      "applicability": "Unit trips with protection and control records that can be put on a common timeline.",
+      "symptom": "Several alarms or command deviations surround the trip. Some may be consequences of the trip.",
+      "signals": [
+        "Protection events",
+        "Trip feedback",
+        "Valve command and position",
+        "Operating permissives",
+        "Recording clock state"
+      ],
+      "method": "Order protection, command and feedback records with clock uncertainty. Relate pre-trip evidence to protection logic.",
+      "test": "Compare held-out events with manual sequence reviews. Assess late feedback, missing records and overlapping time intervals separately.",
+      "interpretation": "An event with proven precedence and order is a first-out candidate. Overlapping times or missing critical sources yield an unresolved assessment.",
+      "gap": "Raw sequence-of-events data, clock alignment, protection logic and field-corroborated reviews are needed.",
+      "value": "Measure correct candidate identification, abstention share and time to reconstruct corroborated events."
+    }
+  },
+  {
+    "id": "CCGT-18",
+    "category": "quality",
+    "evidence": "quality_review",
+    "tr": {
+      "title": "Sensör ve arşiv verisinin kalite denetimi",
+      "component": "Ölçüm kanalları ve süreç arşivi",
+      "applicability": "Model girdisi, teknik inceleme veya olay yeniden oynatımı için çıkarılan zaman serileri.",
+      "symptom": "Donmuş, yanlış ölçekli veya yanlış eşlenmiş değerler ile eşzamanlı kesintiler süreç sapması gibi görünebilir.",
+      "signals": [
+        "Ölçüm değeri ve kalite durumu",
+        "Birim ve ölçek bilgisi",
+        "Zaman damgası",
+        "Eş sensör değeri",
+        "İşletim durumu"
+      ],
+      "method": "Birim, ölçek ve kanal eşlemesi denetlenir. Donma, yer tutucu değer, eş sensör farkı ve ortak zaman boşluğu kuralları işletim durumu ile değerlendirilir.",
+      "test": "Ayrılmış örneklerde bilinen veya kontrollü olarak eklenen kusurlar, meşru sabit işletim ve gerçek süreç geçişleriyle karşılaştırılır.",
+      "interpretation": "Eşzamanlı kesinti veri erişimiyle, anlamlı değişim beklenirken donma ölçüm zinciriyle uyumludur. Eksik aralıklar bilinmeyen veri olarak işaretlenir.",
+      "gap": "Arşiv sıkıştırma ve ölçek yapılandırması, kanal sözlüğü ve sensör doğrulama kayıtları gerekir.",
+      "value": "Kusur türüne göre yakalama oranı, yanlış dışlanan geçerli veri ve engellenen veri kaynaklı uyarı sayısı ölçülebilir."
+    },
+    "en": {
+      "title": "Sensor and historian data quality review",
+      "component": "Measurement channels and process historian",
+      "applicability": "Time series extracted for model inputs, technical review or event replay.",
+      "symptom": "Frozen values, incorrect scales or mappings, and simultaneous gaps can resemble process deviations.",
+      "signals": [
+        "Measurement value and quality state",
+        "Unit and scale metadata",
+        "Timestamp",
+        "Peer sensor value",
+        "Operating state"
+      ],
+      "method": "Check units, scales and channel mapping. Evaluate frozen values, sentinel readings, peer differences and shared gaps in operating context.",
+      "test": "Compare known or deliberately injected defects against legitimate steady operation and genuine process transitions in held-out samples.",
+      "interpretation": "Simultaneous gaps are consistent with data access problems. Frozen values during expected activity warrant a measurement-chain review. Mark missing intervals as unknown.",
+      "gap": "Historian compression and scaling settings, a channel dictionary and sensor verification records are needed.",
+      "value": "Measure detection by defect type, valid data incorrectly excluded, and data-driven warnings prevented."
+    }
+  }
+]

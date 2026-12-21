@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Local quality gate: throwaway historian + journal PostgreSQL, ruff, full pytest, teardown.
+# Usage: scripts/check [--no-rust] [pytest args or paths]   (default: all of tests/)
+set -u
+cd "$(dirname "$0")/.."
+export MSYS_NO_PATHCONV=1
+project="yont-io-test-$$"
+compose=(docker compose -p "$project" -f deploy/test/compose.yaml)
+status=1
+cleanup() { "${compose[@]}" down -v --remove-orphans >/dev/null 2>&1; echo "exit=$status"; }
+trap cleanup EXIT
+
+if ! docker image inspect yont-io-historian-test:local >/dev/null 2>&1; then
+  echo "building historian image (first run compiles TimescaleDB and PostGIS)"
+  "${compose[@]}" build historian || { status=2; exit 2; }
+fi
+"${compose[@]}" up -d --wait --no-build || { status=3; exit 3; }
+
+port() { "${compose[@]}" port "$1" 5432 | sed 's/.*://'; }
+export YONT_IO_DATABASE_URL="postgresql://postgres:yont-io-test@127.0.0.1:$(port historian)/postgres"
+export YONT_IO_JOURNAL_URL="postgresql://postgres:yont-io-test@127.0.0.1:$(port journal)/postgres"
+export YONT_IO_REQUIRE_SERVICES=1
+
+# The full suite uses the Rust condition worker. Database-only suites can skip its build.
+if [ "${1:-}" = "--no-rust" ]; then
+  shift
+elif [ -z "${YONT_IO_CONDITION_BINARY:-}" ] && command -v cargo >/dev/null 2>&1; then
+  cargo build --locked --manifest-path analytics/Cargo.toml || { status=4; exit 4; }
+fi
+
+uv run --locked ruff check server tests; ruff_status=$?
+uv run --locked --group assets --extra usage-cache pytest -rs "${@:-tests}"; pytest_status=$?
+echo "ruff=$ruff_status pytest=$pytest_status"
+if [ "$ruff_status" -ne 0 ] || [ "$pytest_status" -ne 0 ]; then status=1; else status=0; fi
+exit $status

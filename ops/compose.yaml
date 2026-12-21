@@ -1,0 +1,50 @@
+name: yont-io-domains
+x-postgres: &pg
+  image: postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+    interval: 5s
+    timeout: 3s
+    retries: 30
+services:
+  historian:
+    <<: *pg
+    build: ./db
+    image: local/yont-io-historian:17.12-ts2.32.1
+    environment: {POSTGRES_USER: yont_io, POSTGRES_DB: yont_io, POSTGRES_PASSWORD: "${MAIN_PASSWORD:?run ops/bin/prepare}"}
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: [historian:/var/lib/postgresql/data]
+    networks: [core]
+  journal:
+    <<: *pg
+    environment: {POSTGRES_USER: journal, POSTGRES_DB: journal, POSTGRES_PASSWORD: "${JOURNAL_PASSWORD:?run ops/bin/prepare}"}
+    ports: ["127.0.0.1:55433:5432"]
+    volumes: [journal:/var/lib/postgresql/data]
+    networks: [audit]
+  reports:
+    <<: *pg
+    environment: {POSTGRES_USER: fixture, POSTGRES_DB: report, POSTGRES_PASSWORD: "${MAIN_PASSWORD}", READER_PASSWORD: "${READER_PASSWORD:?run ops/bin/prepare}"}
+    ports: ["127.0.0.1:55434:5432"]
+    volumes: [reports:/var/lib/postgresql/data, "./fixtures/report.sh:/docker-entrypoint-initdb.d/10-report.sh:ro"]
+    networks: [source]
+  broker:
+    image: eclipse-mosquitto:2.1.4-alpine@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
+    user: "${LOCAL_UID:-501}:${LOCAL_GID:-20}"
+    entrypoint: ["/usr/sbin/mosquitto","-c","/mosquitto/config/mosquitto.conf"]
+    ports: ["127.0.0.1:58883:8883"]
+    volumes:
+      - ./broker:/mosquitto/config:ro
+      - ./.local/broker-data:/mosquitto/data
+      - ./.local/pki/ca.crt:/run/tls/ca.crt:ro
+      - ./.local/pki/broker.crt:/run/tls/broker.crt:ro
+      - ./.local/pki/broker.key:/run/tls/broker.key:ro
+    networks: [integration]
+volumes:
+  historian: {}
+  journal: {}
+  reports: {}
+networks:
+  core: {}
+  audit: {}
+  integration: {}
+  source: {}

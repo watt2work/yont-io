@@ -1,0 +1,15 @@
+name: yont-io-forge-pilot
+services:
+  forge:
+    image: codeberg.org/forgejo/forgejo:17-rootless@sha256:39362ab93a94c0c9b8b330d2a877ddbb3f02fa8c0cba1b8d686d437b39f36a04
+    environment:
+      FORGEJO__security__INSTALL_LOCK: "true"
+      FORGEJO__service__DISABLE_REGISTRATION: "true"
+      FORGEJO__repository__DEFAULT_PRIVATE: private
+      FORGEJO__webhook__ALLOWED_HOST_LIST: host.docker.internal
+      FORGEJO__server__ROOT_URL: http://127.0.0.1:15873/
+      FORGEJO__server__DISABLE_SSH: "true"
+      FORGEJO__mailer__ENABLED: "false"
+    ports: ["127.0.0.1:15873:3000"]
+    volumes: ["data:/var/lib/gitea","config:/etc/gitea"]
+volumes: {data: {}, config: {}}

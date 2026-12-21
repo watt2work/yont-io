@@ -1,0 +1,48 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "files": {
+    // Stylesheets and generated JSON are checked by other tools.
+    "includes": [
+      "src/**",
+      "scripts/**",
+      "vite.config.ts",
+      "playwright.config.ts",
+      "!src/**/*.css",
+      "!src/**/*.json",
+      "!src/topology"
+    ]
+  },
+  "html": { "experimentalFullSupportEnabled": true },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      // Accessibility findings that need markup and behaviour changes in existing screens. They stay
+      // visible as warnings (npm run lint) and are fixed together with the screen migrations to the
+      // shared UI primitives; they are not switched off.
+      "a11y": {
+        "useSemanticElements": "warn",
+        "noNoninteractiveTabindex": "warn",
+        "noSvgWithoutTitle": "warn",
+        "noStaticElementInteractions": "warn",
+        "useKeyWithClickEvents": "warn",
+        "noLabelWithoutControl": "warn",
+        "noHeaderScope": "warn",
+        // Two inline forms opened by an explicit user action focus their first field.
+        "noAutofocus": "warn",
+        "noNoninteractiveElementToInteractiveRole": "warn"
+      }
+    }
+  },
+  // The formatter is scoped to new code. Reformatting the whole portal would rewrite most files
+  // and conflict with every parallel change; widen this list as areas are migrated.
+  "formatter": {
+    "enabled": true,
+    "lineEnding": "lf",
+    "indentStyle": "space",
+    "lineWidth": 110,
+    "includes": ["src/ui/**", "scripts/check-i18n.mjs", "biome.jsonc"]
+  },
+  "javascript": { "formatter": { "quoteStyle": "single", "semicolons": "asNeeded" } },
+  "assist": { "enabled": false }
+}

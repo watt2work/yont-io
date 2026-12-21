@@ -1,0 +1,15 @@
+groups:
+  - name: synthetic-cfb
+    rules:
+      - alert: CfbModelScrapeDown
+        expr: up{job="cfb-models"} == 0
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: Prometheus cannot read the CFB model worker
+      - alert: CfbModelPipelineStale
+        expr: (count((time() - yont_io_cfb_monitor_sample_timestamp_seconds{job="cfb-models"}) < 120) or vector(0)) < 12
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: At least one synthetic CFB case lacks recent historian evidence

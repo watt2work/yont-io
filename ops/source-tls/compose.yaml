@@ -1,0 +1,16 @@
+name: yont-io-source-tls
+services:
+  reports-tls:
+    image: postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+    entrypoint: ["/bin/sh","/usr/local/bin/pg-start"]
+    environment: {POSTGRES_USER: fixture, POSTGRES_DB: report, POSTGRES_PASSWORD: "${MAIN_PASSWORD:?}", READER_PASSWORD: "${READER_PASSWORD:?}"}
+    ports: ["127.0.0.1:55435:5432"]
+    volumes:
+      - reports:/var/lib/postgresql/data
+      - ./pg-start:/usr/local/bin/pg-start:ro
+      - ./pg_hba.conf:/etc/report-hba.conf:ro
+      - ../fixtures/report.sh:/docker-entrypoint-initdb.d/10-report.sh:ro
+      - ../.local/pki/source/reports.crt:/run/secrets/report.crt:ro
+      - ../.local/pki/source/reports.key:/run/secrets/report.key:ro
+volumes:
+  reports: {}

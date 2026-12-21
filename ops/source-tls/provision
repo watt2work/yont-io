@@ -1,0 +1,23 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/../.local/pki"
+umask 077
+mkdir -p source/reader/trusted source/reader/rejected
+cd source
+for name in reports opc-server opc-reader; do
+  if [ ! -f "$name.crt" ]; then
+    case "$name" in
+      reports) usage=serverAuth; san='DNS:localhost,IP:127.0.0.1,DNS:reports-tls' ;;
+      opc-server) usage=serverAuth; san='URI:urn:yont-io:synthetic:report-server,DNS:localhost,IP:127.0.0.1' ;;
+      opc-reader) usage=clientAuth; san='URI:urn:yont-io:synthetic:reader,DNS:localhost,IP:127.0.0.1' ;;
+    esac
+    openssl req -newkey rsa:2048 -nodes -keyout "$name.key" -out "$name.csr" -subj "/CN=$name" >/dev/null 2>&1
+    printf '%s\n' "extendedKeyUsage=$usage" "subjectAltName=$san" 'basicConstraints=critical,CA:FALSE' 'keyUsage=critical,digitalSignature,nonRepudiation,keyEncipherment,dataEncipherment' 'subjectKeyIdentifier=hash' 'authorityKeyIdentifier=keyid,issuer' > ext
+    openssl x509 -req -in "$name.csr" -CA ../ca.crt -CAkey ../ca.key -CAcreateserial -days 90 -out "$name.crt" -extfile ext >/dev/null 2>&1
+    rm "$name.csr" ext
+  fi
+done
+fingerprint=$(openssl x509 -in opc-server.crt -fingerprint -sha1 -noout | cut -d= -f2 | tr -d ':' | tr 'A-F' 'a-f')
+openssl x509 -in opc-server.crt -outform DER -out "reader/trusted/CN=opc-server [$fingerprint].der"
+openssl x509 -in opc-reader.crt -outform DER -out reader/client.der
+cp opc-reader.key reader/private.pem

@@ -1,0 +1,29 @@
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+rule_files: ["/etc/prometheus/rules.yml"]
+scrape_configs:
+  - job_name: broker-tcp
+    metrics_path: /probe
+    params: {module: [tcp_connect]}
+    static_configs:
+      - targets: ["host.docker.internal:58883"]
+        labels: {deployment: pilot, site_id: hes-a}
+      - targets: ["host.docker.internal:59883"]
+        labels: {deployment: outage-drill}
+    relabel_configs:
+      - {source_labels: [__address__], target_label: __param_target}
+      - {source_labels: [__param_target], target_label: instance}
+      - {target_label: __address__, replacement: "blackbox:9115"}
+  - job_name: yont-io-spool
+    static_configs:
+      - targets: ["host.docker.internal:59108"]
+        labels: {site_id: hes-a}
+  - job_name: yont-io-linux-node
+    static_configs:
+      - targets: ["collector:8889"]
+        labels: {site_id: hes-a}

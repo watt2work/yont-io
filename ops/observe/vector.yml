@@ -1,0 +1,12 @@
+sources:
+  yont_io:
+    type: http_server
+    address: "0.0.0.0:8080"
+    decoding: {codec: json}
+sinks:
+  loki:
+    type: loki
+    inputs: [yont_io]
+    endpoint: http://loki:3100
+    labels: {service: "yont-io-api"}
+    encoding: {codec: json}

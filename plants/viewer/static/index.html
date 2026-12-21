@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Santral simülatörü · 3B</title>
+<link rel="preload" href="fonts/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="viewer.css">
+<script type="importmap">
+{ "imports": { "three": "/three/build/three.webgpu.js", "three/webgpu": "/three/build/three.webgpu.js", "three/tsl": "/three/build/three.tsl.js", "three/addons/": "/three/examples/jsm/" } }
+</script>
+</head>
+<body>
+<div id="scene" tabindex="0" aria-label="3B santral sahnesi"></div>
+<header class="topbar">
+  <div class="brand"><span class="mark" aria-hidden="true"></span><div><strong id="title">Santral</strong><small id="subtitle">3B görünüm</small></div></div>
+  <nav id="scenes" class="seg" aria-label="Sahneler"></nav>
+  <span class="divider" aria-hidden="true"></span>
+  <nav id="viewpoints" class="chips" aria-label="Bakış noktaları"></nav>
+  <div class="tools">
+    <button id="walk" title="Yürüme modu (V)"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="9" cy="2.6" r="1.4"/><path d="M8.5 5 6.5 9l2.5 2v3.5M8.5 5l2.5 3.5H13M6.5 9 5 14.5M8.5 5 5.5 6.5 4 8.5"/></svg>Yürü</button>
+    <button id="labels-toggle" aria-pressed="true" title="Ekipman etiketleri"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M2 3.5h7.5L14 8l-4.5 4.5H2z"/><circle cx="5" cy="8" r="1"/></svg>Etiketler</button>
+    <label class="switch" title="Tünel ve borular" style="display: none"><input id="xray" type="checkbox">Su yolu</label>
+  </div>
+</header>
+<aside id="panel" class="panel" hidden>
+  <header class="panel-head">
+    <div><span id="panel-kicker" class="kicker"></span><h2 id="panel-title"></h2><code id="panel-id" class="chip" title="Kalıcı kimlik (API)"></code></div>
+    <button id="panel-close" class="icon ghost" aria-label="Kapat">×</button>
+  </header>
+  <div class="panel-body">
+    <p id="panel-info" class="info" hidden></p>
+    <div class="actions"><button id="inspect" class="primary">İncele</button></div>
+    <section id="tools" class="group" hidden>
+      <h3>Görünüm</h3>
+      <div id="explode-row" class="field"><span>Ayrıştır</span><input id="explode" type="range" min="0" max="1.6" step="0.01" value="0"><output id="explode-value">0%</output></div>
+      <div class="field"><label class="switch"><input id="cut" type="checkbox">Kesit</label>
+        <div id="cut-mode" class="seg" role="group" aria-label="Kesit düzlemi"><button data-mode="vertical" aria-pressed="true" title="Bakışa dik, düşey düzlem">Düşey</button><button data-mode="view" aria-pressed="false" title="Tam bakış yönüne dik düzlem">Bakış</button></div></div>
+      <div id="cut-offset-row" class="field" hidden><span>Konum</span><input id="cut-offset" type="range" min="-1" max="1" step="0.01" value="0"><output id="cut-offset-value">0</output></div>
+      <div id="section-row" class="field"><label class="switch"><input id="section" type="checkbox">Gövdeler saydam</label></div>
+    </section>
+    <section id="tree-box" class="group" hidden>
+      <h3>Parçalar <small id="tree-count"></small></h3>
+      <div id="parts" class="tree" role="tree"></div>
+    </section>
+    <section id="values-box" class="group" hidden>
+      <h3>Canlı değerler</h3>
+      <dl id="panel-values"></dl>
+    </section>
+  </div>
+</aside>
+<div id="walk-hud" class="walk-hud" hidden><i class="cross"></i><p><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> yürü · <kbd>Shift</kbd> hızlı · <kbd>C</kbd> çömel · fare: bak · <kbd>Esc</kbd> çık</p></div>
+<section id="nature" class="nature" aria-label="Doğa ve simülasyon saati" hidden></section>
+<p id="agent" class="agent" hidden>Ajan bağlı</p>
+<p id="status" class="status" role="status">Sahne yükleniyor…</p>
+<script type="module" src="viewer.js"></script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="848" viewBox="0 0 1100 848" role="img" aria-labelledby="t d">
+<title id="t">İşletme içindeki bağlantılar</title><desc id="d">Tek işletmenin yerel veya özel bulut kurulumu. Oklar bağlantıyı başlatan taraftan çıkar.</desc>
+<defs><marker id="arr" markerWidth="10" markerHeight="10" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L9 4.5L0 9Z" fill="#40596A"/></marker></defs>
+<rect width="1100" height="848" rx="16" fill="#FFFFFF"/>
+<text x="30" y="40" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="32" font-weight="700" fill="#153B51">İşletme içindeki bağlantılar</text>
+<text x="30" y="72" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="20" font-weight="400" fill="#445D69">Tek işletmenin yerel veya özel bulut kurulumu. Oklar bağlantıyı başlatan taraftan çıkar.</text>
+<path d="M305 160 H404" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="325" y="146" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">HTTPS</text>
+<path d="M685 160 H784" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="711" y="146" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">OIDC</text>
+<path d="M547 219 V302" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="556" y="263" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">HTTPS</text>
+<path d="M305 362 H404" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="316" y="347" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">HTTPS</text>
+<path d="M685 343 H784" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="714" y="329" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">TLS</text>
+<path d="M165 418 V504" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="176" y="465" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">TLS 8883</text>
+<path d="M547 418 V504" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="557" y="463" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">SQL / dosya</text>
+<path d="M443 418 V446 H351 V550 H311" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="354" y="484" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">MQTT</text>
+<path d="M55 418 H16 V732 H26" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="36" y="656" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">SQL / OPC UA</text>
+<path d="M789 554 H743 V392 H689" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="750" y="460" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">mTLS</text>
+<path d="M637 418 V447 H715 V737 H691" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="722" y="657" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">günlük</text>
+<path d="M547 620 V678" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="560" y="656" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">WAL / dosya</text>
+<path d="M928 620 V678" fill="none" stroke="#40596A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arr)"/>
+<text x="939" y="656" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="600" fill="#334F61">yerel iş</text>
+<rect x="30" y="107" width="275" height="112" rx="12" fill="#EDF6F4" stroke="#327265" stroke-width="2"/>
+<text x="46" y="132" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#327265">KURUM AĞI</text>
+<text x="46" y="163" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Kullanıcı tarayıcısı</text>
+<text x="46" y="189" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">Tek giriş, tüm yetkili tesisler</text>
+<rect x="410" y="107" width="275" height="112" rx="12" fill="#EEF4FC" stroke="#476E9F" stroke-width="2"/>
+<text x="426" y="132" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#476E9F">UYGULAMA GİRİŞİ</text>
+<text x="426" y="163" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Caddy</text>
+<text x="426" y="189" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">TLS ve yönlendirme</text>
+<rect x="790" y="107" width="275" height="112" rx="12" fill="#EEF4FC" stroke="#476E9F" stroke-width="2"/>
+<text x="806" y="132" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#476E9F">KİMLİK</text>
+<text x="806" y="163" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Keycloak</text>
+<text x="806" y="189" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">Oturum açma ve MFA</text>
+<rect x="30" y="306" width="275" height="112" rx="12" fill="#FEF2E5" stroke="#996327" stroke-width="2"/>
+<text x="46" y="331" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#996327">TESİS VERİ BÖLGESİ</text>
+<text x="46" y="362" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">DMZ bağlayıcısı</text>
+<text x="46" y="388" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">İmleç ve yeniden oynatma</text>
+<rect x="410" y="306" width="275" height="112" rx="12" fill="#153B51" stroke="#153B51" stroke-width="2"/>
+<text x="426" y="331" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#B9E0DD">UYGULAMA BÖLGESİ</text>
+<text x="426" y="362" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#FFFFFF">yont.io API ve işleyici</text>
+<text x="426" y="388" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#E5F5FA">Modül içinde tesis seçimi</text>
+<rect x="790" y="306" width="275" height="112" rx="12" fill="#EEF4FC" stroke="#476E9F" stroke-width="2"/>
+<text x="806" y="331" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#476E9F">KURUM İÇİ AI</text>
+<text x="806" y="362" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">llama.cpp</text>
+<text x="806" y="388" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">Üç yerel GGUF ağırlığı</text>
+<rect x="30" y="508" width="275" height="112" rx="12" fill="#EEF4FC" stroke="#476E9F" stroke-width="2"/>
+<text x="46" y="533" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#476E9F">ENTEGRASYON AĞI</text>
+<text x="46" y="564" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Eclipse Mosquitto</text>
+<text x="46" y="590" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">Ölçüm ve alarm konuları</text>
+<text x="46" y="610" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#344F5C">mTLS, tesis ve kaynak izni</text>
+<rect x="410" y="508" width="275" height="112" rx="12" fill="#F5F2FA" stroke="#766590" stroke-width="2"/>
+<text x="426" y="533" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#766590">VERİ KATMANI</text>
+<text x="426" y="564" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">PostgreSQL 17</text>
+<text x="426" y="590" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">TimescaleDB, pgvector, GIS</text>
+<text x="426" y="610" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#344F5C">Ayrı hacimde dosyalar</text>
+<rect x="790" y="508" width="275" height="112" rx="12" fill="#FEF2E5" stroke="#996327" stroke-width="2"/>
+<text x="806" y="533" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#996327">EKLENTİ İŞÇİSİ</text>
+<text x="806" y="564" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Artifact çalıştırıcısı</text>
+<text x="806" y="590" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">İzinli iş alır, sonuç iletir</text>
+<rect x="30" y="682" width="275" height="112" rx="12" fill="#F5F2FA" stroke="#766590" stroke-width="2"/>
+<text x="46" y="707" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#766590">TESİS RAPORLAMA KATMANI</text>
+<text x="46" y="738" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Raporlama kaynakları</text>
+<text x="46" y="764" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">PostgreSQL ve OPC UA</text>
+<text x="46" y="784" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#344F5C">Salt okunur veri ve tarihçe</text>
+<rect x="410" y="682" width="275" height="112" rx="12" fill="#F1F3F5" stroke="#596D76" stroke-width="2"/>
+<text x="426" y="707" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#596D76">KURTARMA ALANLARI</text>
+<text x="426" y="738" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">Bağımsız kopyalar</text>
+<text x="426" y="764" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">WAL ve dosya yedekleri</text>
+<text x="426" y="784" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="17" font-weight="400" fill="#344F5C">Ayrı insan işlemleri günlüğü</text>
+<rect x="790" y="682" width="275" height="112" rx="12" fill="#FEF2E5" stroke="#996327" stroke-width="2"/>
+<text x="806" y="707" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="16" font-weight="700" fill="#996327">İŞ BAŞINA YALITIM</text>
+<text x="806" y="738" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="23" font-weight="700" fill="#142F41">gVisor ve CPython</text>
+<text x="806" y="764" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#344F5C">Ağsız, süreli yürütme</text>
+<text x="30" y="822" text-anchor="start" font-family="Arial, Helvetica, sans-serif" font-size="18" font-weight="400" fill="#445D69">PLC ve DCS kontrol ağındadır. İnsan işlemleri ana veritabanından bağımsız bir arıza alanında da saklanır.</text>
+</svg>

@@ -1,0 +1,392 @@
+{
+  "uid": "yont-io-cfb-ml",
+  "title": "CFB Model Monitoring",
+  "description": "yont.io · Sentetik CFB ünitesi / Synthetic CFB unit · demo-termik / cfb-sim-1",
+  "tags": [
+    "yont.io",
+    "CFB",
+    "synthetic"
+  ],
+  "schemaVersion": 39,
+  "version": 2,
+  "refresh": "15s",
+  "timezone": "browser",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "editable": false,
+  "templating": {
+    "list": [
+      {
+        "name": "case_id",
+        "type": "query",
+        "label": "Vaka / Case",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "cfb-prom"
+        },
+        "query": {
+          "query": "label_values(yont_io_cfb_monitor_sample_timestamp_seconds, case_id)",
+          "refId": "case_id"
+        },
+        "definition": "label_values(yont_io_cfb_monitor_sample_timestamp_seconds, case_id)",
+        "refresh": 1,
+        "sort": 1,
+        "hide": 0,
+        "includeAll": true,
+        "multi": true,
+        "options": [],
+        "allValue": ".*",
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "name": "tag",
+        "type": "query",
+        "label": "Tag",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "cfb-prom"
+        },
+        "query": {
+          "query": "label_values(yont_io_cfb_monitor_channel_info, tag)",
+          "refId": "tag"
+        },
+        "definition": "label_values(yont_io_cfb_monitor_channel_info, tag)",
+        "refresh": 1,
+        "sort": 1,
+        "hide": 0,
+        "includeAll": false,
+        "multi": false,
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Vaka skoru / Case score",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfb-prom"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cfb-prom"
+          },
+          "expr": "yont_io_cfb_monitor_score{site_id=\"demo-termik\",equipment_id=\"cfb-sim-1\",case_id=~\"$case_id\"}",
+          "legendFormat": "{{case_id}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 2,
+      "title": "Anomali göstergesi / Advisory flag",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfb-prom"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cfb-prom"
+          },
+          "expr": "yont_io_cfb_monitor_anomaly{site_id=\"demo-termik\",equipment_id=\"cfb-sim-1\",case_id=~\"$case_id\"}",
+          "legendFormat": "{{case_id}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 3,
+      "title": "Pencere uygunluğu / Scorable window",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfb-prom"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cfb-prom"
+          },
+          "expr": "yont_io_cfb_monitor_valid{site_id=\"demo-termik\",equipment_id=\"cfb-sim-1\",case_id=~\"$case_id\"}",
+          "legendFormat": "{{case_id}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 4,
+      "title": "İşletme kümesi / Operating cluster",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfb-prom"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cfb-prom"
+          },
+          "expr": "yont_io_cfb_monitor_regime{site_id=\"demo-termik\",equipment_id=\"cfb-sim-1\",case_id=~\"$case_id\"}",
+          "legendFormat": "{{case_id}} · {{regime}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 5,
+      "title": "Son kaydın yaşı / Age of last Events window",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfb-prom"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cfb-prom"
+          },
+          "expr": "time() - yont_io_cfb_monitor_sample_timestamp_seconds{site_id=\"demo-termik\",equipment_id=\"cfb-sim-1\",case_id=~\"$case_id\"}",
+          "legendFormat": "{{case_id}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 6,
+      "title": "Bağımsız sentetik test / Held-out F1",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfb-prom"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cfb-prom"
+          },
+          "expr": "yont_io_cfb_monitor_test_f1{site_id=\"demo-termik\",equipment_id=\"cfb-sim-1\",case_id=~\"$case_id\"}",
+          "legendFormat": "{{case_id}}",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 7,
+      "title": "Etkin sürümler / Active releases",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfb-prom"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cfb-prom"
+          },
+          "expr": "yont_io_cfb_monitor_model_info{site_id=\"demo-termik\",equipment_id=\"cfb-sim-1\",case_id=~\"$case_id\"}",
+          "legendFormat": "{{case_id}} · {{kind}} · {{version}}",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 8,
+      "title": "Seçili tagler / Selected measurements",
+      "type": "timeseries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfb-prom"
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cfb-prom"
+          },
+          "expr": "yont_io_cfb_monitor_measurement{site_id=\"demo-termik\",equipment_id=\"cfb-sim-1\",tag=~\"$tag\"}",
+          "legendFormat": "{{tag}} ({{unit}})",
+          "instant": false,
+          "range": true,
+          "format": "time_series"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {}
+    },
+    {
+      "id": 9,
+      "title": "Seçili tagin son kayıt kalitesi / Latest recorded tag quality",
+      "type": "table",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "cfb-prom"
+      },
+      "gridPos": {
+        "h": 7,
+        "w": 24,
+        "x": 0,
+        "y": 32
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "cfb-prom"
+          },
+          "expr": "yont_io_cfb_monitor_channel_info{site_id=\"demo-termik\",equipment_id=\"cfb-sim-1\",tag=~\"$tag\"}",
+          "legendFormat": "{{tag}} · {{quality}}",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {}
+    }
+  ]
+}

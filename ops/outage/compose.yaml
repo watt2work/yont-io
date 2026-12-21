@@ -1,0 +1,13 @@
+name: yont-io-real-outage
+services:
+  broker:
+    image: eclipse-mosquitto:2.1.4-alpine@sha256:fa12172a051310efe5bcb7a6a11b77bd5faacb82cbacd7742aa758bf024fd8e4
+    user: "${LOCAL_UID:-501}:${LOCAL_GID:-20}"
+    entrypoint: ["/usr/sbin/mosquitto","-c","/mosquitto/config/mosquitto.conf"]
+    ports: ["127.0.0.1:${YONT_IO_TEST_BROKER_PORT:-59883}:8883"]
+    volumes:
+      - ${YONT_IO_OUTAGE_MQTT_CONFIG_DIR:-../broker}:/mosquitto/config:ro
+      - ${YONT_IO_OUTAGE_BROKER_DIR:-../.local/outage/broker-data}:/mosquitto/data
+      - ../.local/pki/ca.crt:/run/tls/ca.crt:ro
+      - ../.local/pki/broker.crt:/run/tls/broker.crt:ro
+      - ../.local/pki/broker.key:/run/tls/broker.key:ro

@@ -1,0 +1,15 @@
+export const artifactEnglish: Record<string, string> = {
+  'Ön çalışmalar': 'Preliminary studies',
+  'Feedback üzerinden paylaşılan ve ZIP taramasını geçen çalışmalar.': 'Studies shared through Feedback after their ZIP files passed scanning.',
+  'Taramayı geçen her ZIP, bu kapsamı görebilen kullanıcılar için Artifacts sayfasında bir ön çalışma kartı oluşturur.': 'Each ZIP that passes scanning becomes a study card in Artifacts for users with access to this scope.',
+  'Çalışmayı aç': 'Open study', 'Çalışma gönder': 'Submit a study', 'Çalışma ara': 'Search studies', 'Başlık, dosya veya etiket': 'Title, file or label',
+  'Kategorisiz': 'Uncategorized', 'Tüm kategoriler': 'All categories', 'Sıralama': 'Sort by',
+  'En yeni': 'Newest', 'En eski': 'Oldest', 'Ada göre (A–Z)': 'Name (A–Z)', 'Son güncellenen': 'Recently updated',
+  'En çok beğenilen': 'Most liked', 'Favorilerim': 'My favorites', 'Otomatik': 'Automatic',
+  'Varsayılan rengi kullan': 'Use default color', 'Bu filtrelerle eşleşen çalışma yok.': 'No studies match these filters.',
+  'Henüz taramayı geçen bir ön çalışma yok.': 'No studies have passed scanning yet.',
+  'Bu kart Artifacts listesinden kaldırılsın mı?': 'Remove this card from the Artifacts gallery?',
+  'Bu çalışma artık erişilebilir değil.': 'This study is no longer available.',
+  'Dosya': 'File', 'Çalışma açılıyor…': 'Opening study…', 'Kaynak kodu': 'Source code', 'Önizleme': 'Preview',
+  'Bu dosya için önizleme yok.': 'A preview is unavailable for this file.', 'Bu dosya önizleme sınırını aşıyor.': 'This file exceeds the preview limit.',
+}

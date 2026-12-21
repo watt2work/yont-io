@@ -1,0 +1,31 @@
+#!/bin/sh
+# Provision the task-specific, mount-free validation VM from authenticated upstream distributions.
+set -eu
+cd "$(dirname "$0")/.."
+docker_bin=$(command -v docker || printf '%s' /Applications/Docker.app/Contents/Resources/bin/docker)
+PATH="$(dirname "$docker_bin"):$PATH"
+export PATH
+vm=yont-io-sandbox-r4
+if limactl list --format '{{.Name}}' | grep -Fxq "$vm"; then
+  limactl start --tty=false "$vm"
+else
+  limactl start --name="$vm" --tty=false sandbox/lima.yaml
+fi
+gdir=.local/sandbox
+mkdir -p "$gdir"
+archive="$gdir/gvisor.tar.bz2"
+if [ ! -f "$archive" ]; then
+  curl -fsSL --retry 3 https://github.com/gvisor/gvisor/releases/download/release-20261123.1/gvisor-aarch64.tar.bz2 -o "$archive"
+fi
+printf '%s  %s\n' 0088b9c58959f58118c27375a1941db31fd9f3c62e484c4ed2094f25dda693bf "$archive" | shasum -a 256 -c -
+limactl shell --workdir /tmp "$vm" sudo mkdir -p /opt/yont-io-worker/rootfs
+limactl copy sandbox/entry.py sandbox/oci.py sandbox/runtime.py "$vm:/tmp/"
+bzip2 -dc "$archive" | limactl shell --workdir /tmp "$vm" sudo tar -xf - -C /usr/local/bin runsc gvisor-bin
+limactl shell --workdir /tmp "$vm" sudo install -m 755 /tmp/entry.py /tmp/oci.py /tmp/runtime.py /opt/yont-io-worker
+image=python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
+container=$("$docker_bin" create "$image")
+trap '"$docker_bin" rm "$container" >/dev/null' EXIT
+"$docker_bin" export "$container" | limactl shell --workdir /tmp "$vm" sudo tar -xf - -C /opt/yont-io-worker/rootfs
+limactl shell --workdir /tmp "$vm" sudo mkdir -p /opt/yont-io-worker/rootfs/job/deps
+limactl shell --workdir /tmp "$vm" sudo touch /opt/yont-io-worker/rootfs/job/entry.py /opt/yont-io-worker/rootfs/job/task.py
+limactl shell --workdir /tmp "$vm" runsc --version

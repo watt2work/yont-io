@@ -1,0 +1,41 @@
+Poly Haven assets in the yont.io hydropower cutaway
+CC0 1.0 Universal
+https://polyhaven.com/license
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Concrete
+Rob Tuytel
+https://polyhaven.com/a/concrete
+
+Rock Face 03
+Photography by Dario Barresi, processing by Rico Cilliers
+https://polyhaven.com/a/rock_face_03
+
+Industrial Workshop Foundry
+Photography by Dimitrios Savva, processing by Jarod Guest
+https://polyhaven.com/a/industrial_workshop_foundry
+
+Metal Plate, Forest Floor and Aerial Rocks 01
+Rob Tuytel
+https://polyhaven.com/a/metal_plate
+https://polyhaven.com/a/forest_floor
+https://polyhaven.com/a/aerial_rocks_01
+Local WebP derivatives supply tread plate colour, normal and packed material maps,
+woodland ground cover and riverbank gravel.
+
+Pine Tree 01
+Photography by Rob Tuytel, modelling by Rico Cilliers
+https://polyhaven.com/a/pine_tree_01
+Two transparent orthographic views rendered from the textured Pine Tree 01 B
+mesh are bundled as a single atlas for the distant forest.
+
+The cutaway bundles colour-graded WebP albedo maps, OpenGL normals and
+ambient occlusion/roughness/metallic maps. The 512 by 256 lighting panorama was
+prefiltered using Three.js r174 PMREMGenerator and packed as a 384 by 512
+CubeUV radiance atlas with linear HDR roughness levels.
+
+Blue Metal Plate
+Rob Tuytel
+https://polyhaven.com/a/blue_metal_plate
+Graded to a neutral grey WebP (colour, OpenGL normal, packed AO/roughness/metal maps) and tinted per part
+for painted steel: generator housing, penstock, pipework and cabinets.

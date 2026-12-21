@@ -1,0 +1,12 @@
+{
+  "name": "plant-viewer",
+  "private": true,
+  "description": "Standalone plant scene viewer and the asset pipeline tools it is built with.",
+  "type": "module",
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.2.1"
+  }
+}

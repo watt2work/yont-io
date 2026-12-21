@@ -1,0 +1,11 @@
+route:
+  receiver: local-audit
+  group_by: [alertname, deployment]
+  group_wait: 1s
+  group_interval: 5s
+  repeat_interval: 4h
+receivers:
+  - name: local-audit
+    webhook_configs:
+      - url: http://host.docker.internal:59109/alerts
+        send_resolved: true

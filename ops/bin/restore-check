@@ -1,0 +1,20 @@
+#!/bin/sh
+# Restore into new scratch databases on this isolated compose installation only.
+set -eu
+cd "$(dirname "$0")/.."
+backup=${1:?pass the backup directory relative to ops}
+(cd "$backup" && shasum -a 256 -c SHA256SUMS)
+# The random suffix ensures a restore can never replace the live database.
+suffix=$(openssl rand -hex 8)
+for service in historian journal; do
+    target="restore_${service}_$suffix"
+    ./bin/compose exec -T "$service" sh -ec 'createdb -U "$POSTGRES_USER" "$1"' sh "$target"
+    if [ "$service" = historian ]; then
+        ./bin/compose exec -T "$service" sh -ec 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$1" -c "CREATE EXTENSION timescaledb; SELECT timescaledb_pre_restore()"' sh "$target"
+    fi
+    ./bin/compose exec -T "$service" sh -ec 'exec pg_restore --exit-on-error -U "$POSTGRES_USER" -d "$1"' sh "$target" < "$backup/$service.dump"
+    if [ "$service" = historian ]; then
+        ./bin/compose exec -T "$service" sh -ec 'psql -X -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$1" -c "SELECT timescaledb_post_restore()"' sh "$target"
+    fi
+    echo "Restored $service into $target; retained for verification."
+done

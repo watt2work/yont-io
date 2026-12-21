@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+# Resolve before the unprivileged smtp worker enters its chroot.
+gateway=$(getent ahostsv4 host.docker.internal | awk 'NR==1{print $1}')
+test -n "$gateway"
+printf '%s\n' 'watch@yont-io.invalid OK' 'watch@yont-io.test OK' >/etc/postfix/pilot-recipients
+postmap /etc/postfix/pilot-recipients
+postconf -e "relayhost=[$gateway]:${YONT_IO_MAIL_SINK_PORT:-59125}" 'inet_interfaces=all' 'relay_domains=yont-io.invalid,yont-io.test' 'smtpd_relay_restrictions=reject_unauth_destination' 'smtpd_recipient_restrictions=check_recipient_access hash:/etc/postfix/pilot-recipients,reject'
+
+exec postfix start-fg

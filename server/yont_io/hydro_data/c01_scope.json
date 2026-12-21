@@ -1,0 +1,13 @@
+{
+  "revision": "c01-hes-francis-1",
+  "synthetic": true,
+  "site_id": "demo-hes",
+  "site": "Yeşilırmak HES",
+  "region": "Tokat",
+  "coordinates": [36.853, 40.697],
+  "unit_id": "generator-1",
+  "unit": "HES Ünite 1",
+  "zone": "powerhouse",
+  "part": "bearing",
+  "pad_id": null
+}

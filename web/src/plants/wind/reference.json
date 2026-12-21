@@ -1,0 +1,29 @@
+{
+  "model": "NREL 5-MW",
+  "source": "https://tethys.pnnl.gov/sites/default/files/publications/Jonkman_et_al_2009.pdf#page=13",
+  "ratedMW": 5,
+  "rotorDiameter": 126,
+  "hubHeight": 90,
+  "precone": 2.5,
+  "cutIn": 3,
+  "ratedWind": 11.4,
+  "cutOut": 25,
+  "minRPM": 6.9,
+  "ratedRPM": 12.1,
+  "gearboxRatio": 97,
+  "drivetrainSource": "https://digital.library.unt.edu/ark:/67531/metadc894033/m1/25/",
+  "training": {"oilPressureIdle":0.8,"oilPressureRunning":2.6,"oilPressureLoadGain":1.6,"bearingTempIdle":34,"bearingTempLoadGain":18},
+  "sensors": {
+    "wind_speed": {"tag":"WS-01","unit":"m/s","digits":1,"tr":"Rüzgâr hızı","en":"Wind speed"},
+    "rotor_speed": {"tag":"ROT-01","unit":"rpm","digits":1,"tr":"Rotor devri","en":"Rotor speed"},
+    "blade_pitch": {"tag":"PIT-01","unit":"°","digits":1,"tr":"Kanat açısı","en":"Blade pitch"},
+    "yaw_error": {"tag":"YAW-01","unit":"°","digits":1,"tr":"Rüzgâra hizalama hatası","en":"Yaw misalignment"},
+    "bearing_vibration": {"tag":"VIB-01","unit":"mm/s","digits":2,"tr":"Ana yatak titreşimi","en":"Main bearing vibration"},
+    "main_bearing_temperature": {"tag":"TT-MB","unit":"°C","digits":1,"tr":"Ana yatak sıcaklığı","en":"Main bearing temperature"},
+    "gearbox_oil_temperature": {"tag":"TT-GBX","unit":"°C","digits":1,"tr":"Dişli kutusu yağ sıcaklığı","en":"Gearbox oil temperature"},
+    "gearbox_oil_pressure": {"tag":"PT-LUB","unit":"bar","digits":2,"tr":"Yağlama basıncı","en":"Lubrication pressure"},
+    "generator_temperature": {"tag":"TT-GEN","unit":"°C","digits":1,"tr":"Jeneratör sargı sıcaklığı","en":"Generator winding temperature"},
+    "generator_speed": {"tag":"SPD-GEN","unit":"rpm","digits":0,"tr":"Jeneratör devri","en":"Generator speed"},
+    "active_power": {"tag":"PWR-01","unit":"MW","digits":2,"tr":"Aktif güç","en":"Active power"}
+  }
+}

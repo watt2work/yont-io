@@ -1,0 +1,59 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+umask 077
+mkdir -p .local/pki .local/spool .local/broker-data .local/wave-input
+cd .local
+if [ ! -f env ]; then
+  main=$(openssl rand -hex 24)
+  journal=$(openssl rand -hex 24)
+  reader=$(openssl rand -hex 24)
+  cat > env <<CREDS
+MAIN_PASSWORD=$main
+LOCAL_UID=$(id -u)
+LOCAL_GID=$(id -g)
+JOURNAL_PASSWORD=$journal
+READER_PASSWORD=$reader
+YONT_IO_DATABASE_URL=postgresql://yont_io:$main@127.0.0.1:55432/yont_io
+YONT_IO_JOURNAL_URL=postgresql://journal:$journal@127.0.0.1:55433/journal
+EDGE_REPORT_DSN=postgresql://yont_io_report:$reader@127.0.0.1:55434/report
+CREDS
+fi
+site=${YONT_IO_CERT_SITE:-hes-a}
+case "$site" in ""|-*|*-|*[!a-z0-9-]*) echo "Invalid synthetic site identifier" >&2; exit 1 ;; esac
+cd pki
+if [ ! -f ca.crt ]; then
+  openssl req -x509 -newkey rsa:3072 -nodes -keyout ca.key -out ca.crt -days 365 -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign" -addext "subjectKeyIdentifier=hash" -subj "/CN=yont.io local pilot CA" >/dev/null 2>&1
+fi
+for name in broker ingress "$site.pg-report" "$site.opcua-report" "$site.sim" "$site.ingest" "$site.events" "$site.maintenance" "$site.artifact-worker"; do
+  [ ! -f "$name.crt" ] || continue
+  openssl req -newkey rsa:2048 -nodes -keyout "$name.key" -out "$name.csr" -subj "/CN=$name" >/dev/null 2>&1
+  if [ "$name" = broker ] || [ "$name" = ingress ]; then
+    printf '%s\n' 'extendedKeyUsage=serverAuth' "subjectAltName=DNS:$name,DNS:localhost,IP:127.0.0.1" > extensions
+  else
+    printf '%s\n' 'extendedKeyUsage=clientAuth' > extensions
+  fi
+  printf '%s\n' 'basicConstraints=critical,CA:FALSE' 'keyUsage=critical,digitalSignature,keyEncipherment' 'subjectKeyIdentifier=hash' 'authorityKeyIdentifier=keyid,issuer' >> extensions
+  openssl x509 -req -in "$name.csr" -CA ca.crt -CAkey ca.key -CAcreateserial -days 90 -out "$name.crt" -extfile extensions >/dev/null 2>&1
+  rm "$name.csr" extensions
+done
+cd ..
+if [ ! -f app.env ]; then
+  cat > app.env <<APPCONF
+YONT_IO_MODE=pilot
+YONT_IO_INSTANCE_ID=yont-io-domains-a
+YONT_IO_ENTERPRISE='yont.io Domain Pilot'
+YONT_IO_SITE_ID=hes-a
+YONT_IO_PUBLIC_ORIGIN=http://127.0.0.1:58100
+YONT_IO_SEED=1
+YONT_IO_SESSION_SECRET=$(openssl rand -hex 32)
+YONT_IO_PROXY_TOKEN=$(openssl rand -hex 32)
+YONT_IO_PILOT_PASSWORD=$(openssl rand -hex 16)
+YONT_IO_ENGINEER_PASSWORD=$(openssl rand -hex 16)
+YONT_IO_BACKEND_PORT=58100
+APPCONF
+fi
+if [ ! -e observe.env ]; then printf 'GRAFANA_OPS_PASSWORD=%s\n' "$(openssl rand -hex 24)" > observe.env; fi
+if [ ! -e utility.env ]; then printf 'RESTIC_PASSWORD=%s\n' "$(openssl rand -hex 32)" > utility.env; fi
+mkdir -p restic-restored
+../source-tls/provision

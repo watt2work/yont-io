@@ -1,0 +1,21 @@
+name: yont-io-pilot-observer
+services:
+  prometheus:
+    image: prom/prometheus:v3.10.0@sha256:4a61322ac1103a0e3aea2a61ef1718422a48fa046441f299d71e660a3bc71ae9
+    command: ["--config.file=/etc/prometheus/prometheus.yml","--storage.tsdb.retention.time=2d"]
+    ports: ["127.0.0.1:59090:9090"]
+    volumes: ["./prometheus.yml:/etc/prometheus/prometheus.yml:ro","./rules.yml:/etc/prometheus/rules.yml:ro","metrics:/prometheus"]
+  blackbox:
+    image: prom/blackbox-exporter:v0.28.0@sha256:e753ff9f3fc458d02cca5eddab5a77e1c175eee484a8925ac7d524f04366c2fc
+    command: ["--config.file=/etc/blackbox/config.yml"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    volumes: ["./blackbox.yml:/etc/blackbox/config.yml:ro"]
+  alertmanager:
+    image: prom/alertmanager:v0.31.1@sha256:88b605de9aba0410775c1eb3438f951115054e0d307f23f274a4c705f51630c1
+    command: ["--config.file=/etc/alertmanager/config.yml","--storage.path=/alertmanager"]
+    volumes: ["./alertmanager.yml:/etc/alertmanager/config.yml:ro","alerts:/alertmanager"]
+    ports: ["127.0.0.1:59093:9093"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+volumes:
+  alerts: {}
+  metrics: {}

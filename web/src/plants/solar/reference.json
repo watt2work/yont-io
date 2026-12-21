@@ -1,0 +1,31 @@
+{
+  "dcAcRatio": 1.12,
+  "inverterEfficiency": 0.975,
+  "temperatureCoefficient": -0.0035,
+  "temperatureRise": 0.03,
+  "thermalTimeMinutes": 8,
+  "batteryEfficiency": 0.95,
+  "inspection": {
+    "stringVoltageV": 1050, "stringCurrentA": 13, "voltageCoefficient": -0.0026,
+    "mvLineKV": 34.5, "powerFactor": 1,
+    "sinkRiseC": 28, "sinkTimeMinutes": 6, "deratingStartC": 65, "deratingPerC": 0.018,
+    "oilRiseC": 36, "oilTimeMinutes": 20, "rackRiseC": 8, "rackTimeMinutes": 12
+  },
+  "sensors": {
+    "poa":     { "equipment": "pv", "signal": "poa_irradiance", "tag": "POA-01", "label": "Panel düzlemi ışınımı", "unit": "W/m²", "zone": "weather" },
+    "module":  { "equipment": "pv", "signal": "module_temperature", "tag": "T-MOD", "label": "Modül sıcaklığı", "unit": "°C", "zone": "array" },
+    "pv":      { "equipment": "pv", "signal": "active_power", "tag": "INV-AC", "label": "İnvertör AC gücü", "unit": "MW", "zone": "inverter" },
+    "soc":     { "equipment": "battery", "signal": "state_of_charge", "tag": "BESS-SOC", "label": "Batarya doluluğu", "unit": "%", "zone": "storage" },
+    "net":     { "equipment": "balance", "signal": "", "tag": "P-NET", "label": "Net çıkış gücü", "unit": "MW", "zone": "grid" },
+    "ambient": { "equipment": "pv", "signal": "ambient_temperature", "tag": "T-AMB", "label": "Ortam sıcaklığı", "unit": "°C", "zone": "weather" },
+    "dc":      { "equipment": "pv", "signal": "dc_power", "tag": "PV-DC", "label": "Dizi DC gücü", "unit": "MW", "zone": "array" },
+    "battery": { "equipment": "battery", "signal": "active_power", "tag": "BESS-P", "label": "Batarya aktif gücü", "unit": "MW", "zone": "storage" },
+    "stringA": {"equipment": "pv", "signal": "string_a_current", "tag": "STR-A-I", "label": "A dizisi akımı", "unit": "A", "zone": "array"},
+    "stringB": {"equipment": "pv", "signal": "string_b_current", "tag": "STR-B-I", "label": "B dizisi akımı", "unit": "A", "zone": "array"},
+    "busV": {"equipment": "pv", "signal": "dc_bus_voltage", "tag": "DC-V", "label": "DC bara gerilimi", "unit": "V", "zone": "inverter"},
+    "sink": {"equipment": "pv", "signal": "inverter_heatsink_temperature", "tag": "INV-T", "label": "İnvertör soğutucu sıcaklığı", "unit": "°C", "zone": "inverter"},
+    "oil": {"equipment": "pv", "signal": "transformer_top_oil_temperature", "tag": "TR-OIL", "label": "Trafo üst yağ sıcaklığı", "unit": "°C", "zone": "grid"},
+    "mv": {"equipment": "pv", "signal": "transformer_mv_current", "tag": "MV-I", "label": "Ünite trafosu OG akımı", "unit": "A", "zone": "grid"},
+    "rack": {"equipment": "battery", "signal": "rack_temperature", "tag": "BESS-T", "label": "Batarya raf sıcaklığı", "unit": "°C", "zone": "storage"}
+  }
+}

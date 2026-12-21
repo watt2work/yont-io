@@ -1,0 +1,70 @@
+[
+  {
+    "kind": "model",
+    "name": "gpt-6.2-sol",
+    "source": "https://developers.openai.com/api/docs/models/gpt-6.2-sol",
+    "effective": "2026-12-02",
+    "verified": "2026-12-02",
+    "input_usd": 2,
+    "output_usd": 10
+  },
+  {
+    "kind": "model",
+    "name": "gpt-6.2-astra",
+    "source": "https://developers.openai.com/api/docs/models/gpt-6.2-astra",
+    "effective": "2026-12-02",
+    "verified": "2026-12-02",
+    "input_usd": 8,
+    "output_usd": 40
+  },
+  {
+    "kind": "model",
+    "name": "claude-sonnet-5-5",
+    "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "effective": "2026-12-02",
+    "verified": "2026-12-02",
+    "input_usd": 2,
+    "output_usd": 10
+  },
+  {
+    "kind": "model",
+    "name": "claude-opus-5-5",
+    "source": "https://platform.claude.com/docs/en/about-claude/pricing",
+    "effective": "2026-12-02",
+    "verified": "2026-12-02",
+    "input_usd": 4,
+    "output_usd": 20
+  },
+  {
+    "kind": "plan",
+    "name": "ChatGPT Plus",
+    "source": "https://help.openai.com/en/articles/6950777-what-is-chatgpt-plus",
+    "effective": "2026-12-02",
+    "verified": "2026-12-02",
+    "monthly_usd": 20
+  },
+  {
+    "kind": "plan",
+    "name": "Claude Pro",
+    "source": "https://claude.com/pricing",
+    "effective": "2026-12-02",
+    "verified": "2026-12-02",
+    "monthly_usd": 20
+  },
+  {
+    "kind": "plan",
+    "name": "Claude Max",
+    "source": "https://claude.com/pricing",
+    "effective": "2026-12-02",
+    "verified": "2026-12-02",
+    "monthly_usd": 100
+  },
+  {
+    "kind": "plan",
+    "name": "Claude Ultra",
+    "source": "https://claude.com/pricing",
+    "effective": "2026-12-02",
+    "verified": "2026-12-02",
+    "monthly_usd": 200
+  }
+]

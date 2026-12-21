@@ -1,0 +1,11 @@
+name: yont-io-dual-mail
+services:
+  primary:
+    image: local/yont-io-private-utility:1
+    environment: {YONT_IO_MAIL_SINK_PORT: "59135"}
+    ports: ["127.0.0.1:59137:25"]
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    entrypoint: ["/run/postfix-entrypoint"]
+    volumes: ["mailqueue:/var/spool/postfix","../utility/postfix-entrypoint:/run/postfix-entrypoint:ro"]
+volumes:
+  mailqueue: {}

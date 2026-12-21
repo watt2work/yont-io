@@ -1,0 +1,21 @@
+user hes-a.pg-report
+topic write yont-io/v1/hes-a/in/pg-report/telemetry
+topic read yont-io/v1/hes-a/receipt/pg-report
+
+user hes-a.opcua-report
+topic write yont-io/v1/hes-a/in/opcua-report/telemetry
+topic read yont-io/v1/hes-a/receipt/opcua-report
+
+user hes-a.sim
+topic write yont-io/v1/hes-a/in/sim/telemetry
+topic read yont-io/v1/hes-a/receipt/sim
+
+user hes-a.ingest
+topic read yont-io/v1/hes-a/in/+/telemetry
+topic write yont-io/v1/hes-a/receipt/+
+
+user hes-a.events
+topic write yont-io/v1/hes-a/out/alarms/generator-1
+
+user hes-a.maintenance
+topic read yont-io/v1/hes-a/out/alarms/generator-1

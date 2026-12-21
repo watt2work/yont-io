@@ -1,0 +1,8 @@
+# Source from the repository root after provisioning. This profile fails closed on either transport.
+. ops/bin/edge-env
+export EDGE_SOURCE_PROFILE=tls
+export EDGE_REPORT_DSN="postgresql://yont_io_report:${READER_PASSWORD}@localhost:55435/report"
+export EDGE_REPORT_CA="$EDGE_PKI/ca.crt"
+export EDGE_OPCUA_PKI="$EDGE_PKI/source/reader"
+export EDGE_OPCUA_ENDPOINT="opc.tcp://localhost:54841/yont_io/"
+export FIXTURE_ENDPOINT="opc.tcp://127.0.0.1:54841/yont_io/"

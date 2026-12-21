@@ -1,0 +1,19 @@
+name: yont-io-pitr
+services:
+  primary:
+    image: local/yont-io-pgbackrest:17.12-ts2.32.1
+    build: .
+    environment: {POSTGRES_USER: postgres, POSTGRES_DB: drill, POSTGRES_PASSWORD: "${MAIN_PASSWORD:?run ops/bin/prepare}"}
+    ports: ["127.0.0.1::5432"]
+    command: ["postgres","-c","shared_preload_libraries=timescaledb","-c","timescaledb.max_background_workers=0","-c","archive_mode=on","-c","archive_command=pgbackrest --stanza=yont_io archive-push %p","-c","archive_timeout=15s"]
+    volumes: ["primary:/var/lib/postgresql/data","repo:/var/lib/pgbackrest"]
+  recovered:
+    image: local/yont-io-pgbackrest:17.12-ts2.32.1
+    profiles: [restore]
+    ports: ["127.0.0.1::5432"]
+    command: ["postgres","-c","shared_preload_libraries=timescaledb","-c","timescaledb.max_background_workers=0","-c","archive_mode=off"]
+    volumes: ["restore:/var/lib/postgresql/data","repo:/var/lib/pgbackrest:ro"]
+volumes:
+  primary: {}
+  restore: {}
+  repo: {}

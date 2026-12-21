@@ -1,0 +1,26 @@
+name: yont-io-pilot-observer
+services:
+  node-agent:
+    image: otel/opentelemetry-collector-contrib:0.140.0@sha256:ffc818ee108d0b934fd14207fd87ff247c9b64f344ed349d0b66c166c18a2312
+    command: ["--config=/etc/otel/node.yml"]
+    volumes: ["./node-agent.yml:/etc/otel/node.yml:ro"]
+  journal-fixture:
+    image: timberio/vector:0.51.1-debian@sha256:31c01788f10c47530a99a51bb22d37582d557e3b8edd02dc5bd62f58b2659e34
+    user: "0:0"
+    environment: {SYSTEMD_LOG_TARGET: console}
+    entrypoint: ["/bin/sh","-ec"]
+    command:
+      - |
+        echo 9f0a264f038442dfa278fa03cac6f490 > /etc/machine-id
+        mkdir -p /run/systemd/journal /var/log/journal/9f0a264f038442dfa278fa03cac6f490
+        mkdir -p /etc/systemd/journald.conf.d
+        printf '[Journal]\nStorage=persistent\nSystemMaxUse=16M\n' >/etc/systemd/journald.conf.d/fixture.conf
+        exec /lib/systemd/systemd-journald
+    volumes: ["fixture-journal:/var/log/journal"]
+  node-vector:
+    image: timberio/vector:0.51.1-debian@sha256:31c01788f10c47530a99a51bb22d37582d557e3b8edd02dc5bd62f58b2659e34
+    command: ["--config","/etc/vector/node.yml"]
+    volumes: ["./node-vector.yml:/etc/vector/node.yml:ro","fixture-journal:/var/log/journal:ro","node-vector:/var/lib/vector"]
+volumes:
+  fixture-journal: {}
+  node-vector: {}

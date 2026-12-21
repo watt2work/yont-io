@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="description" content="Shape your own AI with yont.io. Build self-hosted industrial AI and explore synthetic plant digital twins with SantralPilot AI." />
+    <meta name="theme-color" content="#3b82f6" />
+    <style>
+      html:has(#app:empty) { min-height: 100vh; background: #3b82f6 url('/favicon.svg?yont-v1') center / 76px no-repeat; }
+    </style>
+    <script>
+      const requestedLanguage = new URLSearchParams(location.search).get('lang')
+      const hasLanguage = requestedLanguage === 'en' || requestedLanguage === 'tr'
+      if (hasLanguage) document.documentElement.lang = requestedLanguage
+      try {
+        if (localStorage.getItem('yont-io.theme') === 'light') document.documentElement.dataset.theme = 'light'
+        if (hasLanguage) localStorage.setItem('yont-io.language', requestedLanguage)
+        else if (localStorage.getItem('yont-io.language') === 'tr') document.documentElement.lang = 'tr'
+      } catch { /* An explicit link language still applies without storage. */ }
+    </script>
+    <meta name="application-name" content="yont.io · Your Own Neural Toolkit for Industrial Operations" />
+    <meta name="apple-mobile-web-app-title" content="yont.io" />
+    <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="/favicon.ico?yont-v1" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg?yont-v1" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?yont-v1" />
+    <link rel="manifest" href="/manifest.webmanifest?yont-v1" />
+    <link rel="license" type="text/plain" href="/licenses/yont-io-LICENSE.txt" />
+    <title>yont.io · Your Own Neural Toolkit for Industrial Operations | Watt2Work</title>
+  </head>
+  <body><div id="app"></div><script type="module" src="/src/main.ts"></script></body>
+</html>

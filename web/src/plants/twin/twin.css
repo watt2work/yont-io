@@ -1,0 +1,164 @@
+/* The plant digital twin chrome every modelled plant shares (HES, RES): masthead, scene tools,
+   readout strip, inspector and sensor panel. Plant-specific views live in each plant's own files. */
+.twin{--twin-accent:#63ddc5;--twin-ink:#062c29;--twin-tint:#133934;--twin-border:#36786f;
+  --hy-accent:var(--twin-accent);--hy-ink:var(--twin-ink);--hy-tint:var(--twin-tint);--hy-border:var(--twin-border);
+  display:grid;gap:14px;min-width:0;margin:0 0 22px;font-variant-numeric:tabular-nums}
+:root[data-theme=light] .twin{--twin-accent:#086d61;--twin-ink:white;--twin-tint:#dfefeb;--twin-border:#73a9a0}
+.twin-mast,.twin-identity,.twin-mode,.twin-sensors header,.twin-sensors h3,.twin-sensors header span,.twin-sensors footer,.twin-metrics button span,.twin-inspector,.twin-inspector a{display:flex;align-items:center}
+.twin-mast{justify-content:space-between;gap:12px;margin:0}.twin-identity{gap:11px;min-width:0}.twin-actions{flex:none}
+.twin-mark{display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--twin-border);background:var(--twin-tint);color:var(--twin-accent);border-radius:9px}
+.twin-identity h2{font-size:var(--text-2xl);letter-spacing:-.03em;line-height:1.1;margin:0}.twin-identity p{font-size:var(--text-sm);color:var(--dim);margin-top:4px}
+.twin-mode{gap:3px;padding:3px;border:1px solid var(--line);background:var(--panel);border-radius:7px}
+.twin-mode button{color:var(--dim);border:1px solid transparent;border-radius:5px;background:transparent;min-height:32px;padding:5px 11px;font-size:var(--text-sm);gap:7px}
+.twin-mode button[aria-pressed=true]{color:var(--twin-accent);background:var(--twin-tint);border-color:var(--twin-border)}
+.twin-actions{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}
+.twin-link{cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:7px;padding:5px 12px;min-height:40px;border:1px solid var(--line);border-radius:7px;background:var(--panel);color:var(--twin-accent);font-size:var(--text-sm);text-decoration:none}
+.twin-link:hover,.twin-link:focus-visible{background:var(--twin-tint);border-color:var(--twin-border)}
+.twin-workbench{display:grid;grid-template-columns:minmax(0,1fr) minmax(264px, .34fr);gap:14px;align-items:start}.twin-visual{display:grid;gap:10px;min-width:0}
+.twin-metrics{border:1px solid var(--line);border-radius:8px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:hidden;background:var(--panel)}
+.twin-metrics button{display:grid;justify-content:start;text-align:left;align-content:center;gap:5px;background:transparent;border:0;border-radius:0;padding:11px clamp(8px,1.2vw,18px)}
+.twin-metrics button+button{border-left:1px solid var(--line)}.twin-metrics button[aria-pressed=true]{box-shadow:inset 0 -2px var(--twin-accent);background:var(--twin-tint)}
+.twin-metrics button span{gap:6px;font-size:var(--text-xs);color:var(--dim)}.twin-metrics svg,.twin-inspector>svg{color:var(--twin-accent);flex:none}
+.twin-metrics strong{font:650 var(--text-lg)/1.14 var(--body-font);letter-spacing:-.045em}.twin-metrics small,.twin-inspector strong small{font:500 var(--text-sm) 'DM Sans',sans-serif;color:var(--dim);letter-spacing:0}
+.twin-inspector{gap:10px;min-width:0;padding:12px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}.twin-inspector>div{min-width:0;flex:1}
+.twin-inspector h3{font-size:var(--text-base)}.twin-inspector h3 code{font-size:var(--text-2xs);font-weight:500;color:var(--twin-accent);margin-right:3px}
+.twin-inspector p{font-size:var(--text-xs);margin-top:3px;color:var(--dim);overflow-wrap:anywhere}.twin-inspector strong{font-size:var(--text-lg);white-space:nowrap}
+.twin-inspector a{gap:3px;font-size:var(--text-xs);color:var(--twin-accent)}
+.twin-sensors{border:1px solid var(--line);border-radius:10px;background:var(--panel);overflow:hidden}.twin-sensors header{padding:15px 14px 12px;justify-content:space-between;gap:5px}
+.twin-sensors h3{font-size:var(--text-lg);gap:7px}.twin-sensors h3 svg,.twin-sensors header span{color:var(--twin-accent)}.twin-sensors header span{font:550 var(--text-sm) ui-monospace,monospace;gap:5px}
+.twin-rows{display:grid;padding:0 7px}.twin-rows button{min-width:0;display:grid;grid-template-columns:5px minmax(0,1fr) auto;gap:7px;align-items:center;padding:8px 7px;border:1px solid transparent;border-top-color:var(--line);border-radius:0;background:transparent;text-align:left;line-height:1.12}
+.twin-rows button[aria-pressed=true]{border-color:var(--twin-border);background:var(--twin-tint);border-radius:5px}.twin-rows i{width:5px;height:5px;border-radius:50%;background:var(--dim)}.twin-rows i.ready{background:var(--twin-accent)}
+.twin-rows button span{min-width:0;display:grid;gap:3px}.twin-rows small{color:var(--dim);font:500 var(--text-sm) ui-monospace,monospace;letter-spacing:.06em}.twin-rows b{font:560 var(--text-sm) 'DM Sans',sans-serif}.twin-rows strong{font:650 var(--text-md) var(--body-font);white-space:nowrap}.twin-rows em{font:500 var(--text-sm) 'DM Sans',sans-serif;color:var(--dim)}
+.twin-sensors footer{gap:5px;border-top:1px solid var(--line);margin-top:6px;padding:10px 14px;color:var(--dim);font-size:var(--text-xs)}
+/* Scene panel: view tabs on the left, layer toggles on the right, the plate, then a one-line legend. */
+.twin-scene{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:10px;background:var(--panel);scroll-margin-top:64px}
+.twin-scene-tools,.twin-legend,.twin-view-switch,.twin-layers,.twin-legend span,.twin-legend small{display:flex;align-items:center}
+.twin-scene-tools{padding:8px 12px;justify-content:space-between;flex-wrap:wrap;gap:4px;background:var(--panel)}
+.twin-view-switch{gap:3px;flex-wrap:wrap}.twin-scene-tools button{background:transparent;border:1px solid transparent;color:var(--dim);min-height:32px;padding:5px 9px;font-size:var(--text-sm);gap:6px;border-radius:5px}
+.twin-view-switch button[aria-pressed=true]{background:var(--twin-tint);color:var(--twin-accent);border-color:var(--twin-border)}
+.twin-layers{gap:2px}.twin-layers button{padding:5px 7px}.twin-layers button[aria-pressed=true]{color:var(--twin-accent)}
+.twin-enlarge{position:absolute;top:8px;right:8px;z-index:3;display:flex;padding:6px;min-height:0;color:#f1f8fa;background:#09252cdb;border:1px solid #91b7ba77;border-radius:4px;cursor:pointer}
+.twin-legend{padding:9px 14px;min-height:34px;gap:18px;color:var(--dim);font-size:var(--text-xs)}.twin-legend span,.twin-legend small{gap:6px}.twin-legend small{margin-left:auto;font-size:var(--text-xs)}
+.twin-legend i{width:17px;height:3px;border-radius:5px;background:var(--twin-accent)}.twin-legend i.spill{background:var(--accent)}
+.twin-fallback{font-size:var(--text-sm);color:var(--dim);padding:8px 12px}
+@media(max-width:870px){.twin-workbench{grid-template-columns:minmax(0,1fr)}.twin-rows{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 9px}}
+@media(max-width:620px){.twin-view-switch button{padding:4px 6px}.twin-scene-tools{padding:5px}.twin-legend{padding:7px 8px;gap:9px}.twin-legend small,.twin-legend{font-size:var(--text-2xs)}}
+@media(max-width:520px){.twin-mast{gap:10px}.twin-actions{width:100%}.twin-mode{flex:1}.twin-mode button{flex:1}.twin-workbench{gap:10px}.twin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.twin-metrics button{padding:8px 10px}.twin-metrics button:nth-child(3){border-left:0}.twin-metrics button:nth-child(n+3){border-top:1px solid var(--line)}.twin-inspector{flex-wrap:wrap;padding:10px}.twin-inspector>svg{display:none}.twin-inspector a{margin-left:auto}.twin-inspector>div{min-width:50%}.twin-sensors h3{font-size:var(--text-md)}.twin-rows{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:470px){.twin-view-switch svg{display:none}}
+.twin-workbench[data-side=false]{grid-template-columns:minmax(0,1fr)}
+.twin-link[aria-pressed=true]{background:var(--twin-tint);border-color:var(--twin-border)}
+/* The masthead keeps one layout per frame width, whatever the plant name or subtitle length. */
+.twin{container-type:inline-size}
+@container(max-width:860px){.twin-mast{flex-wrap:wrap}.twin-identity{flex-basis:100%}}
+
+/* Plant components view (TwinParts): part cards, then the part model beside its detail, then links and history. */
+.twin-parts{color:var(--text);border-top:1px solid var(--line)}
+.twin-part-sheet{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:8px;background:var(--panel)}
+.twin-part-sheet button{display:flex;align-items:center;justify-content:flex-start;min-width:0;min-height:36px;padding:3px 6px 3px 3px;gap:6px;text-align:left;font-size:var(--text-xs);line-height:1.15;background:transparent;border:1px solid var(--line);border-radius:5px;color:var(--dim)}
+.twin-part-sheet-title{grid-column:1/-1;margin:5px 0 0;color:var(--dim);font-size:var(--text-xs);font-weight:600}
+.twin-part-sheet img{width:35px;height:28px;object-fit:cover;border-radius:2px}.twin-part-sheet svg{flex:none;width:35px;color:var(--twin-accent)}
+.twin-part-sheet button[aria-pressed=true],.twin-part-signals button[aria-pressed=true],.twin-chips button[aria-pressed=true]{border-color:var(--twin-border);background:var(--twin-tint);color:var(--twin-accent)}
+.twin-part-picker{display:none}.twin-part-body{display:grid;grid-template-columns:minmax(0,1.36fr) minmax(0,1fr);align-items:stretch;border-block:1px solid var(--line)}
+.twin-part-view{position:relative;min-height:260px;overflow:hidden;background:#102832}.twin-part-view:fullscreen{min-height:100dvh}
+.twin-part-view>img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.twin-part-enlarge,.twin-part-caption{position:absolute;z-index:3;color:#f1f8fa;background:#09252cdb;border:1px solid #91b7ba77;border-radius:4px}
+.twin-part-enlarge{top:8px;right:8px;display:flex;padding:6px;min-height:0}.twin-part-caption{top:8px;left:8px;margin:0;padding:3px 7px;font-size:var(--text-2xs);pointer-events:none}
+.twin-part-detail{padding:clamp(10px,1.25vw,18px);min-width:0}.twin-part-detail h3{font-size:var(--text-lg);line-height:1.15;letter-spacing:-.03em;margin:0}
+.twin-part-detail>p{font-size:var(--text-sm);line-height:1.5;color:var(--dim);margin:6px 0 13px}.twin-part-detail h4{font-size:var(--text-xs);color:var(--dim);font-weight:600;margin:10px 0 5px}
+.twin-part-signals{display:grid;gap:3px}.twin-part-signals button{display:flex;justify-content:space-between;align-items:center;gap:5px;padding:5px 7px;min-height:34px;border:1px solid var(--line);border-radius:4px;text-align:left;background:transparent;line-height:1.15}
+.twin-part-signals span{display:grid;gap:2px;font-size:var(--text-xs)}.twin-part-signals code{font-size:var(--text-2xs);color:var(--dim)}.twin-part-signals b{white-space:nowrap;font-size:var(--text-base)}.twin-part-signals small{font-size:var(--text-2xs);font-weight:500}
+.twin-chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:10px}.twin-chips button{min-height:26px;padding:2px 8px;border:1px solid var(--line);border-radius:5px;background:transparent;color:var(--text);font-size:var(--text-xs);line-height:1.2}
+.twin-chips button:hover:not(:disabled){background:var(--hover)}
+.twin-fold{white-space:nowrap;min-width:0;display:flex;align-items:center;gap:5px;min-height:28px;margin:6px 0 5px;padding:2px 4px 2px 0;border:0;background:transparent;color:var(--dim);font-size:var(--text-xs);font-weight:600}
+.twin-fold svg{transition:transform .15s;transform:rotate(-90deg)}.twin-fold[aria-expanded=true] svg{transform:none}.twin-fold small{overflow:hidden;text-overflow:ellipsis;font-weight:500;color:var(--twin-accent)}
+.twin-fold:hover:not(:disabled){color:var(--text);background:transparent}
+.twin-part-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.twin-part-action{margin-top:8px;padding:4px 7px;min-height:29px;border:0;color:var(--twin-accent);background:var(--twin-tint);font-size:var(--text-xs);gap:5px}.twin-part-actions .twin-part-action{margin-top:0}
+.twin-part-links+.twin-part-links{border-top:1px solid var(--line)}.twin-part-links{display:flex;gap:5px 10px;align-items:center;flex-wrap:wrap;padding:7px 12px}.twin-part-links span{color:var(--dim);font-size:var(--text-xs)}.twin-part-links button{color:var(--twin-accent);background:transparent;border:0;padding:2px;min-height:24px;font-size:var(--text-xs);gap:3px}
+@media(max-width:620px){.twin-part-sheet{display:none}.twin-part-picker{display:flex;align-items:center;gap:10px;padding:8px 10px;font-size:var(--text-sm);color:var(--dim)}.twin-part-picker select{flex:1;min-width:0;min-height:34px}.twin-part-body{grid-template-columns:minmax(0,1fr)}.twin-part-view{min-height:0;aspect-ratio:1.5}.twin-part-detail{padding:12px}.twin-part-detail>p{margin-bottom:10px}}
+
+/* 3D machine views (RES nacelle section and drivetrain; the HES turbine section's look): tools across the top,
+   the picked part's card on the right, camera reset and the mouse hint at the bottom. */
+.twin-machine{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 46%,#294755,#102632 68%,#0a1c28);color:var(--text)}
+.twin-machine-stage{position:absolute;inset:0}.twin-machine-stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.twin-machine-loading{position:absolute;inset:0;display:grid;place-content:center;margin:0;color:#c9d8de;font-size:var(--text-sm)}
+.twin-machine-tools{position:absolute;z-index:2;top:8px;left:8px;right:48px;display:flex;flex-wrap:wrap;align-items:center;gap:5px;pointer-events:none}.twin-machine-tools>*{pointer-events:auto}
+.twin-machine button,.twin-machine select,.twin-machine-hint,.twin-machine-range,.twin-machine-flow{color:var(--text);background:color-mix(in srgb,var(--panel) 93%,transparent);border-radius:5px}
+.twin-machine button,.twin-machine select{display:flex;align-items:center;gap:5px;border:1px solid var(--line);min-height:30px;padding:4px 8px;font-size:var(--text-sm);font-weight:580;max-width:100%}
+.twin-machine button:hover:not(:disabled),.twin-machine select:hover{background:var(--hover)}
+.twin-machine button:focus-visible,.twin-machine select:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.twin-machine button[aria-pressed=true]{border-color:var(--twin-border);background:var(--twin-tint);color:var(--twin-accent)}
+.twin-machine-focus{position:relative;display:flex}.twin-machine-focus[data-on=true] select{padding-right:50px}
+.twin-machine .twin-machine-focus button{position:absolute;right:24px;top:50%;transform:translateY(-50%);min-height:0;padding:2px;border:0;border-radius:3px;background:transparent;color:var(--dim)}
+.twin-machine .twin-machine-focus button:hover{color:var(--text);background:var(--hover)}
+.twin-seg{display:flex;gap:2px;padding:2px;border:1px solid var(--line);border-radius:6px;background:color-mix(in srgb,var(--panel) 93%,transparent)}
+.twin-machine .twin-seg button{border-color:transparent;background:transparent;color:var(--dim);min-height:26px;padding:3px 8px}
+.twin-machine .twin-seg button[aria-pressed=true]{border-color:var(--twin-border);background:var(--twin-tint);color:var(--twin-accent)}
+.twin-machine-range{display:flex;align-items:center;gap:6px;min-height:30px;padding:2px 8px;border:1px solid var(--line);font-size:var(--text-xs);color:var(--dim)}
+.twin-machine-range input,.twin-pick-range input{width:96px;min-height:0;padding:0;border:0;background:none;accent-color:var(--twin-accent)}
+.twin-pick{position:absolute;z-index:2;right:8px;top:48px;width:min(300px,calc(100% - 16px));max-height:calc(100% - 100px);overflow:auto;padding:9px 11px;border:1px solid var(--line);border-radius:8px;background:color-mix(in srgb,var(--panel) 96%,transparent);box-shadow:0 8px 22px #0005;font-size:var(--text-sm)}
+/* A pick's card in a parts panel's detail column: in place of the part's detail while the pick lasts. */
+.twin-part-detail:has(.twin-part-pick>*)>:not(.twin-part-pick){display:none}
+.twin-pick.inline{position:static;width:auto;max-height:none;overflow:visible;padding:0;border:0;border-radius:0;background:none;box-shadow:none;font-size:var(--text-sm)}
+.twin-pick.inline h3{font-size:var(--text-lg);letter-spacing:-.03em}.twin-pick.inline p{font-size:var(--text-sm);line-height:1.5}
+.twin-pick-back{display:inline-flex;align-items:center;gap:5px;margin:0 0 8px;padding:3px 7px 3px 4px;min-height:0;border:0;border-radius:4px;background:var(--twin-tint);color:var(--twin-accent);font-size:var(--text-xs);font-weight:600}
+.twin-pick.inline .twin-seg button{flex:1;justify-content:center;display:flex;align-items:center;gap:4px;padding:3px 6px;border:1px solid transparent;border-radius:4px;background:transparent;color:var(--dim);font-size:var(--text-xs)}.twin-pick.inline .twin-seg button[aria-pressed=true]{border-color:var(--twin-border);background:var(--twin-tint);color:var(--twin-accent)}
+.twin-pick.inline .twin-part-action{margin-top:10px}
+.twin-pick header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.twin-pick h3{margin:0;font:600 var(--text-base)/1.25 var(--heading-font)}.twin-pick h3 small{display:block;margin-top:2px;font:500 var(--text-xs)/1.2 var(--body-font);color:var(--twin-accent)}
+.twin-machine .twin-pick-close{min-height:26px;min-width:26px;padding:2px;border:0;background:transparent;color:var(--dim)}
+.twin-pick p{margin:7px 0 8px;color:var(--dim);line-height:1.45}
+.twin-pick-values{display:grid;gap:3px;margin:0 0 8px}.twin-pick-values div{display:flex;justify-content:space-between;gap:8px;font-size:var(--text-xs)}
+.twin-pick-values dt{color:var(--dim)}.twin-pick-values code{color:var(--twin-accent);font-size:var(--text-2xs)}.twin-pick-values dd{margin:0;font-weight:650;white-space:nowrap}
+.twin-pick-scope{margin:0 0 8px}.twin-machine .twin-pick-scope button{flex:1;justify-content:center;white-space:nowrap;padding:3px 6px;gap:4px}
+.twin-pick-range{display:grid;grid-template-columns:auto 1fr 3.4em;align-items:center;gap:6px;color:var(--dim)}.twin-pick-range input{width:100%}.twin-pick-range output{text-align:right;color:var(--text)}
+.twin-machine-reset{position:absolute;z-index:2;bottom:8px;right:8px}
+.twin-machine-legend{position:absolute;z-index:2;left:8px;bottom:34px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;max-width:min(520px,calc(100% - 60px));padding:5px 8px;border-radius:5px;font-size:var(--text-2xs);color:var(--text);background:color-mix(in srgb,var(--panel) 90%,transparent);pointer-events:none}
+.twin-machine-legend span{display:inline-flex;align-items:center;gap:5px}
+.twin-machine-legend i{width:16px;height:4px;border-radius:2px}
+.twin-machine-legend small{flex-basis:100%;color:var(--muted)}
+.twin-machine-hint{position:absolute;z-index:2;bottom:8px;left:8px;padding:3px 6px;font-size:var(--text-2xs);pointer-events:none}
+.twin-machine-spread{position:absolute;z-index:2;bottom:8px;left:8px}
+.twin-machine-flow{position:absolute;z-index:2;bottom:8px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;margin:0;padding:4px 10px;border:1px solid var(--line);font-size:var(--text-xs);color:var(--dim);white-space:nowrap}
+.twin-machine-flow b{color:var(--text);font-weight:650}.twin-machine-flow i{font-style:normal;color:var(--twin-accent)}
+.twin-machine-dot{position:absolute;z-index:1;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border-radius:50%;background:var(--twin-accent);box-shadow:0 0 0 2px #0a1c28;pointer-events:none}
+.twin-machine .twin-machine-pin,.twin-machine-pin.plain{position:absolute;z-index:2;display:grid;gap:1px;min-height:0;padding:3px 7px;transform:translate(-50%,calc(-100% - 12px));text-align:left;line-height:1.15;white-space:nowrap;font-size:var(--text-xs);border:1px solid var(--line);border-radius:4px;background:color-mix(in srgb,var(--panel) 93%,transparent)}
+.twin-machine .twin-machine-pin.below{transform:translate(-50%,12px)}
+.twin-machine-pin.plain{color:var(--dim);pointer-events:none}
+/* A station of an assembly line: its name and reading, and when chosen, the way on to its section. */
+.twin-machine .twin-station{padding:0;display:grid;overflow:hidden;transition:border-color .15s,box-shadow .15s}
+.twin-station button{display:grid;gap:1px;min-height:0;padding:3px 7px;border:0;border-radius:0;background:transparent;color:inherit;text-align:left;font:inherit;line-height:1.15;cursor:pointer}
+.twin-station button:hover{background:var(--hover)}.twin-station button:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.twin-machine .twin-station.chosen{border-color:var(--twin-accent);box-shadow:0 0 0 1px var(--twin-accent),0 4px 14px #0008}
+.twin-station.chosen>button:first-child{background:var(--twin-tint)}
+.twin-station .twin-station-go{display:flex;align-items:center;gap:4px;border-top:1px solid var(--twin-border);color:var(--twin-accent);font-weight:600}
+.twin-machine-pin b{font-weight:600}.twin-machine-pin code{color:var(--twin-accent);font-size:var(--text-2xs)}
+/* The pick panel also stands outside a machine section (the components view): its controls carry their own look. */
+.twin-pick{color:var(--text)}
+.twin-pick button{display:flex;align-items:center;gap:5px;border:1px solid var(--line);border-radius:5px;min-height:30px;padding:4px 8px;font-size:var(--text-sm);font-weight:580;color:var(--text);background:color-mix(in srgb,var(--panel) 93%,transparent)}
+.twin-pick button:hover:not(:disabled){background:var(--hover)}.twin-pick button:focus-visible{outline:2px solid var(--focus);outline-offset:1px}
+.twin-pick .twin-seg button{border-color:transparent;background:transparent;color:var(--dim);min-height:26px}
+.twin-pick .twin-seg button[aria-pressed=true]{border-color:var(--twin-border);background:var(--twin-tint);color:var(--twin-accent)}
+.twin-pick .twin-pick-close{min-height:26px;min-width:26px;padding:2px;border:0;background:transparent;color:var(--dim)}
+.twin-pick .twin-pick-scope button{flex:1;justify-content:center;white-space:nowrap;padding:3px 6px;gap:4px}
+.twin-pick.compact{top:42px;width:min(250px,calc(100% - 16px));max-height:calc(100% - 92px);padding:7px 9px;font-size:var(--text-xs)}
+/* The exterior viewpoint list (HES exterior, RES site view). */
+.twin-shot{position:absolute;top:8px;left:8px;z-index:2}
+.twin-shot select{min-height:30px;max-width:min(320px,calc(100vw - 80px));padding:4px 7px;font-size:var(--text-sm);color:#d0e2e8;background:#102c37ed;border:1px solid #56737d;border-radius:4px}
+/* Site views (HES waterway and exterior, RES ridge, twin/SiteView) and the components view (twin/PartsView). */
+.twin-site,.twin-parts-model{position:absolute;inset:0;overflow:hidden;color:var(--text)}
+.twin-site-stage,.twin-parts-stage{position:absolute;inset:0}.twin-site-stage canvas,.twin-parts-stage canvas{display:block;width:100%;height:100%;touch-action:none}
+.twin-site-loading,.twin-parts-loading{position:absolute;inset:0;display:grid;place-content:center;margin:0;color:#c9d8de;font-size:var(--text-sm);pointer-events:none}
+.twin-site-reset,.twin-site-hint{position:absolute;z-index:2;bottom:8px;color:var(--text);background:color-mix(in srgb,var(--panel) 93%,transparent);border:1px solid var(--line);border-radius:5px}
+.twin-site-reset{right:8px;display:flex;align-items:center;min-height:30px;padding:4px 8px}.twin-site-reset:hover{background:var(--hover)}
+.twin-site-hint{left:8px;padding:3px 6px;font-size:var(--text-2xs);pointer-events:none}
+.twin-site .twin-site-tag{visibility:hidden;position:absolute;z-index:1;left:0;top:0;display:grid;gap:1px;min-height:25px;text-align:left;color:#fff;background:#102932ec;border:1px solid #90afb3;border-radius:4px;padding:3px 6px;line-height:1.15;white-space:nowrap}
+.twin-site-tag::after{content:"";position:absolute;top:100%;left:50%;height:8px;border-left:1px solid #d5fff4}
+.twin-site-tag code{color:#a5d8d6;font-size:var(--text-2xs)}.twin-site-tag b{font-size:var(--text-xs)}.twin-site .twin-site-tag[aria-pressed=true]{border-color:#62e8d1}
+.twin-parts-tools{position:absolute;bottom:8px;right:8px;z-index:3;display:flex;gap:4px}
+.twin-parts-tools button{display:flex;align-items:center;gap:5px;font-size:var(--text-sm);font-weight:580;padding:6px;min-height:0;color:#f1f8fa;background:#09252cdb;border:1px solid #91b7ba77;border-radius:4px}
+.twin-parts-tools button[aria-pressed=true]{color:var(--twin-accent);border-color:var(--twin-border)}
+@media(max-width:620px){.twin-site-hint{display:none}}
+.twin-machine-tag{position:absolute;z-index:1;pointer-events:none;display:grid;gap:2px;transform:translate(6px,-100%);border:1px solid #64e2cb99;background:#0b2631eb;color:#f0fffb;padding:4px 7px;border-radius:3px;font-size:var(--text-base)}
+.twin-machine-tag code{color:#8de5d6;font-size:var(--text-2xs)}
+@media(max-width:620px){.twin-machine-tools{gap:3px;right:44px}.twin-machine button,.twin-machine select{font-size:var(--text-xs);padding:3px 5px}.twin-machine-hint{display:none}.twin-machine-flow{left:auto;right:48px;transform:none;font-size:var(--text-2xs)}}
