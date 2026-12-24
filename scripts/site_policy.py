@@ -64,7 +64,18 @@ FLEET = re.compile(
     r"ged[iı]z[ _-]+jes|ege[ _-]+res\b|konya[ _-]+ges|trakya[ _-]+termik|[iı][çc][ _-]+anadolu[ _-]+bess|"
     r"\b(?:PV[-]STRING|HYD[-]RACK|WIND[-]WAKE)\b", re.I,
 )
-TRAINING = re.compile(r"""["']?(rows|inputs|labels|compare|cycleS|stepS|signals)["']?\s*:""")
+PAYLOAD_KEYS = (
+    {"rows", "inputs", "labels"},
+    {"signals", "cycleS", "stepS"},
+    {"case_id", "packet_id", "next_check", "decision"},
+    {"key", "question", "readings", "check"},
+    {"fields", "assumption", "question", "solve"},
+    {"evidence_revision", "atFit", "observations"},
+)
+FLEET_KEYS = {"coordinates", "commissioned", "technology", "units", "attributes"}
+CATALOG = re.compile(r"export\s+const\s+cases\s*=\s*technologies\.flatMap\(")
+FIELD = re.compile(r"""\b(""" + "|".join(sorted(FLEET_KEYS.union(*PAYLOAD_KEYS))) + r""")\b["']?\s*:""")
+REPLAY = re.compile(r"def\s+replay_package\s*\(")
 # Physics references, geography and public research tables are immutable until explicitly reviewed.
 PINNED = {
     "server/yont_io/hydro_data/kaplan_quality.csv": "6e299558e29432460b1d3164c4de64e458781ba28b0f14c551c8bc5a11d00d44",
@@ -126,8 +137,20 @@ def check_bytes(name, raw):
         reject(name)
     if FLEET.search(text):
         reject(name)
-    keys = set(TRAINING.findall(text))
-    if {"rows", "inputs", "labels"} <= keys or {"signals", "cycleS", "stepS"} <= keys:
+    # A renamed or re-serialized case can be embedded in a source file, even as a quoted JSON string.
+    source = text.replace(r'\"', '"').replace(r"\'", "'")
+    keys = set(FIELD.findall(source))
+    if any(required <= keys for required in PAYLOAD_KEYS) or CATALOG.search(text):
+        reject(name)
+    # The minified portal also names generic asset fields in unrelated modules. Look for one record.
+    if FLEET_KEYS <= keys:
+        last = {}
+        for match in FIELD.finditer(source):
+            if match[1] in FLEET_KEYS:
+                last[match[1]] = match.start()
+                if len(last) == len(FLEET_KEYS) and match.start() - min(last.values()) < 16384:
+                    reject(name)
+    if REPLAY.search(text) and "latitude" in text and "longitude" in text:
         reject(name)
 
 

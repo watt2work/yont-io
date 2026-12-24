@@ -145,3 +145,17 @@ class CoreSyncTest(unittest.TestCase):
         path.write_bytes(b"unreviewed\x00content")
         subprocess.run(["git", "add", "--", "web/src/cover.png"], cwd=self.site, check=True)
         self.assertIn("Forbidden", self.sync("check", self.site, ok=False))
+
+    def test_renamed_inline_case_material_is_blocked(self):
+        for fields in (("case_id", "packet_id", "next_check", "decision"),
+                       ("key", "question", "readings", "check"),
+                       ("fields", "assumption", "question", "solve"),
+                       ("evidence_revision", "atFit", "observations"),
+                       ("coordinates", "commissioned", "technology", "units", "attributes"),
+                       ("cycleS", "stepS", "signals")):
+            # Dummy fields exercise detection without carrying a private example into the tests.
+            payload = json.dumps(dict.fromkeys(fields), indent=3, sort_keys=True)
+            with self.subTest(fields=fields):
+                (self.demo / "web/src/app.ts").write_text(f"export const sample = {payload}")
+                self.assertIn("Forbidden", self.sync("promote", self.site, ok=False))
+                self.assertEqual((self.site / "web/src/app.ts").read_text(), "original")
