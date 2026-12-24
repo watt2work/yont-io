@@ -1,7 +1,6 @@
 import { twinSites } from './editionSites'
 import type { Group } from 'three'
 import type { WaterTime } from '../plants/hydro/stationWater'
-import { demoBuild } from '../distribution'
 
 /**
  * Atlas camera for a view of a modelled site: the point looked at, east and south of the site pin in metres, with
@@ -38,7 +37,7 @@ export type ModelledSite = {
 }
 
 /** The modelled plants, by design: a new plant adds its content here and nothing else in Atlas. */
-export const modelledSites: Record<string, ModelledSite> = demoBuild ? twinSites : {}
+export const modelledSites: Record<string, ModelledSite> = twinSites
 export const modelledSite = (design?: string) => design ? modelledSites[design] : undefined
 const models = new Map<string, Promise<ModelledModel>>()
 /** A design's model, loaded once. */

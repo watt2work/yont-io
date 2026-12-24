@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { demoBuild } from '../distribution'
 import FacilityTwin from './FacilityTwin.vue'
 import { locale } from '../preferences'
 import { t } from '../i18n'
@@ -11,7 +12,8 @@ import { useLoad, useScope } from '../context'
 import { pastTime } from '../atlas/sites'
 import { openPlant } from '../plants/registry'
 
-const PlantScene = defineAsyncComponent(() => import('./PlantScene.vue'))
+const PlantScene = demoBuild ? defineAsyncComponent(() => import('./PlantScene.vue')) : null
+const hasScene = computed(() => Boolean(PlantScene && session.value?.synthetic))
 const { scope, equipment, assets, contextQuery, siteId, siteAsset, currentAsset } = useScope()
 const storageOnly = computed(() => siteAsset.value?.technology === 'solar' &&
   (currentAsset.value?.technology === 'storage' || ['battery', 'storage'].includes(currentAsset.value?.kind || '')))
@@ -77,14 +79,14 @@ function choose(id: string) {
   <div class="columns">
     <section class="panel">
       <div class="panel-head">
-        <div><h2>{{ t('Makine salonu') }}</h2><p v-if="session?.synthetic">{{ t('Sentetik saha modeli · metre ölçeği') }}</p></div>
-        <div v-if="session?.synthetic" class="panel-actions" :aria-label="t('Bakış noktaları')">
+        <div><h2>{{ t('Makine salonu') }}</h2><p v-if="hasScene">{{ t('Sentetik saha modeli · metre ölçeği') }}</p></div>
+        <div v-if="hasScene" class="panel-actions" :aria-label="t('Bakış noktaları')">
           <button v-for="stop in viewpoints" :key="stop.id" type="button" :aria-pressed="viewpoint === stop.id" @click="viewpoint = stop.id"><Compass :size="14" />{{ t(stop.name) }}</button>
         </div>
       </div>
-      <PlantScene v-if="session?.synthetic && !failure" :viewpoint="viewpoint" :equipment="equipment" :allowed="items.map(asset => asset.id)" :graphics="graphics" @select="choose" @failure="failure = $event" />
+      <PlantScene v-if="hasScene && !failure" :viewpoint="viewpoint" :equipment="equipment" :allowed="items.map(asset => asset.id)" :graphics="graphics" @select="choose" @failure="failure = $event" />
       <p v-if="failure" class="empty" role="status">{{ t(failure) }}</p>
-      <p v-else-if="!session?.synthetic" class="empty">{{ t('Bu tesis için bir 3B sahne paketi tanımlı değil.') }}</p>
+      <p v-else-if="!hasScene" class="empty">{{ t('Bu tesis için bir 3B sahne paketi tanımlı değil.') }}</p>
       <div v-else class="panel-footer scene-footer small muted">
         <span>{{ t('3B sahneyi odaklayıp W A S D ile yürüyün. Bakış için ok tuşlarını kullanın veya sahneyi sürükleyin.') }}</span>
         <label>{{ t('Grafik ayrıntısı') }} <select v-model="graphics"><option value="standard">{{ t('Standart') }}</option><option value="low">{{ t('Düşük') }}</option></select></label>

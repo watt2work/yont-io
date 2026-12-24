@@ -334,7 +334,9 @@ test('Artifacts has the local registry without a hosted case catalog',async({pag
     await page.setViewportSize({width,height:950})
     await page.goto('/artifacts?lang='+lang+(lang==='tr'?'&site=hes-a':''))
     await expect(page).toHaveTitle(/yont.io/i)
-    await expect(page.getByRole('heading',{name:lang==='tr'?'Paket kayıtları':'Package records'})).toBeVisible()
+    const heading = lang==='tr' ? 'Paket kayıtları' : 'Preliminary studies'
+    await expect(page.getByRole('heading',{name:heading, exact:true})).toBeVisible()
+    if (lang==='en') await expect(page.getByRole('heading',{name:'HES A'})).toBeVisible()
     await expect(page.getByTestId('technology-cases')).toHaveCount(0)
     await expect(page.locator('[data-case]')).toHaveCount(0)
     await expect(page.locator('vite-error-overlay')).toHaveCount(0)
