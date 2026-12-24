@@ -229,7 +229,7 @@ def run(primary, journal, directory, seconds, https=False):
             ):
                 raise RuntimeError("Raw historian values differ from the source fixture")
             counts = db.execute("""SELECT (SELECT count(*) FROM measurements) raw,(SELECT count(*) FROM source_records) ledger,
-                (SELECT count(*) FROM measurement_receipts) receipts,(SELECT count(*) FROM source_conflicts) conflicts""").fetchone()
+                (SELECT count(*) FROM receipt_outbox) receipts,(SELECT count(*) FROM source_conflicts) conflicts""").fetchone()
             if (
                 any(counts[k] != historical + live_rows for k in ("raw", "ledger", "receipts"))
                 or counts["conflicts"]

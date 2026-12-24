@@ -191,14 +191,16 @@ const highlights = [
 
   <div
     v-else
-    :class="{ 'compact-login': compact }"
-    class="grid max-h-full w-full max-w-[920px] overflow-auto rounded-lg border border-line bg-card text-card-foreground shadow-popover md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]"
+    class="min-w-0 text-card-foreground"
+    :class="compact
+      ? 'compact-login'
+      : 'grid max-h-full w-full max-w-[920px] overflow-auto rounded-lg border border-line bg-card shadow-popover md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]'"
   >
     <aside v-if="!compact" class="lp-brand relative hidden flex-col justify-between gap-10 overflow-hidden p-9 md:flex">
       <div class="relative grid gap-4">
         <img src="/favicon.svg?yont-v1" alt="" width="52" height="52" class="rounded-xl" />
         <div>
-          <p class="font-heading text-2xl font-semibold tracking-tight">yont.io</p>
+          <p class="font-heading text-2xl font-semibold tracking-tight">yont.io <span class="brand-credit" lang="en">by watt2work</span></p>
           <p lang="en" class="text-sm text-muted-foreground">Your Own Neural Toolkit for Industrial Operations</p>
         </div>
       </div>
@@ -222,7 +224,7 @@ const highlights = [
       </div>
     </aside>
 
-    <section class="grid content-center gap-6 p-6 sm:p-10">
+    <section class="grid min-w-0 grid-cols-1 content-center" :class="{ 'gap-6 p-6 sm:p-10': !compact }">
       <slot v-if="step==='email'" name="pilot" />
       <div class="grid gap-2">
         <div class="flex items-center justify-between gap-3">
@@ -234,7 +236,7 @@ const highlights = [
         <p v-if="step === 'email'" class="text-md text-muted-foreground">
           {{ t('Yetkili tesislerinize ve çalışma alanlarınıza erişin.') }}
         </p>
-        <p v-else class="text-md text-muted-foreground">
+        <p v-else class="text-md text-muted-foreground [overflow-wrap:anywhere]">
           {{ t('{email} adresine 6 haneli bir kod gönderdik. Gelen kutunuzu kontrol edin.', { email }) }}
         </p>
       </div>
@@ -248,7 +250,7 @@ const highlights = [
         <span>{{ error || t(authError) }}</span>
       </p>
 
-      <form v-if="hasEmail && step === 'email'" class="grid gap-4" novalidate @submit.prevent="sendCode()">
+      <form v-if="hasEmail && step === 'email'" class="grid" :class="compact ? 'gap-2.5' : 'gap-4'" novalidate @submit.prevent="sendCode()">
         <Field v-slot="{ id }" :label="t('E-posta adresi')">
           <Input
             :id="id"

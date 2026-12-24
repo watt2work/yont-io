@@ -28,6 +28,7 @@ for (const { name, file } of dictionaries) {
   const { outputFiles } = await build({
     entryPoints: [file],
     bundle: true,
+    define: { 'import.meta.env.YONT_DEMO': 'true' },
     write: false,
     format: 'esm',
     logLevel: 'silent',

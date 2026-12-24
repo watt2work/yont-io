@@ -16,7 +16,8 @@ import AppSidebar from './shell/AppSidebar.vue'
 import PageHeader from './ui/PageHeader.vue'
 import PlantsFleet from './plants/PlantsFleet.vue'
 import HomeLanding from './components/HomeLanding.vue'
-import PilotEntry from './santralpilot/PilotEntry.vue'
+import SiteAccess from './components/SiteAccess.vue'
+import { demoBuild } from './distribution'
 import { availableAppsKey, decorate, defaultLayout, settingsKey, usePortalSettings, type Appearance } from './landing'
 import './portal.css'
 import './shell/shell.css'
@@ -29,6 +30,10 @@ import Notifications from './components/Notifications.vue'
 import { usePortalHeartbeat } from './presence'
 
 
+const films = import.meta.glob<{ default: import('vue').Component }>('./login/SantralPilotFilm.vue')
+const film = films['./login/SantralPilotFilm.vue']
+const SantralPilotFilm = demoBuild && film ? defineAsyncComponent(film) : null
+const PilotEntry = demoBuild ? defineAsyncComponent(() => import('./santralpilot/PilotEntry.vue')) : null
 const PlantsDirectory = defineAsyncComponent(() => import('./components/PlantsDirectory.vue'))
 const Atlas = defineAsyncComponent(() => import('./components/Geography.vue'))
 // Module pages carry the artifact galleries and measurement panels; the shell does not need them up front.
@@ -95,7 +100,8 @@ const installedApps = computed(() => platform.value
   : appLinks(manifest.value?.filter(item => item.enabled !== false) || [], Boolean(session.value?.roles.some(role => ['admin','fde'].includes(role)))))
 provide(availableAppsKey, installedApps)
 const appMenu = computed(() => decorate(installedApps.value, portal.layout.value))
-const modulesLoading = computed(() => platform.value ? directory.loading.value : Boolean(session.value && !manifest.value))
+const emptySite = computed(() => Boolean(session.value && !session.value.synthetic && !platform.value && !siteId.value))
+const modulesLoading = computed(() => platform.value ? directory.loading.value : Boolean(session.value && siteId.value && !manifest.value))
 const headerApps = computed(() => {
   if (!identity.value) {
     const catalog = modules.filter(m => m.id !== 'dashboard').map(m => ({ id: m.id, name: m.label, route: '/' + m.id }))
@@ -249,7 +255,7 @@ async function restore() {
           sessionStorage.removeItem('yont-io.login-module')
           sessionStorage.removeItem('yont-io.login-scope')
         } catch { /* No stored module in this browser. */ }
-        if (route.fullPath === '/' && pending && (pending === 'santralpilot' || modules.some(module => module.id === pending))) {
+        if (route.fullPath === '/' && pending && ((demoBuild && pending === 'santralpilot') || modules.some(module => module.id === pending))) {
           if (pending === 'explorer' && alarmRequest?.startsWith('/explorer?')) await router.replace(alarmRequest)
           else await router.replace({ name: pending, query })
         }
@@ -361,31 +367,36 @@ function changeEquipment(equipment: string) {
       <p role="status">{{ t('Oturum denetleniyor…') }}</p>
     </div>
   </div>
-  <div v-else class="app-layout" :class="{ 'has-sidebar': session && !presenting }">
-    <AppSidebar v-if="session && !presenting" :apps="headerApps" :platform-admin="Boolean(identity?.platform_admin)" :site-catalog="platform"
+  <div v-else class="app-layout" :class="{ 'has-sidebar': session && !presenting && !emptySite }">
+    <AppSidebar v-if="session && !presenting && !emptySite" :apps="headerApps" :platform-admin="Boolean(identity?.platform_admin)" :site-catalog="platform"
       :overview-site="siteId" :admin-access="adminAccess" :admin-portal="adminPortal" :loading="modulesLoading" :default-rail="home || bleed" />
     <div class="portal-frame" :class="{ 'home-frame': session && home, 'guest-frame': !session && !route.meta.publicDemo, 'generation-frame': session && route.name === 'map', 'atlas-frame': session && route.name === 'atlas' }">
     <a href="#workspace" class="skip-link">{{ t('Ana içeriğe geç') }}</a>
-    <PortalHeader ref="header" :presenting="presenting" :is-admin="isAdmin" :apps="headerApps" :loading="modulesLoading" :crumb-group="crumbGroup" :crumb-label="crumbLabel" :default-rail="home || bleed" @signout="signOut">
+    <PortalHeader ref="header" :presenting="presenting" :empty-site="emptySite" :is-admin="isAdmin && !emptySite" :apps="headerApps" :loading="modulesLoading" :crumb-group="crumbGroup" :crumb-label="crumbLabel" :default-rail="home || bleed" @signout="signOut">
       <template #status>
         <ExplorerCounters v-if="identity" :sites="counterSites" :incomplete="platform && !siteId && directoryIncomplete" />
-        <span v-if="session?.synthetic" class="status-badge status-mode">{{ t(session.simulation === 'fleet-demo' ? 'Canlı demo' : 'Sentetik tekrar') }}</span>
+        <span v-if="session?.synthetic" class="status-badge status-mode">{{ t(session.simulation === 'fleet-demo' ? 'Sentetik demo' : 'Sentetik tekrar') }}</span>
         <Notifications v-if="siteId && enabled?.includes('events')" :key="siteId" />
       </template>
     </PortalHeader>
     <main v-if="route.meta.publicDemo" id="workspace" class="workspace" tabindex="-1"><RouterView/></main>
     <main v-else-if="!session" id="workspace" class="guest-main" :class="{'project-home': home}" tabindex="-1">
-      <ProjectIntro v-if="home" />
+      <ProjectIntro v-if="home" :has-film="Boolean(SantralPilotFilm)" />
       <div class="guest-access">
-      <PilotEntry v-if="home" overview />
+      <PilotEntry v-if="home && PilotEntry" overview />
+      <SiteAccess v-else-if="home" />
       <LoginPanel :compact="home" :provider="provider" :auth-error="authError" :show-hydro="home || route.name==='santralpilot'" @retry="restore" @before-redirect="rememberModule" @signed-in="signedIn">
-        <template #pilot><PilotEntry v-if="route.name==='santralpilot'" :current="route.name==='santralpilot'" /></template>
+        <template #pilot><PilotEntry v-if="PilotEntry && route.name==='santralpilot'" :current="route.name==='santralpilot'" /></template>
       </LoginPanel>
       </div>
+      <SantralPilotFilm v-if="home && SantralPilotFilm" />
     </main>
     <main v-else-if="route.meta.deepConsole || route.name === 'santralpilot'" id="workspace" class="workspace" tabindex="-1">
       <RouterView v-if="route.name==='santralpilot'" :sites="fleetSites"/>
       <RouterView v-else/>
+    </main>
+    <main v-else-if="emptySite" id="workspace" class="empty-workspace" tabindex="-1">
+      <SiteAccess empty />
     </main>
     <main v-else-if="home" class="landing-workspace" id="workspace" tabindex="-1">
       <div v-if="assetError || authError || directoryIncomplete" class="home-notice" role="status">
@@ -435,10 +446,10 @@ function changeEquipment(equipment: string) {
         </template>
       </main>
     </div>
-    <Teleport v-if="session && (home || (route.name === 'atlas' && atlasAvailable))" defer :to="home ? '#atlas-preview' : '#atlas-workspace'">
+    <Teleport v-if="session && !emptySite && (home || (route.name === 'atlas' && atlasAvailable))" defer :to="home ? '#atlas-preview' : '#atlas-workspace'">
       <Atlas :key="session.subject" :sites="atlasSites" :preview="home" :loading="platform ? directory.loading.value : !manifest"/>
     </Teleport>
-    <PlantsDirectory v-if="session && !presenting && route.query.fleet === 'plants' && !(route.name==='atlas' && atlasAvailable)" :key="session.subject" :sites="fleetSites" :loading="platform ? directory.loading.value : !manifest" @close="closeFleet"/>
+    <PlantsDirectory v-if="session && !emptySite && !presenting && route.query.fleet === 'plants' && !(route.name==='atlas' && atlasAvailable)" :key="session.subject" :sites="fleetSites" :loading="platform ? directory.loading.value : !manifest" @close="closeFleet"/>
     </div>
   </div>
   <Toaster />

@@ -11,7 +11,6 @@ COPY analytics/Cargo.toml analytics/Cargo.lock ./
 COPY analytics/src src/
 RUN CARGO_PROFILE_RELEASE_DEBUG=0 CARGO_PROFILE_RELEASE_OPT_LEVEL=2 cargo build --locked --release --jobs 2
 
-FROM caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0 AS fleet-gateway
 FROM ghcr.io/astral-sh/uv:0.13.5@sha256:32a7bb39b496babbd997b0a39a4d66c126bdaf5661b302bf6f06abda8deca6ff AS uv
 FROM python:3.12-slim-bookworm@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64
 # Sites can mount an independently refreshed official signature directory at /var/lib/clamav.
@@ -28,21 +27,14 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --locked --no-dev && uv cache clean && useradd --uid 10001 --create-home yont_io
 COPY server/ server/
 COPY models/ models/
-COPY --from=fleet-gateway /usr/bin/caddy /usr/local/bin/caddy
-COPY ops/demo/ ops/demo/
-# The fleet demo feeds HES, RES and JES from the plant simulators (no numpy needed at run time).
-COPY plants/ plants/
 COPY ops/db/extensions.sql ops/db/extensions.sql
-COPY web/src/santralpilot/reviewSamples.json web/src/santralpilot/
-COPY web/src/plants/hydro/reference.json web/src/plants/hydro/
-COPY web/src/plants/wind/reference.json web/src/plants/wind/
-COPY web/src/plants/solar/reference.json web/src/plants/solar/
-COPY web/src/plants/thermal/profile.json web/src/plants/thermal/
 COPY --from=web /build/web/dist web/dist
 COPY --from=condition /build/analytics/target/release/yont-io-condition /usr/local/bin/yont-io-condition
-ENV YONT_IO_CONDITION_BINARY=/usr/local/bin/yont-io-condition
+ENV YONT_IO_SITE_ONLY=1 YONT_IO_CONDITION_BINARY=/usr/local/bin/yont-io-condition
 ARG DEPLOY_SHA=unknown
 ENV YONT_IO_REVISION=$DEPLOY_SHA
+# Build contexts may come from a checkout with umask 077. Keep assets root-owned.
+RUN chmod -R a+rX server models ops web
 USER 10001
 EXPOSE 8000
 ENTRYPOINT ["/opt/yont-io/.venv/bin/uvicorn","yont_io.main:app","--host","0.0.0.0","--port","8000","--no-access-log"]

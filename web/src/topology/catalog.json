@@ -1241,8 +1241,8 @@
       "interface": "HTTP · /api/v1/session · /api/v1/assets · /api/v1/series/query · /health/ready",
       "records": "YONT_IO_SITE_ID · YONT_IO_DATABASE_URL · YONT_IO_JOURNAL_URL · sw_session · sw_visit",
       "boundary": {
-        "tr": "Tek tesis pilotunda oturum ve ziyaret kayıtları tesisin uygulama veritabanındadır. Çalışan kurulum seçildiğinde canlı durum tesis izleme API’sinden okunur.",
-        "en": "In the single-facility pilot, the application database stores sessions and visits. In the current installation profile, live status comes from the facility monitoring API."
+        "tr": "Tesis paketi olmadan örnek tesis, ekipman veya ölçüm yüklenmez. SantralPilot AI başvurusu yalnızca kullanıcının e-posta uygulamasında bir taslak açar.",
+        "en": "No sample facility, equipment or measurements are loaded without a package. Requesting SantralPilot AI opens a draft in the user’s email client."
       }
     },
     "measured-values": {
@@ -1578,8 +1578,8 @@
         "en": "Synthetic fleet"
       },
       "description": {
-        "tr": "Altı sentetik tesis, ortak oturum ve tesise özel ölçüm yolu. İzleme ve yerel yapay zekâ hizmetleri kuruluma bağlıdır.",
-        "en": "Six simulated facilities share sign-in and keep separate measurement paths. Monitoring and local AI depend on configuration."
+        "tr": "Geliştirme için referans mimari. Altı sentetik tesis ayrı bir demo ortamında çalışır. Bu servisler yerel tesis kurulumuna dahil değildir.",
+        "en": "Development reference. Six simulated facilities run in the separate demo environment. The local site installation omits these services."
       },
       "direction": {
         "tr": "Veri ve istek yönü",
@@ -1844,7 +1844,7 @@
         }
       ],
       "inputs": [
-        "compose.fleet.yaml",
+        "compose.yaml",
         "Dockerfile",
         "ops/db/extensions.sql",
         "ops/demo/hosted.py",
@@ -1919,6 +1919,7 @@
         "ops/demo/event_rules.py",
         "ops/demo/fleet.json",
         "web/vite.config.ts",
+        "web/vite.synthetic.config.ts",
         "server/yont_io/config.py",
         "server/yont_io/auth.py",
         "server/yont_io/install.py",
@@ -2349,7 +2350,7 @@
       "inputs": [
         "uv.lock",
         "Dockerfile",
-        "compose.fleet.yaml",
+        "compose.yaml",
         "server/yont_io/main.py",
         "server/yont_io/notifications.py",
         "server/yont_io/auth.py",
@@ -2679,7 +2680,10 @@
         "web/src/components/Geography.vue",
         "ops/compose.yaml",
         "ops/fixtures/opcua.py",
-        "ops/source-tls/compose.yaml"
+        "ops/source-tls/compose.yaml",
+        "server/yont_io/domain/historian.py",
+        "server/yont_io/domain/upgrade.py",
+        "server/yont_io/migrations/domain/0005_slim_historian.sql"
       ],
       "guide": [
         {
@@ -2823,7 +2827,7 @@
         }
       ],
       "inputs": [
-        "compose.fleet.yaml",
+        "compose.yaml",
         "deploy/test/compose.yaml",
         "scripts/check",
         "ops/compose.yaml"
@@ -3016,8 +3020,11 @@
         "server/yont_io/admin_analytics.py",
         "server/yont_io/migrations/core/0002_analytics.sql",
         "server/yont_io/migrations/site/0003_administration.sql",
-        "compose.fleet.yaml",
-        "deploy/compose.yaml"
+        "compose.yaml",
+        "deploy/compose.yaml",
+        "server/yont_io/domain/historian.py",
+        "server/yont_io/domain/upgrade.py",
+        "server/yont_io/migrations/domain/0005_slim_historian.sql"
       ],
       "guide": [
         {
@@ -3817,7 +3824,7 @@
         "server/yont_io/admin_price_sources.py",
         "web/src/administration/Pricing.vue",
         "Dockerfile",
-        "compose.fleet.yaml"
+        "compose.yaml"
       ]
     },
     {
@@ -4758,8 +4765,8 @@
         "en": "Facility installation"
       },
       "description": {
-        "tr": "Tek tesis pilotunda tarayıcıdan uygulama veritabanına ve bağımsız günlüğe giden yolu okuyun.",
-        "en": "Follow the single-facility pilot from the browser to its primary database and independent journal."
+        "tr": "Tek tesis kurulumu boş başlar. Tesis paketi yerel olarak eklenir. Tarayıcı aynı uygulama sunucusuna bağlanır.",
+        "en": "A single-site installation starts empty. The operator adds a facility package locally. The browser connects to the same application server."
       },
       "direction": {
         "tr": "İstemciden tesis kayıtlarına",
@@ -4889,7 +4896,19 @@
         "web/src/main.ts",
         "deploy/compose.yaml",
         "deploy/pilot",
-        "deploy/Caddyfile"
+        "deploy/Caddyfile",
+        "web/edition.json",
+        "web/src/distribution.ts",
+        "web/src/components/SiteAccess.vue",
+        "web/vite.config.ts",
+        "server/yont_io/demo_seed.py",
+        "server/yont_io/release_domains.py",
+        "deploy/quadlet/render.py",
+        "compose.yaml",
+        "scripts/site-stack",
+        "Dockerfile",
+        ".dockerignore",
+        "scripts/fleet-stack"
       ]
     }
   ],

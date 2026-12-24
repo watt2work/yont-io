@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import FileResponse
 from psycopg.types.json import Jsonb
 
+from . import CORE_VERSION
 from .auth import Principal, get_principal, require_asset, require_site
 from .config import settings
 from .db import connect
@@ -28,8 +29,8 @@ MODULES = {
         "id": name.lower(),
         "name": "yont.io " + name,
         "route": "/" + name.lower(),
-        "version": "0.1.0",
-        "core": "0.1",
+        "version": CORE_VERSION,
+        "core": CORE_VERSION.rsplit(".", 1)[0],
         "permission": "site:read",
     }
     for name in module_names

@@ -19,8 +19,8 @@ for n in ("keys","waves","copies"):
 env=dirname/"compose.env"
 if not env.exists():
     config={"CONFIG_DIR":str(dirname),"APP_UID":os.getuid(),"APP_GID":os.getgid(),"PORT":18080 if args.instance=="a" else 18081,
-            "YONT_IO_INSTANCE_ID":"yont-io-installed-"+args.instance,"YONT_IO_SITE_ID":"hes-"+args.instance,
-            "YONT_IO_ENTERPRISE":"Sentetik HES "+args.instance.upper()}
+            "YONT_IO_INSTANCE_ID":"yont-io-installed-"+args.instance,"YONT_IO_SITE_ID":"site-"+args.instance,
+            "YONT_IO_ENTERPRISE":"yont.io "+args.instance.upper()}
     for k in ["MAIN_PASSWORD","JOURNAL_PASSWORD","SESSION_KEY","PROXY_TOKEN","OPERATOR_PASSWORD","ENGINEER_PASSWORD"]:
         config[k]=secrets.token_hex(32)
     with os.fdopen(os.open(env,os.O_EXCL|os.O_CREAT|os.O_WRONLY,0o600),"w") as f:

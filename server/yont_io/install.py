@@ -23,7 +23,6 @@ def initialize_install():
         if settings.platform_sites:
             return
         migrate(db, "site")
-        db.execute("INSERT INTO sw_plant_card(site_id) VALUES (%s) ON CONFLICT DO NOTHING", (settings.site_id,))
         from .admin_billing import install_prices
         from .admin_operations import install_jobs
         install_prices(db, settings.site_id)
@@ -31,47 +30,9 @@ def initialize_install():
         if settings.package_file:
             package = json.loads(Path(settings.package_file).read_text())
         elif settings.seed:
-            package = {
-                "assets": [
-                    {
-                        "id": settings.site_id,
-                        "name": settings.enterprise,
-                        "kind": "site",
-                        "technology": "hydro",
-                        "capacity_mw": 60,
-                        "longitude": 36.8530,
-                        "latitude": 40.6969,
-                        "signals": [],
-                    },
-                    {
-                        "id": "generator-1",
-                        "name": "Jeneratör 1",
-                        "kind": "generator",
-                        "technology": "hydro",
-                        "capacity_mw": 60,
-                        "longitude": 36.8531,
-                        "latitude": 40.6970,
-                        "signals": ["active_power", "bearing_temperature"],
-                    },
-                    {
-                        "id": "turbine-1",
-                        "name": "Türbin 1",
-                        "kind": "turbine",
-                        "longitude": 36.8528,
-                        "latitude": 40.6969,
-                        "signals": [],
-                    },
-                    {
-                        "id": "control-1",
-                        "name": "Kumanda panosu",
-                        "kind": "panel",
-                        "longitude": 36.8532,
-                        "latitude": 40.6971,
-                        "signals": [],
-                    },
-                ],
-                "sources": ["pg-report", "opcua-report"],
-            }
+            from .demo_seed import replay_package
+
+            package = replay_package(settings.site_id, settings.enterprise)
         else:
             package = {}
         if db.execute("SELECT 1 FROM pg_extension WHERE extname='vector'").fetchone():
@@ -116,6 +77,11 @@ def initialize_install():
                     Jsonb(a.get("attributes", {})),
                 ),
             )
+        db.execute(
+            """INSERT INTO sw_plant_card(site_id)
+               SELECT %s WHERE EXISTS (SELECT 1 FROM sw_asset WHERE site_id=%s) ON CONFLICT DO NOTHING""",
+            (settings.site_id, settings.site_id),
+        )
         known_assets = {asset["id"] for asset in package.get("assets", [])}
         for item in package.get("sources", []):
             if isinstance(item, str):

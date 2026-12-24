@@ -42,7 +42,7 @@ test('the login and navigation share the tab icon and keep the workspace name', 
   // The heartbeat starts with the session; an unmocked 401 would sign the test user out again.
   await page.route('**/api/v1/session/presence', route => route.fulfill({ json: { count: 1 } }))
   await page.goto('/')
-  await expect(page).toHaveTitle('yont.io · Your Own Neural Toolkit for Industrial Operations | Watt2Work')
+  await expect(page).toHaveTitle('yont.io by watt2work · Your Own Neural Toolkit for Industrial Operations')
   const icon = await page.locator('link[rel="icon"][type="image/svg+xml"]').getAttribute('href')
   const brand = page.locator('.brand')
   await expect(brand).toHaveAccessibleName(/Your Own Neural Toolkit for Industrial Operations/)
@@ -89,18 +89,17 @@ test('home-screen links deliver PNGs at their declared sizes', async ({ page }) 
 })
 
 for (const [lang, slogan, action] of [
-  ['en', 'Shape your own AI', 'Get Started'],
-  ['tr', 'Kendi yapay zekânı şekillendir.', 'Başlayın'],
+  ['en', 'Shape your own AI', 'Installation guide'],
+  ['tr', 'Kendi yapay zekânı şekillendir.', 'Kurulum kılavuzu'],
 ]) {
-  test(`yont.io introduces the project and opens a public twin in ${lang}`, async ({ page }) => {
+  test(`yont.io introduces the project and offers installation instructions in ${lang}`, async ({ page }) => {
     await page.goto('/?lang=' + lang)
     const intro = page.locator('.project-intro')
     await expect(intro.getByRole('heading')).toHaveText(slogan)
     if (lang === 'en') await expect(intro.locator('.expansion')).toHaveText('Your Own Neural Toolkit for Industrial Operations')
     await expect(intro.getByRole('link', { name: 'Apache 2.0' })).toHaveAttribute('href', '/licenses/index.html#' + lang)
     await expect(intro.getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', 'https://github.com/watt2work/yont-io')
-    await intro.getByRole('link', { name: action }).click()
-    await expect(page).toHaveURL('/santralpilot/basin?lang=' + lang)
-    await expect(page.locator('.decision-case')).toBeVisible()
+    await expect(intro.getByRole('link', { name: action })).toHaveAttribute('href', /^https:\/\/github.com\/watt2work\/yont-io/)
+    await expect(page.locator('.pilot-entry')).toHaveCount(0)
   })
 }

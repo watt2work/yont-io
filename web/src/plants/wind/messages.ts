@@ -150,7 +150,7 @@ export const windEnglish: Record<string,string> = {
   'çık':'exit',
   'Sağ tık sürükle: döndür · sol: kaydır · tekerlek: yakınlaş':'Right-drag: rotate · left: pan · wheel: zoom',
   '3B gezinti bu cihazda açılamadı.':'The 3D tour could not open on this device.',
-  'Ege RES':'Ege Wind Farm',
+  ...(import.meta.env.YONT_DEMO ? { 'Ege RES':'Ege Wind Farm' } : {}),
   'Santral gezisi':'Plant tour',
   'Senaryo hesabı':'Scenario run',
   'Sahneler':'Scenes',

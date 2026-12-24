@@ -27,8 +27,8 @@ def details(path):
     assert local(base + "/health/ready", opener)["status"] == "ready"
     local(base + "/api/v1/session/login", opener, {"username": "operator", "password": credentials["operator"]})
     session = local(base + "/api/v1/session", opener)
-    assert session["site_id"] == site and session["sites"] == [site]
-    assert len(local(base + "/api/v1/modules", opener)["modules"]) == 10
+    assert not session["synthetic"] and session["site_id"] is None and not session["sites"]
+    assert local(base + "/api/v1/assets", opener)["assets"] == []
     app = instance + "-portal"
     inspect = json.loads(subprocess.check_output(["podman", "inspect", app]))[0]
     assert inspect["Image"].removeprefix("sha256:") == config["app_image_id"]

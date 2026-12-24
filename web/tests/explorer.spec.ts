@@ -37,7 +37,7 @@ test('overview, scoped records, mapping, comparison and real workbooks', async (
   })
   await login(page, 'engineer')
   await page.goto('/explorer')
-  await expect(page).toHaveTitle('yont.io · Your Own Neural Toolkit for Industrial Operations | Watt2Work')
+  await expect(page).toHaveTitle('yont.io by watt2work · Your Own Neural Toolkit for Industrial Operations')
   const breadcrumb = page.getByRole('navigation', { name: 'Breadcrumb' })
   await expect(breadcrumb.getByRole('link', { name: 'Home' })).toHaveAttribute('href', '/')
   await expect(breadcrumb.getByText('Explorer', { exact: true })).toHaveAttribute('aria-current', 'page')

@@ -15,12 +15,12 @@ from fastapi import APIRouter, Depends, HTTPException
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
-from . import model_runtime
+from . import CORE_VERSION, model_runtime
 from .auth import Principal, get_principal, require_role, require_site
 from .config import settings
 from .db import connect
+from .release_domains import LEGACY_DOMAINS
 
-CORE_VERSION = "0.1.0"
 DOMAIN = b"yont-io.release.manifest.v1\x00"
 router = APIRouter(prefix="/extensions")
 Version = Annotated[str, Field(pattern=r"^\d{1,6}\.\d{1,6}\.\d{1,6}$")]
@@ -97,26 +97,34 @@ def version(value):
     return tuple(int(part) for part in value.split("."))
 
 
-def signed_bytes(manifest: ReleaseManifest) -> bytes:
-    return DOMAIN + json.dumps(
+def signed_bytes(manifest: ReleaseManifest, domain: bytes = DOMAIN) -> bytes:
+    return domain + json.dumps(
         manifest.model_dump(mode="json"), ensure_ascii=False, sort_keys=True, separators=(",", ":")
     ).encode()
 
 
-def release_digest(manifest: ReleaseManifest) -> str:
-    return hashlib.sha256(signed_bytes(manifest)).hexdigest()
+def release_digest(manifest: ReleaseManifest, domain: bytes = DOMAIN) -> str:
+    return hashlib.sha256(signed_bytes(manifest, domain)).hexdigest()
 
 
 def check_signature(manifest, signature, key_path):
+    """Verify the detached signature; return the domain it was made under (the current one, or a legacy one)."""
     import base64
 
     if not key_path:
         raise HTTPException(503, "Bağımsız yayın doğrulama anahtarı yapılandırılmadı.")
     try:
         key = load_pem_public_key(Path(key_path).read_bytes())
-        key.verify(base64.b64decode(signature, validate=True), signed_bytes(manifest))
-    except (OSError, TypeError, ValueError, AttributeError, InvalidSignature) as exc:
+        raw = base64.b64decode(signature, validate=True)
+    except (OSError, TypeError, ValueError, AttributeError) as exc:
         raise HTTPException(422, "Yayın imzası doğrulanamadı.") from exc
+    for domain in (DOMAIN, *LEGACY_DOMAINS):
+        try:
+            key.verify(raw, signed_bytes(manifest, domain))
+        except (TypeError, ValueError, AttributeError, InvalidSignature):
+            continue
+        return domain
+    raise HTTPException(422, "Yayın imzası doğrulanamadı.")
 
 
 def release_key():
@@ -259,8 +267,8 @@ def apply(body: Apply, p: Principal = Depends(get_principal)):
     site = manifest.site_id
     check_installation(p, site)
     confirm_target(manifest, settings.instance_id, settings.site_id)
-    check_signature(manifest, body.signature, release_key())
-    digest = release_digest(manifest)
+    domain = check_signature(manifest, body.signature, release_key())
+    digest = release_digest(manifest, domain)
     with connect() as db:
         check_generation(head(db, site), body.expected_generation)
     evidence = verify_models(manifest)
@@ -304,8 +312,8 @@ def rollback(body: Rollback, p: Principal = Depends(get_principal)):
     if saved:
         manifest = ReleaseManifest.model_validate(saved["manifest"])
         confirm_target(manifest, settings.instance_id, settings.site_id)
-        check_signature(manifest, saved["signature"], release_key())
-        if release_digest(manifest) != target:
+        domain = check_signature(manifest, saved["signature"], release_key())
+        if release_digest(manifest, domain) != target:
             raise HTTPException(409, "Geri dönüş paketinin özeti değişti.")
         verify_models(manifest)
     with connect() as db:

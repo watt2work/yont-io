@@ -15,14 +15,20 @@ def reconcile(db, site, source, epoch, start, end, expected_count, expected_dige
     total = conflicts = 0
     with db.cursor(name="reconcile_" + uuid4().hex) as rows:
         rows.itersize = 2048
+        # OFFSET 0 and the subquery for the digest: read each series and each ledger entry through its index,
+        # however large the storage chunk around the interval and the ledger have become.
         rows.execute(
-            """SELECT DISTINCT m.record_id COLLATE "C" AS record_id,m.revision,r.digest,
+            """SELECT DISTINCT historian_record_id(n.stem,m.seq) COLLATE "C" AS record_id,m.revision,
+            encode((SELECT l.digest FROM historian_ledger l
+                    WHERE (l.name_id,l.seq,l.revision)=(m.name_id,m.seq,m.revision)),'hex') AS digest,
             EXISTS(SELECT 1 FROM source_conflicts c WHERE (c.site_id,c.source,c.epoch,c.record_id,c.revision)=
-                (m.site_id,m.source,m.epoch,m.record_id,m.revision)) AS conflict
-            FROM all_measurements m JOIN source_records r USING(site_id,source,epoch,record_id,revision)
-            WHERE m.site_id=%s AND m.source=%s AND m.epoch=%s AND m.source_time>=%s AND m.source_time<%s
+                (n.site_id,n.source,n.epoch,historian_record_id(n.stem,m.seq),m.revision)) AS conflict
+            FROM historian_series s CROSS JOIN LATERAL (SELECT * FROM historian_points p
+                WHERE p.series_id=s.id AND p.source_time>=%s AND p.source_time<%s OFFSET 0) m
+            JOIN historian_names n ON n.id=m.name_id
+            WHERE s.site_id=%s AND s.source=%s AND s.epoch=%s
             ORDER BY record_id,m.revision""",
-            (site, source, epoch, start, end),
+            (start, end, site, source, epoch),
         )
         for row in rows:
             if total:
@@ -66,8 +72,9 @@ def reopen_ranges(db, site, source, keys):
         """UPDATE source_reconciliations c SET reopened_at=clock_timestamp()
         WHERE c.site_id=%s AND c.source=%s AND c.verified AND c.reopened_at IS NULL AND EXISTS (
           SELECT 1 FROM unnest(%s::text[],%s::text[]) changed(epoch,record_id)
-          JOIN all_measurements m ON (m.epoch,m.record_id)=(changed.epoch,changed.record_id)
-          WHERE (m.site_id,m.source,m.epoch)=(c.site_id,c.source,c.epoch)
-            AND m.source_time>=c.range_start AND m.source_time<c.range_end)""",
+          JOIN historian_names n ON (n.epoch,n.stem)=(changed.epoch,historian_stem(changed.record_id))
+          JOIN historian_ledger l ON (l.name_id,l.seq)=(n.id,historian_seq(changed.record_id))
+          WHERE (n.site_id,n.source,n.epoch)=(c.site_id,c.source,c.epoch)
+            AND l.source_time>=c.range_start AND l.source_time<c.range_end)""",
         (site, source, epochs, records),
     )

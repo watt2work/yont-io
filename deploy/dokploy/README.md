@@ -1,6 +1,6 @@
-# Deploying the synthetic fleet with Dokploy
+# Deploying an empty site with Dokploy
 
-The local [Compose file](../../compose.fleet.yaml) is the source of the deployment configuration. Generate a separate manifest from the same revision as the images. Replace the example registry and domain.
+The local [Compose file](../../compose.yaml) is the source of the deployment configuration. Generate a separate manifest from the same revision as the images. Replace the example registry and domain.
 
 ```sh
 ./scripts/render-dokploy ghcr.io/example/plant --hostname twins.example > compose.prod.yml
@@ -17,4 +17,4 @@ docker compose -f compose.prod.yml config --no-interpolate --quiet
 EXPECTED_REVISION="$(git rev-parse HEAD)" bash scripts/yont-io-smoke.sh https://twins.example
 ```
 
-Sign in with a test account and verify that its grants match the intended site list. Configure external accounts only after testing the identity provider callbacks for the new origin. Withdraw the new route if the target, identity checks or monitoring are wrong. Keep volumes intact during rollback.
+Before importing a site package, verify that sign-in shows no sites or assets and that /health/fleet returns 404. Mount approved packages separately as read-only files and set YONT_IO_PACKAGE_FILE to the container path. Configure external accounts only after testing the identity provider callbacks for the new origin. Withdraw the new route if the target, identity checks or monitoring are wrong. Keep volumes intact during rollback.

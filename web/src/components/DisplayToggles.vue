@@ -29,5 +29,9 @@ import { language, theme, toggleLanguage, toggleTheme } from '../preferences'
 .display-switch:hover:not(:disabled) { background: var(--hover); }
 .display-switch span { display: grid; place-items: center; min-width: 26px; height: 24px; padding: 0 4px; border-radius: 5px; font-size: var(--text-sm); font-weight: 700; letter-spacing: .02em; }
 .display-switch .chosen { background: var(--action); color: var(--on-action); }
+@media (max-width:420px) {
+  .display-switch span:not(.chosen) { display:none; }
+  .display-switch span { min-width:28px; }
+}
 @media (forced-colors: active) { .display-switch .chosen { outline: 1px solid Highlight; } }
 </style>

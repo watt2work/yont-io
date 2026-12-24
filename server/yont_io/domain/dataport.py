@@ -4,15 +4,23 @@ from itertools import groupby
 from math import isfinite
 
 from .dictionary import SENSOR_AT
+from .historian import EFFECTIVE, of_series
 
 # Corrections can move a record outside the requested tag or time range.
 # Supersession must therefore be checked against the entire record identity.
-EFFECTIVE = """SELECT m.* FROM all_measurements m
-    WHERE (m.site_id,m.equipment_id,m.source,m.signal)=(%(site)s,%(equipment)s,%(source)s,%(name)s)
-    AND NOT m.withdrawn AND NOT EXISTS (SELECT 1 FROM source_records n WHERE
-      (n.site_id,n.source,n.epoch,n.record_id)=(m.site_id,m.source,m.epoch,m.record_id) AND n.revision>m.revision)
-    AND """
-WINDOW = EFFECTIVE + "m.source_time >= %(start)s AND m.source_time < %(end)s"
+TAG = "(s.site_id,s.equipment_id,s.source,s.signal)=(%(site)s,%(equipment)s,%(source)s,%(name)s)"
+COLUMNS = "s.site_id,s.equipment_id,s.source,s.signal,s.epoch,s.unit,m.source_time,m.value,m.quality,m.revision"
+WINDOW = f"""SELECT {COLUMNS},historian_record_id(n.stem,m.seq) AS record_id
+    FROM historian_series s JOIN historian_points m ON m.series_id=s.id JOIN historian_names n ON n.id=m.name_id
+    WHERE {TAG} AND {EFFECTIVE} AND m.source_time >= %(start)s AND m.source_time < %(end)s"""
+
+
+def neighbour(where, order):
+    return f"""(SELECT {COLUMNS},NULL::text AS record_id FROM historian_series s
+        CROSS JOIN LATERAL {of_series(f"{EFFECTIVE} AND {where}", order)} m WHERE {TAG}
+        ORDER BY m.source_time {order} FETCH FIRST 1 ROW WITH TIES)"""
+
+
 RAW = (
     """SELECT source_time AS time,value,unit,quality,epoch,record_id,revision FROM ("""
     + WINDOW
@@ -21,13 +29,7 @@ RAW = (
 )
 # Include every record tied at either boundary, so ambiguous instants remain gaps.
 BRACKETED = " UNION ALL ".join(
-    [
-        WINDOW,
-        "("
-        + EFFECTIVE
-        + "m.source_time < %(start)s ORDER BY m.source_time DESC FETCH FIRST 1 ROW WITH TIES)",
-        "(" + EFFECTIVE + "m.source_time >= %(end)s ORDER BY m.source_time FETCH FIRST 1 ROW WITH TIES)",
-    ]
+    [WINDOW, neighbour("m.source_time < %(start)s", "DESC"), neighbour("m.source_time >= %(end)s", "ASC")]
 )
 CALIBRATED = (
     """SELECT m.source_time AS time,m.quality,

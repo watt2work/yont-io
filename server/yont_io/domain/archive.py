@@ -6,17 +6,18 @@ import os
 from pathlib import Path
 from uuid import uuid4
 
+from .historian import SAMPLE, WIDE, numbered, register
 from .store import Jsonb, connect, encoded
 
 
-def chunk_list(db, start, end):
+def chunk_list(db, start, end, hypertable="historian_samples"):
     if not db.execute("SELECT 1 FROM pg_extension WHERE extname='timescaledb'").fetchone():
         return []
     chunks = db.execute(
         """SELECT chunk_schema,chunk_name,range_start,range_end FROM timescaledb_information.chunks
-        WHERE hypertable_schema=current_schema() AND hypertable_name='measurements'
+        WHERE hypertable_schema=current_schema() AND hypertable_name=%s
           AND range_start < %s AND range_end > %s ORDER BY range_start,chunk_name""",
-        (end, start),
+        (hypertable, end, start),
     ).fetchall()
     if any(c["range_start"] < start or c["range_end"] > end for c in chunks):
         raise ValueError("Archive period must cover complete chunks")
@@ -121,20 +122,29 @@ def prune(url, generation):
         if any(file_digest(Path(path)) != manifest["sha256"] for path in manifest["paths"]):
             raise ValueError("Archive readback failed")
         # Keep a SQL read-through copy for interval queries in this local reference implementation.
-        with Path(manifest["paths"][0]).open() as rows:
+        db.execute(
+            """CREATE TEMP TABLE archive_stage(site_id text,source text,epoch text,record_id text,revision int,
+               equipment_id text,signal text,source_time timestamptz,value double precision,unit text,quality text,
+               withdrawn boolean,stem text GENERATED ALWAYS AS (historian_stem(record_id)) STORED,
+               seq bigint GENERATED ALWAYS AS (historian_seq(record_id)) STORED) ON COMMIT DROP"""
+        )
+        with (
+            Path(manifest["paths"][0]).open(encoding="utf-8") as rows,
+            db.cursor().copy(f"COPY pg_temp.archive_stage({WIDE}) FROM STDIN") as copy,
+        ):
             for raw in rows:
                 row = json.loads(raw)
-                db.execute(
-                    """INSERT INTO replayed_archive VALUES (%(site_id)s,%(source)s,%(epoch)s,%(record_id)s,
-                    %(revision)s,%(equipment_id)s,%(signal)s,%(source_time)s,%(value)s,%(unit)s,%(quality)s,%(withdrawn)s)
-                    ON CONFLICT DO NOTHING""",
-                    row,
-                )
+                copy.write_row([row[k] for k in WIDE.split(",")])
+        db.execute("ANALYZE pg_temp.archive_stage")
+        register(db, "pg_temp.archive_stage")
+        db.execute(
+            f"INSERT INTO historian_replays({SAMPLE}) SELECT {SAMPLE} FROM ({numbered('pg_temp.archive_stage')}) rows"
+        )
         if not db.execute("SELECT 1 FROM pg_extension WHERE extname='timescaledb'").fetchone():
-            db.execute("DELETE FROM measurements WHERE source_time>=%s AND source_time<%s", (start, end))
+            db.execute("DELETE FROM historian_samples WHERE source_time>=%s AND source_time<%s", (start, end))
         else:
             db.execute(
-                "SELECT drop_chunks('measurements',older_than=>%s::timestamptz,newer_than=>%s::timestamptz)",
+                "SELECT drop_chunks('historian_samples',older_than=>%s::timestamptz,newer_than=>%s::timestamptz)",
                 (end, start),
             )
         db.execute("UPDATE archive_periods SET status='pruned' WHERE generation=%s", (generation,))

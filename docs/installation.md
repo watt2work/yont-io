@@ -1,24 +1,35 @@
-# Running yont.io
+# Running yont.io by watt2work
 
-The [quick start](../README.md#get-started) installs an isolated demonstration. Use the local fleet to explore a site, then decide which data sources and operating rules apply to your own installation. No registration with a hosted platform is required.
+The [quick start](../README.md#get-started) creates a self-hosted installation. A fresh database gets schema, access settings and installation metadata. The facility list, equipment, data sources, measurements, alarms and trials start empty. The [hosted demo](https://yont.io/?lang=en) runs separately with synthetic data.
 
-## How the fleet works
+## Site stack
 
-The [launcher](../scripts/fleet-stack) creates `.local/fleet.env` with a private session key, proxy token, database credentials and pilot passwords. The initialisation container creates a signing key pair once. The main PostgreSQL service stores historical measurements and the journal has its own database and credentials. Both stay on internal networks. The portal exposes a single listener on the loopback interface.
+The [launcher](../scripts/site-stack) uses the [site manifest](../compose.yaml) and generates private credentials in `.local/site.env`. The one-shot init container creates a signing key pair once. The main PostgreSQL service stores historical measurements. The journal has its own database and credentials. Both stay on internal networks. The portal listens on loopback. To use a different port, set `YONT_IO_PORT` in the site environment file before startup.
 
-A shared API manages the session and permissions. Caddy forwards each `/sites/{site}/api/v1/` request to the corresponding facility API. The [simulator](../ops/demo/serve.py) submits measurements on a 15-second cycle by default. The [site definitions](../ops/demo/fleet.json) drive the catalog. A site can have transformers and storage as well as a generator. Do not treat transformer capacity as additional generation.
+Use a different Compose project, ports, credentials and volumes for each installation. Keep backups of the databases, key volume and private configuration together. A rebuild never clears an existing database. If upgrading a database created with a previous schema, review the [historian migration](historian-upgrade.md) before startup. Leave existing demonstration volumes separate. The old `scripts/fleet-stack` command now uses the site launcher, under the new project name `yont-io-site`. Stop any old project with its original manifest and settings before reusing the port.
 
-| Check | Expected result after warm-up |
+| Check | Fresh installation |
 | --- | --- |
-| `/health/ready` | The portal can serve requests |
-| `/health/fleet` | Recent ingestion receipts across all six sites |
-| `/health/hydro-monitor` and `/health/cfb-monitor` | HTTP 404. Both monitor stacks have been withdrawn. |
-| `/case-images/`, `/santralpilot/c01`, `/hydro-observe/`, `/cfb-observe/` | HTTP 410. Do not republish old static assets. |
-| `/sites/demo-ges/api/v1/session` | HTTP 401 without an authorized session |
+| `/health/ready` | HTTP 200 with `distribution: site` and the core version |
+| `/api/v1/session/providers` | `synthetic: false` |
+| `/health/fleet` | HTTP 404 |
+| After sign-in | No site or equipment selected. A guide and an optional SantralPilot AI request are available. |
 
-For a fresh installation allow time for the sample histories to populate. Inspect service status with `./scripts/fleet-stack ps -a` and recent startup messages with `./scripts/fleet-stack logs --tail 50 portal`. Review logs for private data before sharing. The one-shot init service should have exited with status zero.
+Inspect startup with `./scripts/site-stack ps -a` and `./scripts/site-stack logs --tail 50 portal`. A successful init exits with status zero. Check logs for private data before sharing them.
 
-If Docker has exhausted its automatic address pools, choose three unused subnets on your machine and create a local `.local/compose.override.yaml`. The launcher loads it automatically. Adapt these example ranges to avoid your host, Docker and VPN routes.
+## Register your equipment
+
+1. Before starting the first time, decide whether to use the default installation and site identifiers (`site` and `local`). You can set `YONT_IO_INSTANCE_ID`, `YONT_IO_SITE_ID` and `YONT_IO_ENTERPRISE` in `.local/site.env`. Installation and site IDs must stay consistent with the database.
+2. Prepare an approved UTF-8 JSON file at `.local/site-config/plant.json`. The launcher mounts only that configuration directory read-only at `/run/site`. Grant the container account (UID 10001) directory traversal and file read access for this package. Keep secrets outside that directory.
+3. Use a top-level object with two arrays. Each entry in `assets` needs a unique `id`, a `name` and a `kind`. Give the site asset the configured site ID and kind `site`. Equipment may declare a `signals` array of signal names. Each entry in `sources` needs an `id` and an `equipment_ids` array containing only IDs declared in this package. The [installer](../server/yont_io/install.py) lists supported optional attributes.
+4. Set `YONT_IO_PACKAGE_FILE=/run/site/plant.json` in `.local/site.env`, run `./scripts/site-stack up -d --wait` and sign in again. Verify the equipment list and access grants. A restart reuses the IDs. Removing the file does not erase registered assets. Unset the variable before removing the file.
+5. Connect only approved measurement sources. Check units, source time and quality flags with site engineers. Registering equipment does not create measurements. Enable `YONT_IO_RECEIPT_OUTBOX=1` only with an MQTT relay and `YONT_IO_CONDITION_QUEUE=1` only with an analysis worker.
+
+Review authentication, backups, network isolation and authorization before connecting industrial data. For an externally accessible portal, configure HTTPS and a trusted proxy. See the [Dokploy guide](../deploy/dokploy/README.md).
+
+## Network addresses
+
+If Docker has exhausted its automatic address pools, choose three unused subnets on your machine and create a local `.local/compose.site.override.yaml`. The launcher loads it automatically. Adapt these example ranges to avoid your host, Docker and VPN routes.
 
 ```yaml
 networks:
@@ -35,21 +46,25 @@ networks:
 
 ## Development
 
-Use Python 3.12, uv, Node.js 22, npm, Rust with Cargo, and Docker Compose. Run commands from the checkout root.
+Use Python 3.12, uv, Node.js 22, npm, Rust with Cargo and Docker Compose. Run commands from the checkout root.
 
 ```sh
 uv sync --locked --python 3.12
 npm --prefix web ci
-./scripts/fleet-demo
+npm --prefix web run build
+./scripts/pilot-db
+./scripts/serve
 ```
 
-The development portal uses `http://127.0.0.1:5173`. Development databases use loopback ports 56471 and 56472. Their separate credentials are in `.local/pilot.env`. To run the single-site pilot, build the web application and run `./scripts/pilot-db` followed by `./scripts/serve`. That portal listens on loopback port 8000.
+This development server uses loopback port 8000. New development databases start empty on ports 56471 and 56472. Their credentials are in `.local/pilot.env`. A previously created environment may have seeding enabled. Keep it separate. For UI development use `npm --prefix web run dev` in another terminal.
 
 ### Verification
 
 ```sh
+uv run --locked python scripts/core-sync check
 npm --prefix web run topology:check
 npm --prefix web run build
+python3 scripts/check-site-bundle
 ./scripts/check -q
 uv run --locked --with paho-mqtt==2.1.0 pytest -q ops/tests
 cargo test --locked --manifest-path analytics/Cargo.toml
@@ -58,22 +73,14 @@ cargo test --locked --manifest-path edge/Cargo.toml
 ./scripts/e2e
 ```
 
+The browser suite builds synthetic fixtures under its temporary directory and removes them on exit. The developer-only `scripts/fleet-demo` command uses a separate Vite configuration. Neither writes to the site bundle.
+
 The database suite provisions and removes its own test containers. Optional tests require additional model services, a release-signing fixture or recorded weather data. Browser tests for writes, external workers and multi-site access use separate opt-in flags. Run them only on isolated synthetic installations. Review the topology catalog after changing a deployment input. Run `npm --prefix web run topology:review` to update its recorded fingerprints once the diagram matches the change.
-
-## A site of your own
-
-1. Start with approved, read-only measurements. Map the equipment, signal names, source time, units and quality flags. Preserve provenance when normalizing units. See the [plant models](../plants/README.md) and [solar transformer tests](../tests/core/test_ges_transformers.py).
-2. Give each installation distinct database volumes, signing keys and session credentials. Review the site grants and enable your chosen identity method. The local pilot logs in with generated passwords. An externally reachable deployment requires an HTTPS origin and a trusted proxy. See the [Dokploy guide](../deploy/dokploy/README.md).
-3. Review the thresholds, sampling cadence and model behavior with site engineers. Keep the synthetic fleet separate from operational records. Do not connect the demonstration to control outputs.
 
 ## SantralPilot AI
 
-The portal continues to support fixed well, route and basin studies. The [worker](../scripts/santralpilot/hosted_worker.py) polls the portal only for these requests. Use HTTPS for `YONT_IO_PUBLIC_ORIGIN` and set `YONT_IO_WORKER_HOME` to the private directory containing the enrolled worker key. An optional `YONT_IO_SP_ADAPTER_SHA256` must agree with the portal.
-
-Email delivery, Google login and external model workers require explicit configuration. Demo requests need a mail transport and `YONT_IO_DEMO_RECIPIENT`. Keep provider credentials and any site data outside the checkout and the container image.
+Use the [hosted trial](https://yont.io/santralpilot/basin?lang=en) to explore synthetic scenarios. Use the local portal’s SantralPilot AI action to open an editable email to [Watt2Work](mailto:hello@watt2work.com). Only the sender can send it. The draft contains fixed text, without installation identifiers, measurements or keys. Requesting a conversation never enrolls a worker, authorizes remote access or sends equipment commands.
 
 ## Artifacts
 
-The [synthetic cases](../web/src/artifacts/scenarios/catalog.ts) use fictional pairs of readings. Each code combines a technology and a topic. Codes stay the same across languages, filters and shuffles. No case maps to an earlier record. The four [hydropower calculations](../web/src/artifacts/hydro-exercises.ts) include public method references and invented input ranges. Both features run in the browser without querying instruments, storing results or training a model.
-
-The previous catalog, dashboard services, trial replay and model dispatch paths remain withdrawn for source review. Install a clean web build. Check for previously deployed dashboard containers, stale assets and external caches separately. Maintain the existing volumes, access logs and database records. This change does not alter existing installations by itself.
+A new site has no imported example catalog. Development scenarios and test fixtures remain in the source tree for contributors. The site build excludes the synthetic exercises and demo scene files. Review any assets you add for licensing and protect the artifact origin separately. For shared releases, follow the [core checks](../CONTRIBUTING.md#shared-core-releases).

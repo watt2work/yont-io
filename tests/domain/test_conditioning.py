@@ -280,3 +280,39 @@ def test_blocked_model_worker_does_not_hold_rule_stream(databases, monkeypatch):
         finally:
             release.set()
         assert scoring.result(timeout=10) == 16
+
+
+def test_an_installation_without_a_condition_worker_queues_nothing(databases, monkeypatch):
+    """Ingest leaves the queue alone; the replay and an uploaded wave, both asked for by a person, still work."""
+    from datetime import UTC, datetime
+    from pathlib import Path
+
+    from yont_io.config import Settings
+    from yont_io.domain.batch import ingest_batch
+    from yont_io.domain.store import ingest
+
+    monkeypatch.delenv("YONT_IO_CONDITION_QUEUE", raising=False)
+    assert Settings().condition_queue, "installations that say nothing keep their queue"
+    monkeypatch.setenv("YONT_IO_CONDITION_QUEUE", "0")
+    assert not Settings().condition_queue
+    compose = (Path(__file__).resolve().parents[2] / "compose.yaml").read_text(encoding="utf-8")
+    assert 'YONT_IO_CONDITION_QUEUE: "${YONT_IO_CONDITION_QUEUE:-0}"' in compose
+
+    def row(record, revision=1):
+        return {
+            "site_id": "hes-a", "equipment_id": "generator-1", "source": "pg-report", "epoch": "1",
+            "record_id": record, "revision": revision, "signal": "active_power", "value": 48.0, "unit": "MW",
+            "quality": "good", "source_time": datetime(2026, 11, 26, 10, tzinfo=UTC).isoformat(),
+        }
+
+    waiting = "SELECT count(*) AS n FROM condition_dirty"
+    monkeypatch.setattr(settings, "condition_queue", False, raising=False)
+    with connect(databases[0]) as db:
+        assert ingest(db, row("a"))["result"] == "accepted"
+        assert {r["result"] for r in ingest_batch(db, [row("b"), row("a", 2)])} == {"accepted"}
+        assert db.execute(waiting).fetchone()["n"] == 0
+        assert c.replay(db, "hes-a", "generator-1")["rule_windows"] == 4
+        assert db.execute(waiting).fetchone()["n"] == 0
+        monkeypatch.setattr(settings, "condition_queue", True)
+        ingest(db, row("c"))
+        assert db.execute(waiting).fetchone()["n"] == 1

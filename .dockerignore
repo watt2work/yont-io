@@ -12,13 +12,6 @@ server/yont_io/ema_native.py
 !analytics/Cargo.lock
 !analytics/src/
 !analytics/src/**
-!ops/demo/*.py
-!ops/demo/fleet.json
-!ops/demo/storage_traces.json
-!ops/demo/transformer_traces.json
-!ops/demo/bess_transformer_traces.json
-!plants/
-!plants/**
 !ops/db/extensions.sql
 !models/
 !models/catalog.json
@@ -37,3 +30,15 @@ web/playwright-report
 **/.env.*
 **/*.pem
 **/*.key
+# Keep fixtures and the trial service out of site images.
+server/yont_io/demo_seed.py
+server/yont_io/decision_cases.py
+server/yont_io/decision_relay.py
+server/yont_io/santralpilot.py
+server/yont_io/hydro_data
+server/yont_io/cfb_data
+web/public/plants
+web/public/scenes
+web/dev-mock
+web/tests
+web/vite.synthetic.config.ts

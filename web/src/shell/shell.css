@@ -68,7 +68,7 @@
   .app-layout.has-sidebar { grid-template-columns: minmax(0, 1fr); }
   .app-sidebar {
     position: fixed; inset: 0 auto 0 0; z-index: 60; width: min(300px, 86vw); transform: translateX(-102%); visibility: hidden;
-    transition: transform 0.18s ease, visibility 0s linear 0.18s; box-shadow: 0 0 40px rgb(0 0 0 / 0.5);
+    transition: none; box-shadow: 0 0 40px rgb(0 0 0 / 0.5);
   }
   .app-sidebar.is-open { transform: none; visibility: visible; transition: transform 0.18s ease; }
 }
@@ -84,6 +84,21 @@
 .portal-nav .nav-brand { margin: 0; }
 .nav-brand .brand-icon { width: 36px; height: 36px; border-radius: 9px; }
 .nav-brand small, .sidebar-brand small { display:none; }
+.brand-credit { display:block; margin-top:2px; font:550 11px/1.1 var(--body-font); color:var(--dim); letter-spacing:0; white-space:nowrap; }
+.startup .brand-credit { color:inherit; }
+.nav-github { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-width:36px; min-height:36px; padding:0 6px; border-radius:7px; color:var(--text); font-size:var(--text-base); font-weight:650; }
+.nav-github:hover { background:var(--hover); color:var(--accent); }
+.nav-github:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+@media(max-width:600px) {
+  .nav-github span { display:none; }
+  .nav-tools { gap:4px; }
+  .portal-nav .nav-brand { gap:6px; }
+}
+@media(max-width:400px) {
+  .nav-brand .brand-credit { font-size:10px; }
+  .signed-brand .brand-icon { display:none; }
+  .portal-nav { padding-inline:8px; }
+}
 .nav-brand > span { font-size:24px; letter-spacing:-.06em; }
 @media(max-width:360px){.nav-brand > span{font-size:19px}.nav-brand .brand-icon{width:28px;height:28px}}
 .crumbs { display: flex; align-items: center; gap: 4px; min-width: 0; color: var(--dim); font-size: var(--text-base); white-space: nowrap; }
@@ -118,7 +133,7 @@
 @media (max-width: 860px) { .db-indicator, .exp-live { display: none; } }
 @media (max-width: 700px) {
   .portal-nav { padding: 6px 12px; gap: 6px; }
-  .crumb-group, .crumb-link, .crumbs > svg { display: none; }
+  .signed-brand + .crumbs { display:none; }
   .nav-tools .fb-launcher { display: none; }
 }
 

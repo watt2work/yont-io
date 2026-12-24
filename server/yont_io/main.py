@@ -6,12 +6,13 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import psycopg
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.sessions import SessionMiddleware
 
 from . import (
+    CORE_VERSION,
     admin,
     admin_access,
     admin_analytics,
@@ -39,7 +40,6 @@ from . import (
     notifications,
     plant_cards,
     report_voice,
-    santralpilot,
     studies,
     study_worker,
     trend,
@@ -85,7 +85,7 @@ async def lifespan(app):
 
 app = FastAPI(
     title="yont.io",
-    version="0.1.0",
+    version=CORE_VERSION,
     lifespan=lifespan,
     docs_url=None,
     redoc_url=None,
@@ -170,7 +170,16 @@ if not settings.platform_sites:
     app.include_router(artifacts.viewer)
 
 
-app.include_router(santralpilot.router, prefix="/api/v1")
+def require_simulation():
+    if not settings.synthetic:
+        raise HTTPException(404)
+
+
+# The site image does not ship the trial handlers or their example records.
+if not settings.site_only:
+    from . import santralpilot
+
+    app.include_router(santralpilot.router, prefix="/api/v1", dependencies=[Depends(require_simulation)])
 
 
 @app.get("/health/live")
@@ -208,6 +217,7 @@ def ready():
     return {
         "status": "ready",
         "version": app.version,
+        "distribution": "synthetic" if settings.synthetic else "site",
         "revision": settings.revision,
     }
 

@@ -1,0 +1,24 @@
+#!/usr/bin/env python3
+"""Check the built site for accidentally bundled demonstration assets."""
+import json
+from pathlib import Path
+
+web = Path(__file__).resolve().parents[1] / "web"
+dist = web / "dist"
+if json.loads((web / "edition.json").read_text())["demo"] is not False:
+    raise SystemExit("Expected the self-hosted edition.")
+for required in ("index.html", "licenses/yont-io-LICENSE.txt", "favicon.svg"):
+    if not (dist / required).is_file():
+        raise SystemExit(f"Site build missing {required}")
+for folder in ("scenes", "plants", "videos", "case-images"):
+    if (dist / folder).exists():
+        raise SystemExit(f"Unexpected demo directory: {folder}")
+# These fingerprints belong to the demo fleet, exercises and trial pages.
+for path in (dist / "assets").glob("*.js"):
+    if path.stem.startswith(("DecisionCase-", "TrialPage-", "BatteryShowcase-", "TechnologyCases-", "HydroExercises-")):
+        raise SystemExit(f"Demo entry point in site: {path.name}")
+    script = path.read_text()
+    for marker in ("demo-hes", "demo-ges", "PV-STRING", "Yeşilırmak HES", "Gediz JES", "Ege RES"):
+        if marker in script:
+            raise SystemExit(f"Found demo marker {marker!r} in {path.name}")
+print("Verified site bundle, license and absence of demo entry points and fleet markers.")

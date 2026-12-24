@@ -189,6 +189,13 @@ def grant_source_units(db, site):
     )
 
 
+# A channel's newest stored sample. It has one series per epoch and unit, each read through its own index.
+LATEST_TIME = """SELECT newest.source_time FROM historian_series s CROSS JOIN LATERAL (
+                SELECT m.source_time FROM historian_samples m WHERE m.series_id=s.id ORDER BY m.source_time DESC LIMIT 1
+            ) newest WHERE s.site_id=%s AND s.source=%s AND s.equipment_id=c.equipment AND s.signal=c.signal
+            ORDER BY newest.source_time DESC LIMIT 1"""
+
+
 def last_complete_tick(db, site):
     channels = [(unit["id"], name) for unit in site["units"] for name in replayed_signals(unit, site)]
     # An installed demo may already have power history but no history for newer tags.
@@ -196,9 +203,7 @@ def last_complete_tick(db, site):
     return db.execute("""
         SELECT min(latest.source_time) FROM unnest(%s::text[], %s::text[]) AS c(equipment, signal)
         LEFT JOIN LATERAL (
-            SELECT m.source_time FROM measurements m
-            WHERE m.site_id=%s AND m.source=%s AND m.equipment_id=c.equipment AND m.signal=c.signal
-            ORDER BY m.source_time DESC LIMIT 1
+            """ + LATEST_TIME + """
         ) latest ON true HAVING count(latest.source_time) = count(*)
         """, ([equipment for equipment, _ in channels], [name for _, name in channels], site["id"], SOURCE)
     ).fetchone()
@@ -253,9 +258,7 @@ def stored_until(db, site):
     rows = db.execute("""
         SELECT c.equipment, c.signal, latest.source_time FROM unnest(%s::text[], %s::text[]) AS c(equipment, signal)
         JOIN LATERAL (
-            SELECT m.source_time FROM measurements m
-            WHERE m.site_id=%s AND m.source=%s AND m.equipment_id=c.equipment AND m.signal=c.signal
-            ORDER BY m.source_time DESC LIMIT 1
+            """ + LATEST_TIME + """
         ) latest ON true
         """, ([equipment for equipment, _ in channels], [name for _, name in channels], site["id"], SOURCE)
     ).fetchall()
@@ -321,8 +324,8 @@ def feedback_model_service(env, spawn):
 
 
 def run(port, base_port, built_web=False, public=False):
-    if built_web and not (ROOT / "web/dist/index.html").is_file():
-        raise RuntimeError("Build the portal with npm --prefix web run build first.")
+    if built_web and not (ROOT / ".local/demo-web/index.html").is_file():
+        raise RuntimeError("Build the demo with npm --prefix web run build -- --config vite.synthetic.config.ts first.")
     WORK.mkdir(mode=0o700, parents=True, exist_ok=True)
     lock = (WORK / "runner.lock").open("a")
     fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
@@ -356,7 +359,8 @@ def run(port, base_port, built_web=False, public=False):
     session_id = os.environ["YONT_IO_INSTANCE_ID"] if public else "fleet-demo"
     session_site = os.environ["YONT_IO_SITE_ID"] if public else "fleet"
     enterprise = os.environ["YONT_IO_ENTERPRISE"] if public else "yont.io Demo"
-    common = {**os.environ, "YONT_IO_MODE": "pilot", "YONT_IO_FLEET_DEMO": "1", "YONT_IO_SEED": "0",
+    # The fleet has neither an MQTT relay that would collect receipts nor a condition worker.
+    common = {"YONT_IO_RECEIPT_OUTBOX": "0", "YONT_IO_CONDITION_QUEUE": "0", **os.environ, "YONT_IO_MODE": "pilot", "YONT_IO_FLEET_DEMO": "1", "YONT_IO_SEED": "0",
               "YONT_IO_PUBLIC_ORIGIN": origin, "YONT_IO_ARTIFACT_ORIGIN": "", "YONT_IO_USAGE_REDIS_URL": "",
               "YONT_IO_PLATFORM_IDENTITY_URL": "", "YONT_IO_PLATFORM_SITES": "{}", "YONT_IO_PLATFORM_PEERS": "{}"}
     if not public and "YONT_IO_SMTP_HOST" not in common:
@@ -440,6 +444,7 @@ def run(port, base_port, built_web=False, public=False):
                 vite = [str(ROOT / "web/node_modules/.bin/vite")]
                 if built_web:
                     vite.append("preview")
+                vite.extend(["--config", str(ROOT / "web/vite.synthetic.config.ts")])
                 spawn("web", [*vite, str(ROOT / "web"), "--host", "127.0.0.1", "--port", str(port), "--strictPort"], web_env)
             print("Live synthetic fleet:", origin + "/map", flush=True)
             # The storage plant's case limits and daily history are set up beside the live run, never before the

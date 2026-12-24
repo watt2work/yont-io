@@ -30,17 +30,11 @@ for n in ("a", "b"):
         )
         login.raise_for_status()
         session = c.get("/api/v1/session").json()
-        assert session["sites"] == ["hes-" + n]
-        assert c.get("/scenes/powerhouse-r1.glb").content.startswith(b"glTF")
-        values = c.post(
-            "/api/v1/series/query",
-            json={"site_id": "hes-" + n, "equipment_id": "generator-1", "signal": "active_power"},
-        ).json()["samples"]
-        assert {r["source"] for r in values} == {"pg-report", "opcua-report"} and all(
-            r["normalized_value"] == 48 for r in values
-        )
+        assert session["sites"] == [] and session["site_id"] is None and not session["synthetic"]
+        assert c.get("/api/v1/assets").json()["assets"] == []
+        assert c.get("/scenes/powerhouse-r1.glb").status_code == 404
         assert (
-            c.get("/api/v1/assets", params={"site_id": "hes-" + ("b" if n == "a" else "a")}).status_code
+            c.get("/api/v1/assets", params={"site_id": "site-" + ("b" if n == "a" else "a")}).status_code
             == 403
         )
         cookies = dict(c.cookies)
@@ -75,8 +69,7 @@ evidence = {
     "cross_site_http": 403,
     "private_scene_without_session": 401,
     "internet_egress": "all three Docker networks internal on both deployments",
-    "scoped_scene_format": "glTF",
-    "power_mw": 48,
+    "assets": 0,
 }
 dest = root / ".local/evidence/installation-pair.json"
 dest.write_text(json.dumps(evidence, indent=2) + "\n")

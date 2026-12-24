@@ -12,6 +12,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from ..config import settings
+from .historian import EFFECTIVE
 from .store import Jsonb, digest, encoded, identifier, lock_stream, transition
 
 VERSION = "hes-bearing-5m-fft-v1"
@@ -60,13 +61,22 @@ def cpu(command, data):
 
 
 def enqueue(db, rows, historical):
+    """What ingest leaves for the condition worker; nothing where none runs."""
+    if settings.condition_queue:
+        mark_windows(db, rows, historical)
+
+
+def mark_windows(db, rows, historical):
     windows = set()
     changed = [r for r in rows if r["revision"] > 1]
     if changed:
         old = db.execute(
-            """SELECT DISTINCT m.site_id,m.equipment_id,m.source,m.epoch,m.signal,m.source_time
+            """SELECT DISTINCT s.site_id,s.equipment_id,s.source,s.epoch,s.signal,l.source_time
             FROM unnest(%s::text[],%s::text[],%s::text[],%s::text[]) ids(site_id,source,epoch,record_id)
-            JOIN all_measurements m USING(site_id,source,epoch,record_id)""",
+            JOIN historian_names n ON (n.site_id,n.source,n.epoch,n.stem)=
+                (ids.site_id,ids.source,ids.epoch,historian_stem(ids.record_id))
+            JOIN historian_ledger l ON (l.name_id,l.seq)=(n.id,historian_seq(ids.record_id))
+            JOIN historian_series s ON s.id=l.series_id""",
             tuple([r[k] for r in changed] for k in ("site_id", "source", "epoch", "record_id")),
         ).fetchall()
         rows = [*rows, *old]
@@ -130,14 +140,13 @@ def signal_window(db, site, equipment, source, epoch, start):
     from .dictionary import SENSOR_AT
 
     rows = db.execute(
-        """SELECT m.*,d.revision AS calibration_revision,d.sensor_id,d.scale,d.offset_value,d.normalized_unit,d.unit AS cal_unit
-        FROM all_measurements m LEFT JOIN LATERAL ("""
+        """SELECT m.record_id,m.revision,m.signal,m.source_time,m.value,m.unit,m.quality,
+        d.revision AS calibration_revision,d.sensor_id,d.scale,d.offset_value,d.normalized_unit,d.unit AS cal_unit
+        FROM historian_records m LEFT JOIN LATERAL ("""
         + SENSOR_AT
-        + """) d ON true
+        + f""") d ON true
         WHERE (m.site_id,m.equipment_id,m.source,m.epoch)=(%s,%s,%s,%s) AND m.signal=ANY(%s)
-        AND m.source_time>=%s AND m.source_time<%s AND NOT m.withdrawn
-        AND NOT EXISTS (SELECT 1 FROM source_records n WHERE (n.site_id,n.source,n.epoch,n.record_id)=
-        (m.site_id,m.source,m.epoch,m.record_id) AND n.revision>m.revision)
+        AND m.source_time>=%s AND m.source_time<%s AND {EFFECTIVE}
         ORDER BY m.source_time,m.signal,m.record_id""",
         (None, site, equipment, source, epoch, ["bearing_temperature", "active_power"], start, start + STEP),
     ).fetchall()
@@ -392,6 +401,7 @@ def replay(db, site, equipment):
                     }
                 )
         ingest_batch(db, rows, historical=True)
+        mark_windows(db, rows, historical=True)  # processed right below, also without a worker
         put_wave(
             db,
             site,

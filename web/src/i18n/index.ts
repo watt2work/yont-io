@@ -11,6 +11,7 @@ import { transformerEnglish } from '../plants/transformer/messages'
 import { atlasEnglish } from '../atlas/messages'
 import { feedbackEnglish } from '../feedback/messages'
 import { language } from '../preferences'
+import { demoBuild } from '../distribution'
 import { santralPilotEnglish } from '../santralpilot/messages'
 import { english } from './messages'
 import { explorerEnglish } from '../explorer/messages'
@@ -23,7 +24,7 @@ import { shellEnglish } from '../shell/messages'
 import { visionEnglish } from '../vision/messages'
 
 // The storage and solar plant twins come first so the portal's own wording wins where both translate the same text.
-const translations = { ...storageEnglish, ...solarTwinEnglish, ...santralPilotEnglish, ...shellEnglish, ...loginEnglish, ...deepConsoleEnglish, ...thermalEnglish, ...windEnglish, ...artifactEnglish, ...atlasEnglish, ...visionEnglish, ...english, ...apiEnglish, ...explorerEnglish, ...dataportEnglish, ...feedbackEnglish, ...administrationEnglish, ...hydroEnglish, ...solarEnglish, ...geothermalEnglish, ...transformerEnglish }
+const translations = { ...storageEnglish, ...solarTwinEnglish, ...(demoBuild ? santralPilotEnglish : {}), ...shellEnglish, ...loginEnglish, ...deepConsoleEnglish, ...thermalEnglish, ...windEnglish, ...artifactEnglish, ...atlasEnglish, ...visionEnglish, ...english, ...apiEnglish, ...explorerEnglish, ...dataportEnglish, ...feedbackEnglish, ...administrationEnglish, ...hydroEnglish, ...solarEnglish, ...geothermalEnglish, ...transformerEnglish }
 
 type Values = Record<string, string | number>
 export type Message = { key: string; values: Values }

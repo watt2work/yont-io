@@ -1,16 +1,12 @@
-# yont.io
+# yont.io <sub>by watt2work</sub>
 
-**Shape your own AI**
+**Shape your own AI** · Your Own Neural Toolkit for Industrial Operations
 
-**Your Own Neural Toolkit for Industrial Operations**
+[Türkçe](README.tr.md) · [Get started](#get-started) · [Try SantralPilot AI](https://yont.io/santralpilot/basin?lang=en) · [Apache 2.0](LICENSE) · [Credits](NOTICE)
 
-[ Türkçe ](README.tr.md) · [Get started](#get-started) · [Digital twins](#digital-twins) · [Apache 2.0](LICENSE) · [Credits](NOTICE)
+Run an industrial workspace on your own hardware. Connect approved data sources, trace equipment readings over time, investigate alarms and review maintenance decisions with your team. The portal supports English and Turkish.
 
-Build and run industrial AI on your own hardware. Explore a plant in 3D and compare generation choices using simulated measurements. Start with the included synthetic data, then configure your own equipment and measurements.
-
-`Open Source`  `Apache 2.0`  `Self-Hosted`  `Industrial AI`
-
-![The yont.io portal with a cutaway of a hydropower plant](docs/images/yont-io.png)
+**A fresh installation starts empty.** You choose the equipment and measurements to register. No account with Watt2Work, hosted AI service or model download is required to run the site.
 
 ## Get started
 
@@ -19,53 +15,33 @@ Install Git, Python 3 and Docker with Compose v2. The first build downloads depe
 ```sh
 git clone https://github.com/watt2work/yont-io.git
 cd yont-io
-./scripts/fleet-stack up -d --build --wait --wait-timeout 330
+./scripts/site-stack up -d --build --wait --wait-timeout 330
 ```
 
-Open [yont.io locally](http://127.0.0.1:8080/?lang=en). Choose **Get Started** to review the [river basin study](http://127.0.0.1:8080/santralpilot/basin?lang=en) or open the [battery twin](http://127.0.0.1:8080/twins/battery?lang=en). Both examples work without an account, a GPU or downloaded language model weights.
+Open the [local portal](http://127.0.0.1:8080/?lang=en). Sign in as `operator` or `engineer` using the corresponding `OPERATOR_PASSWORD` or `ENGINEER_PASSWORD` from the private file `.local/site.env`. The launcher generates these values once. Keep that file with your backups and out of version control.
 
-For the full synthetic fleet, sign in as `operator` or `engineer`. The launcher generates a password for each installation in the local, ignored file `.local/fleet.env`. Read only the corresponding `OPERATOR_PASSWORD` or `ENGINEER_PASSWORD` value locally. Keep this file private and retain it with the database volumes.
+The portal will show an empty workspace. [Add a local installation package](docs/installation.md#register-your-equipment) when you are ready. You can run these checks and stop the stack without removing the volumes.
 
 ```sh
-./scripts/fleet-stack ps
+./scripts/site-stack ps
 bash scripts/yont-io-smoke.sh http://127.0.0.1:8080
-./scripts/fleet-stack down
+./scripts/site-stack down
 ```
 
-The smoke check checks sample freshness and withdrawal of the old catalog routes. Run it while the stack is up. The last command stops the installation and keeps the data volumes. To start it again, run `./scripts/fleet-stack up -d`.
+Start it again with `./scripts/site-stack up -d`. Before upgrading an existing installation, back it up and read the [historian upgrade guide](docs/historian-upgrade.md).
 
-## Artifacts
+## Digital twins and SantralPilot AI
 
-[Technology cases](web/src/artifacts/scenarios/) includes 79 synthetic examples across hydropower, solar PV, wind, combined cycles and circulating fluidized bed boilers. Each case pairs two readings with a question and a way to investigate the differences. Search by name, code or measurement. **Shuffle** reorders the cases that match your filters. Use a code such as `PV-STRING` to return to the string current comparison.
+In the [hosted demonstration](https://yont.io/?lang=en), explore a [river basin](https://yont.io/santralpilot/basin?lang=en) or a [battery twin](https://yont.io/twins/battery?lang=en) with synthetic data. These examples run separately from your installation. The results illustrate a decision process. Site performance requires separate evaluation.
 
-Change inputs in the four [hydropower calculations](web/src/artifacts/hydro-exercises.ts) to see how the results respond. The cases and calculations run in the browser without equipment data. The previous catalog and its derived models remain withdrawn for source and redistribution review. See the [installation notes](docs/installation.md#artifacts) for the transition.
-
-## Digital twins
-
-The [fleet catalog](ops/demo/fleet.json) describes six simulated facilities and 28 assets. Open **Map → Atlas → Plants** to move from the fleet to equipment. Follow a reading into **Trend** and use **Events** to review alarms.
-
-| Facility | Equipment in the demonstration |
-| --- | --- |
-| Yeşilırmak HES | One 60 MW hydroelectric unit and reservoir |
-| Ege RES | Twelve 2 MW wind turbines |
-| Konya GES | 40 MW solar, a 10 MW / 20 MWh battery and three transformers |
-| Trakya Termik | 100 MW thermal unit |
-| İç Anadolu BESS | Four 2.5 MW / 5 MWh storage blocks and four transformers |
-| Gediz JES | One 12.3 MW binary geothermal unit |
-
-The six facilities simulate operating conditions. Calibration sources and assumptions are documented in [the plant models](plants/README.md). The recorded demonstrations, training fixtures and replay results do not establish performance at any particular plant.
+To discuss running SantralPilot AI on your own installation, choose the SantralPilot AI request on the home page or [contact Watt2Work](mailto:hello@watt2work.com?subject=SantralPilot%20AI). The portal opens a draft in your mail client. You decide whether to send it. The draft includes no plant data or credentials and grants no remote access. Keep any later data sharing and access approvals separate.
 
 ## What runs locally
 
-- [Vue and TypeScript portal](web/) with English and Turkish interfaces, MapLibre and Three.js scenes.
-- [FastAPI services](server/yont_io/) with a shared session, site-specific APIs, access controls and audit records.
-- [Local fleet](compose.fleet.yaml) with a Caddy gateway, PostgreSQL historian, separate journal and Rust condition analysis. Only the gateway is bound to the host, on loopback.
-- [SantralPilot AI](scripts/santralpilot/) with synthetic well, route and basin studies and optional worker interfaces. Live inference and training require separately provisioned workers and model packages. Model recommendations are advisory. They cannot authorize plant commands.
-
-See the [installation and development guide](docs/installation.md) to adapt the portal, run the tests or connect optional services. The starter stack is intended for local evaluation. Review your authentication, isolation, backups and data permissions before connecting any industrial data.
+- The [Vue portal](web/) and [FastAPI services](server/yont_io/) provide the workspace, access controls and audit records.
+- The [site stack](compose.yaml) separates the PostgreSQL historian and journal. Only the portal listens on host loopback. The simulator, demonstration scenes and SantralPilot trial handlers are excluded from the site image.
+- The [shared core release](core-release.json) ties the site and hosted demo to the same reviewed code. Development fixtures in the source tree stay separate from the installed data. See [contributing](CONTRIBUTING.md) and the [installation guide](docs/installation.md).
 
 ## License
 
-Watt2Work publishes the original code and documentation under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE), [third-party notices](web/public/licenses/) and the [model catalog](models/catalog.json) for separate credits and terms. Model weights, site credentials and customer records are outside this repository.
-
-*An open-source project by Watt2Work.*
+Watt2Work publishes the original code and documentation under the [Apache License 2.0](LICENSE). See [NOTICE](NOTICE), [third-party notices](web/public/licenses/) and the [model catalog](models/catalog.json) for separate credits and terms.

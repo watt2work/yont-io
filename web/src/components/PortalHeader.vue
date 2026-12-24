@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { computed, inject, nextTick, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeft, ArrowRight, Building2, ChevronRight, CirclePlay, FileText, History, LayoutGrid, LogOut, PanelLeft, Search, Settings2, ShieldCheck, UserRound, X } from 'lucide-vue-next'
+import { ArrowLeft, ArrowRight, Building2, ChevronRight, CirclePlay, FileText, Github, History, LayoutGrid, LogOut, PanelLeft, Search, Settings2, ShieldCheck, UserRound, X } from 'lucide-vue-next'
 import { liveTable } from '../explorer/model'
 import { identity } from '../api'
+import { repository } from '../distribution'
 import { t } from '../i18n'
 import type { AppLink } from '../platform'
 import { grouped, local, portalVersion, releases, settingsKey } from '../landing'
@@ -14,7 +15,7 @@ import DisplayToggles from './DisplayToggles.vue'
 import { useSidebar } from '../shell/sidebar'
 import YontBrand from './YontBrand.vue'
 
-const props = defineProps<{ presenting?: boolean; isAdmin: boolean; apps: AppLink[]; loading: boolean; crumbGroup?: string; crumbLabel?: string; defaultRail: boolean }>()
+const props = defineProps<{ presenting?: boolean; emptySite?: boolean; isAdmin: boolean; apps: AppLink[]; loading: boolean; crumbGroup?: string; crumbLabel?: string; defaultRail: boolean }>()
 const emit = defineEmits<{ signout: [] }>()
 type Panel = '' | 'modules' | 'account' | 'profile' | 'changes' | 'tour'
 const panel = ref<Panel>('')
@@ -85,15 +86,17 @@ defineExpose({ browse: () => open('modules'), changelog: () => open('changes') }
 <template>
   <header class="portal-nav" :class="{ 'portal-nav-guest': !user }">
     <div class="nav-start">
-      <template v-if="user">
+      <template v-if="user && !emptySite">
         <button class="icon-button menu-trigger" type="button" :aria-label="t('Menü')" :title="t('Menü')" aria-controls="app-sidebar" :aria-expanded="expanded" @click="toggle"><PanelLeft :size="18" aria-hidden="true" /></button>
+        <RouterLink v-if="drawerMode && !expanded" :to="{name:'dashboard'}" class="brand nav-brand signed-brand"
+          :aria-label="t('yont.io Genel bakış') + ' · by watt2work · Your Own Neural Toolkit for Industrial Operations'"><YontBrand /></RouterLink>
         <nav class="crumbs" :aria-label="t('Gezinme yolu')">
           <template v-if="crumbLabel !== t('Ana sayfa')"><RouterLink :to="{ name: 'dashboard' }" class="crumb-link">{{ t('Ana sayfa') }}</RouterLink><ChevronRight :size="14" aria-hidden="true" /></template>
           <template v-if="crumbGroup"><span class="crumb-group">{{ crumbGroup }}</span><ChevronRight :size="14" aria-hidden="true" /></template>
           <span class="crumb-current" aria-current="page">{{ crumbLabel }}</span>
         </nav>
       </template>
-      <RouterLink v-else :to="{name:'dashboard'}" class="brand nav-brand" :aria-label="t('yont.io Genel bakış') + ' · Your Own Neural Toolkit for Industrial Operations'"><YontBrand /></RouterLink>
+      <RouterLink v-else :to="{name:'dashboard'}" class="brand nav-brand" :aria-label="t('yont.io Genel bakış') + ' · by watt2work · Your Own Neural Toolkit for Industrial Operations'"><YontBrand /></RouterLink>
     </div>
     <div class="nav-tools">
       <template v-if="user">
@@ -103,8 +106,12 @@ defineExpose({ browse: () => open('modules'), changelog: () => open('changes') }
         </div>
       </template>
       <a v-if="!user" :href="licenseGuide" class="text-sm text-muted-foreground hover:underline">{{ t('Lisans') }}</a>
+      <a :href="repository" class="nav-github" target="_blank" rel="noopener noreferrer"
+        aria-label="GitHub · watt2work/yont-io" title="GitHub · watt2work/yont-io">
+        <Github :size="19" aria-hidden="true" /><span>GitHub</span>
+      </a>
       <DisplayToggles />
-      <FeedbackLauncher v-if="user" />
+      <FeedbackLauncher v-if="user && !emptySite" />
       <button v-if="user" class="avatar" type="button" aria-haspopup="dialog" :aria-expanded="panel === 'account'" :aria-label="t('Kullanıcı menüsü') + ' · ' + name" @click="open('account')">{{ initials }}</button>
     </div>
   </header>
@@ -142,7 +149,7 @@ defineExpose({ browse: () => open('modules'), changelog: () => open('changes') }
           <RouterLink v-if="isAdmin" :to="{name:'admin'}" @click="follow"><Settings2 :size="17"/>{{ t('Yönetim') }}</RouterLink>
           <RouterLink v-if="user.platform_admin" :to="{name:'deep-console-users'}" @click="follow"><ShieldCheck :size="17"/>Deep Console</RouterLink>
           <button type="button" @click="open('profile')"><UserRound :size="17"/>{{ t('Profil') }}</button>
-          <button type="button" class="tour-trigger" @click="open('tour')"><CirclePlay :size="17"/>{{ t('Tanıtım turu') }}</button>
+          <button v-if="!emptySite" type="button" class="tour-trigger" @click="open('tour')"><CirclePlay :size="17"/>{{ t('Tanıtım turu') }}</button>
           <button type="button" class="version-trigger" :aria-label="'v' + portalVersion + ' · ' + t('Sürüm notları')" @click="open('changes')"><History :size="17"/>{{ t('Sürüm notları') }}<span class="account-version">v{{ portalVersion }}</span></button>
           <a :href="licenseGuide"><FileText :size="17" aria-hidden="true"/>{{ t('Lisans') }}</a>
           <button type="button" class="account-signout" :aria-label="t('Oturumu kapat')" @click="close(); emit('signout')"><LogOut :size="17"/>{{ t('Oturumu kapat') }}</button>

@@ -9,12 +9,16 @@ from pydantic import BaseModel, Field, FiniteFloat, StringConstraints
 from .auth import Principal, get_principal, require_role
 from .config import settings
 from .db import connect
+from .domain.historian import latest
 from .domain.store import lock_stream, transition
 from .workspace import allowed_asset, assets_for, at_site
 
 router = APIRouter(prefix="/explorer")
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
 Description = Annotated[str, StringConstraints(max_length=2000)]
+
+
+LATEST = """m.*,s.unit,s.epoch,historian_record_id(n.stem,m.seq) AS record_id"""
 
 
 def scope(p):
@@ -69,15 +73,9 @@ def catalog(p: Principal = Depends(get_principal)):
                      WHEN m.quality<>'good' THEN m.quality WHEN m.value IS NULL THEN 'missing'
                      WHEN m.source_time<now()-interval '5 minutes' THEN 'stale' ELSE 'good' END AS health
                 FROM (SELECT * FROM explorer_tags WHERE {SCOPE}) t
-                LEFT JOIN LATERAL (
-                  SELECT v.* FROM all_measurements v WHERE (v.site_id,v.equipment_id,v.source,v.signal)=
-                  (t.site_id,t.equipment_id,t.source,t.name) AND NOT v.withdrawn AND NOT EXISTS(
-                    SELECT 1 FROM source_records n WHERE (n.site_id,n.source,n.epoch,n.record_id)=
-                    (v.site_id,v.source,v.epoch,v.record_id) AND n.revision>v.revision)
-                  ORDER BY v.source_time DESC,v.revision DESC,v.epoch DESC,v.record_id DESC LIMIT 1
-                ) m ON true LEFT JOIN source_records receipt ON
-                  (receipt.site_id,receipt.source,receipt.epoch,receipt.record_id,receipt.revision)=
-                  (m.site_id,m.source,m.epoch,m.record_id,m.revision)
+                LEFT JOIN LATERAL ({latest("t", LATEST)}) m ON true
+                LEFT JOIN historian_ledger receipt ON
+                  (receipt.name_id,receipt.seq,receipt.revision)=(m.name_id,m.seq,m.revision)
                 LEFT JOIN LATERAL (
                   SELECT * FROM (SELECT DISTINCT ON(assignment_id) * FROM sensor_versions s WHERE
                   (s.site_id,s.equipment_id,s.source,s.signal)=(t.site_id,t.equipment_id,t.source,t.name)

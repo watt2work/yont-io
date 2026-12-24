@@ -41,7 +41,7 @@ test('the Trend tools analyse scoped historian data and restore a saved workspac
   }
   try {
     await page.goto('/trend?site=hes-a&equipment=generator-1')
-    await expect(page).toHaveTitle('yont.io · Your Own Neural Toolkit for Industrial Operations | Watt2Work')
+    await expect(page).toHaveTitle('yont.io by watt2work · Your Own Neural Toolkit for Industrial Operations')
     await expect(bench.locator('.tw-rail button')).toHaveCount(10)
     await expect(bench.getByLabel('Chart mode')).toHaveValue('stacked')
     const resize = bench.getByRole('button', { name: 'Expand panel width' })
