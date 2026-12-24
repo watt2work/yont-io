@@ -1,16 +1,16 @@
 <script setup lang="ts">
 import { t } from '../i18n'
-import { computed, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowUpRight } from 'lucide-vue-next'
 import { signals, signalLabel } from '../navigation'
 import type { PlatformSite } from '../platform'
 import PlatformMeasurements from './PlatformMeasurements.vue'
 import HydroExercises from '../artifacts/HydroExercises.vue'
-import CatalogNotice from '../artifacts/CatalogNotice.vue'
 import ArtifactGallery from '../artifacts/ArtifactGallery.vue'
 import PlatformRecords from './PlatformRecords.vue'
 
+const TechnologyCases = defineAsyncComponent(() => import('../artifacts/TechnologyCases.vue'))
 const props = defineProps<{ moduleId: string; sites: PlatformSite[] }>()
 const route = useRoute()
 const router = useRouter()
@@ -38,7 +38,7 @@ function applyFilters() {
 }
 </script>
 <template>
-  <CatalogNotice v-if="moduleId === 'artifacts'" />
+  <TechnologyCases v-if="moduleId === 'artifacts'" />
   <HydroExercises v-if="moduleId === 'artifacts'" />
   <ArtifactGallery v-if="moduleId==='artifacts'" :sites="sites" />
   <form v-if="seriesModule" class="module-filters" @submit.prevent="applyFilters">

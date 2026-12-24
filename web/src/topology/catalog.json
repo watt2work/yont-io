@@ -1505,8 +1505,8 @@
       },
       "caption": "HTML · Python",
       "description": {
-        "tr": "Artifacts, sürümlü arayüz paketlerinin kaynaklarını ve kapsamını saklar. İncelenen paket için oluşturulan bilet, ayrı kökende önizlemeyi açar. Dört HES hesabı tarayıcıda kurgusal girdilerle çalışır ve veri tabanına yazmaz.",
-        "en": "Artifacts stores versioned interface package sources and scopes. A preview ticket opens a reviewed package on a separate origin. Four hydropower exercises calculate locally with invented inputs and do not write to storage."
+        "tr": "Artifacts, sürümlü arayüz paketlerinin kaynaklarını ve kapsamını saklar. İncelenen paket için oluşturulan bilet, ayrı kökende önizlemeyi açar. Beş teknolojideki sentetik vakalar ve dört HES hesabı tesis verilerine erişmeden tarayıcıda çalışır.",
+        "en": "Artifacts stores versioned interface package sources and scopes. A preview ticket opens a reviewed package on a separate origin. Synthetic cases across five technologies and four hydropower calculations run in the browser without accessing facility data."
       },
       "interface": "GET /api/v1/artifacts · /artifact-view/{ticket}",
       "records": "sw_artifact · sw_preview_ticket",
@@ -4733,6 +4733,14 @@
         "web/src/components/Artifacts.vue",
         "web/src/components/Feedback.vue",
         "web/src/artifacts/CatalogNotice.vue",
+        "web/src/artifacts/TechnologyCases.vue",
+        "web/src/artifacts/scenarios/catalog.ts",
+        "web/src/artifacts/scenarios/definition.ts",
+        "web/src/artifacts/scenarios/hydro.ts",
+        "web/src/artifacts/scenarios/solar.ts",
+        "web/src/artifacts/scenarios/wind.ts",
+        "web/src/artifacts/scenarios/combined-cycle.ts",
+        "web/src/artifacts/scenarios/fluidized-bed.ts",
         "web/src/artifacts/HydroExercises.vue",
         "web/src/artifacts/hydro-exercises.ts",
         "web/src/events/sound.ts",

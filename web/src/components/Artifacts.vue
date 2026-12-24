@@ -6,7 +6,7 @@ import { ExternalLink, FilePlus2, PackageCheck } from 'lucide-vue-next'
 import { describeError, request, session, utc } from '../api'
 import { useLoad, useScope } from '../context'
 import HydroExercises from '../artifacts/HydroExercises.vue'
-import CatalogNotice from '../artifacts/CatalogNotice.vue'
+import TechnologyCases from '../artifacts/TechnologyCases.vue'
 import ArtifactGallery from '../artifacts/ArtifactGallery.vue'
 import ArtifactFrame from './ArtifactFrame.vue'
 import ArtifactJobs from './ArtifactJobs.vue'
@@ -89,7 +89,7 @@ async function finishReview() {
 </script>
 
 <template>
-  <CatalogNotice />
+  <TechnologyCases />
   <HydroExercises />
   <ArtifactGallery :sites="[{id:scope.site_id, name:session?.site_catalog?.[scope.site_id] || session?.enterprise || scope.site_id, roles, equipmentIds:session?.equipment_ids}]" />
   <div class="stack">

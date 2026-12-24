@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed, ref, useId } from 'vue'
-import { ArrowUpRight, RotateCcw, Waves } from 'lucide-vue-next'
+import { computed, ref } from 'vue'
+import { ArrowUpRight, ChevronDown, RotateCcw, Waves } from 'lucide-vue-next'
+import { t } from '../i18n'
 import { language, locale } from '../preferences'
 import { exercises } from './hydro-exercises'
 
-const heading = useId()
 const active = ref(0)
 const current = computed(() => exercises[active.value])
 const values = ref(exercises.map(exercise => exercise.fields.map(field => field.start)))
@@ -15,13 +15,13 @@ function reset() { values.value[active.value] = current.value.fields.map(field =
 </script>
 
 <template>
-  <section class="hydro-lab" :aria-labelledby="heading" data-testid="hydro-exercises">
-    <header>
-      <h2 :id="heading"><Waves :size="21" />{{ tr ? 'HES hesap örnekleri' : 'Hydropower exercises' }}</h2>
-      <time datetime="2026-12-24">{{ tr ? '24 Aralık 2026' : '24 December 2026' }}</time>
-    </header>
-    <p>{{ tr ? 'Bu dört yeni örnek kurgusal değerlerle çalışır. Kaynaklar hesap yöntemini açıklar. Sonuçlar işletme talimatı değildir.'
-      : 'These four new exercises use invented values. Sources explain the methods. Results are for learning only.' }}</p>
+  <details class="hydro-lab" data-testid="hydro-exercises">
+    <summary>
+      <Waves :size="19" aria-hidden="true" />{{ t('HES hesapları') }} ({{ exercises.length }})
+      <ChevronDown class="toggle" :size="18" aria-hidden="true" />
+    </summary>
+    <p>{{ tr ? 'Kurgusal girdileri değiştirip sonucu karşılaştırın. Her bağlantı ilgili hesap yöntemini açıklar.'
+      : 'Change the synthetic inputs to compare results. Each link explains the calculation method.' }}</p>
     <div class="lab-grid">
       <div class="picker" role="group" :aria-label="tr ? 'Örnek seçimi' : 'Exercise selection'">
         <button type="button" v-for="(exercise,i) in exercises" :key="exercise.id" :aria-pressed="i === active" @click="active=i">
@@ -45,16 +45,22 @@ function reset() { values.value[active.value] = current.value.fields.map(field =
         <a :href="current.url" target="_blank" rel="noopener noreferrer">{{ current.source }} <ArrowUpRight :size="14" /></a>
       </div>
     </div>
-  </section>
+  </details>
 </template>
 
 <style scoped>
-.hydro-lab { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:clamp(.85rem,2vw,1.6rem); margin-block:1rem 1.5rem; container-type:inline-size; min-width:0 }
-header, h2, label span, .restore { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem }
-header, label span { justify-content:space-between }
-h2,h3,p { margin:0; line-height:1.5 }
-h2 { font-size:1.2rem } h3 { font-size:1.05rem }
-time,p,small { color:var(--dim); font-size:.87rem }
+.hydro-lab { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding-inline:clamp(14px,2vw,24px); margin-bottom:24px; container-type:inline-size; min-width:0 }
+.hydro-lab[open] { padding-bottom:20px }
+summary, label span, .restore { display:flex; align-items:center; flex-wrap:wrap; gap:.6rem }
+summary { cursor:pointer; padding:14px 0; font:640 var(--text-lg)/1.4 var(--heading-font); list-style:none }
+summary::-webkit-details-marker { display:none }
+summary svg { color:var(--accent) }
+.toggle { margin-inline-start:auto }
+[open] .toggle { transform:rotate(180deg) }
+label span { justify-content:space-between }
+h3,p { margin:0; line-height:1.5 }
+h3 { font-size:1.05rem }
+p,small { color:var(--dim); font-size:.87rem }
 p { margin-top:.5rem }
 .lab-grid { display:grid; grid-template-columns:minmax(10.5rem,.75fr) minmax(0,1.35fr) minmax(0,1fr); gap:1.4rem; margin-top:1.25rem }
 .picker,.inputs,.result,label { display:grid; align-content:start; gap:.75rem; min-width:0 }

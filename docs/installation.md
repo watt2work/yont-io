@@ -70,8 +70,10 @@ The database suite provisions and removes its own test containers. Optional test
 
 The portal continues to support fixed well, route and basin studies. The [worker](../scripts/santralpilot/hosted_worker.py) polls the portal only for these requests. Use HTTPS for `YONT_IO_PUBLIC_ORIGIN` and set `YONT_IO_WORKER_HOME` to the private directory containing the enrolled worker key. An optional `YONT_IO_SP_ADAPTER_SHA256` must agree with the portal.
 
-The 79-case catalog, dashboard services, trial replay and model dispatch paths are withdrawn for source review. Install a clean web build. Check for previously deployed dashboard containers, stale assets and external caches separately. Maintain the existing volumes, access logs and database records. This change does not alter existing installations by itself.
-
-Artifacts includes four new local calculations. The [exercise definitions](../web/src/artifacts/hydro-exercises.ts) include public references for the methods and invented input ranges. These calculations never query plant instruments or train a model.
-
 Email delivery, Google login and external model workers require explicit configuration. Demo requests need a mail transport and `YONT_IO_DEMO_RECIPIENT`. Keep provider credentials and any site data outside the checkout and the container image.
+
+## Artifacts
+
+The [synthetic cases](../web/src/artifacts/scenarios/catalog.ts) use fictional pairs of readings. Each code combines a technology and a topic. Codes stay the same across languages, filters and shuffles. No case maps to an earlier record. The four [hydropower calculations](../web/src/artifacts/hydro-exercises.ts) include public method references and invented input ranges. Both features run in the browser without querying instruments, storing results or training a model.
+
+The previous catalog, dashboard services, trial replay and model dispatch paths remain withdrawn for source review. Install a clean web build. Check for previously deployed dashboard containers, stale assets and external caches separately. Maintain the existing volumes, access logs and database records. This change does not alter existing installations by itself.

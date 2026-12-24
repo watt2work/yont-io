@@ -4,7 +4,7 @@ import { language } from '../preferences'
 
 <template>
   <aside class="catalog-notice" data-testid="catalog-notice">
-    <strong>{{ language === 'tr' ? 'Vaka kataloğu yayından çekildi' : 'Case catalog withdrawn' }}</strong>
+    <strong>{{ language === 'tr' ? 'Önceki vaka kataloğu yayından çekildi' : 'Previous case catalog withdrawn' }}</strong>
     <span>{{ language === 'tr'
       ? '79 örnek vaka ve ilgili modeller, kaynakları ve paylaşım izinleri incelenmek üzere kaldırıldı.'
       : 'The 79 examples and related models have been removed for a review of their sources and redistribution rights.' }}</span>

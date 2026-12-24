@@ -34,9 +34,11 @@ bash scripts/yont-io-smoke.sh http://127.0.0.1:8080
 
 The smoke check checks sample freshness and withdrawal of the old catalog routes. Run it while the stack is up. The last command stops the installation and keeps the data volumes. To start it again, run `./scripts/fleet-stack up -d`.
 
-## Catalog change · 24 December 2026
+## Artifacts
 
-This revision withdraws 79 examples and the models derived from them for a review of provenance and redistribution rights. Earlier revisions remain in Git. The four [hydropower exercises](web/src/artifacts/hydro-exercises.ts) use new, illustrative inputs. Each links to its method or physical principle. They run locally in Artifacts without equipment data.
+[Technology cases](web/src/artifacts/scenarios/) includes 79 synthetic examples across hydropower, solar PV, wind, combined cycles and circulating fluidized bed boilers. Each case pairs two readings with a question and a way to investigate the differences. Search by name, code or measurement. **Shuffle** reorders the cases that match your filters. Use a code such as `PV-STRING` to return to the string current comparison.
+
+Change inputs in the four [hydropower calculations](web/src/artifacts/hydro-exercises.ts) to see how the results respond. The cases and calculations run in the browser without equipment data. The previous catalog and its derived models remain withdrawn for source and redistribution review. See the [installation notes](docs/installation.md#artifacts) for the transition.
 
 ## Digital twins
 

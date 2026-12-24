@@ -12,7 +12,7 @@ export type Exercise = {
 }
 export const exercises:Exercise[] = [
   {
-    id:'return', title:both('Pompajlı HES','Pumped storage'),
+    id:'HYD-ROUNDTRIP', title:both('Pompajlı HES · Çevrim enerjisi','Pumped hydro · Round-trip energy'),
     question:both('Üst hazneye su basmak için kullanılan enerjinin ne kadarı geri alınır?',
       'How much of the electricity spent pumping uphill returns to the grid?'),
     assumption:both('Başlangıç ve bitiş su seviyeleri aynı. Çevrim verimi pompa ve türbin kayıplarını birlikte içerir.',
@@ -22,7 +22,7 @@ export const exercises:Exercise[] = [
     source:'U.S. DOE · Pumped Storage Hydropower', url:'https://www.energy.gov/cmei/water/pumped-storage-hydropower',
   },
   {
-    id:'balance',title:both('Barajlı HES','Reservoir storage'),
+    id:'HYD-STORAGE',title:both('Barajlı HES · Hazne dengesi','Reservoir hydro · Water balance'),
     question:both('Altı saat sonra haznedeki su hacmi ne kadar değişir?',
       'How much does the stored water volume change over six hours?'),
     assumption:both('Debiler sabit. Buharlaşma, yağış ve sızıntı hesaba katılmıyor. Eksi değer suyun azaldığını gösterir.',
@@ -32,7 +32,7 @@ export const exercises:Exercise[] = [
     source:'USGS · Water Budgets, Circular 1308',url:'https://pubs.usgs.gov/circ/2007/1308/',
   },
   {
-    id:'power',title:both('Nehir tipi HES','Run-of-river power'),
+    id:'HYD-POWER',title:both('Nehir tipi HES · Türbin gücü','Run-of-river hydro · Turbine power'),
     question:both('Sabit net düşüde debi değişirse üretilen güç ne olur?',
       'How much power is generated as flow varies at a fixed net head?'),
     assumption:both('Net düşü 24 m, su yoğunluğu 1 000 kg/m³ ve yerçekimi ivmesi 9,81 m/s² alınır. Verim türbin ve jeneratörü kapsar.',
@@ -42,7 +42,7 @@ export const exercises:Exercise[] = [
     source:'University of Washington · ME 342, §2',url:'https://courses.washington.edu/me342/hw9sol.pdf#page=3',
   },
   {
-    id:'month',title:both('HES üretim takvimi','Hydro generation'),
+    id:'HYD-CAPACITY',title:both('HES · Aylık kapasite faktörü','Hydro · Monthly capacity factor'),
     question:both('Bir ay boyunca tesisin kapasite faktörü kaç olur?',
       'What capacity factor does the hydro plant achieve over one month?'),
     assumption:both('Kurulu güç 10 MW ve ay 30 gün. Tam güçte üretilebilecek enerji 7 200 MWh.',

@@ -36,9 +36,11 @@ bash scripts/yont-io-smoke.sh http://127.0.0.1:8080
 
 İkinci komut ölçümlerin yenilendiğini ve eski katalog adreslerinin kapandığını kontrol eder. Son komut, veritabanı birimlerini koruyarak kurulumu durdurur. Yeniden başlatmak için `./scripts/fleet-stack up -d` kullanın.
 
-## Katalog değişikliği · 24 Aralık 2026
+## Artifacts
 
-Bu sürümde 79 örnek vaka ve bunlara dayanan modeller, kaynak ve paylaşım izinlerinin incelenmesi için yayından çekildi. Önceki sürümler Git geçmişinde duruyor. Artifacts içindeki dört yeni [HES hesabı](web/src/artifacts/hydro-exercises.ts) kurgusal girdilerle tarayıcıda çalışır. Her örnekte hesabın dayandığı yönteme veya fiziksel ilkeye bağlantı bulunur.
+[Teknoloji vakaları](web/src/artifacts/scenarios/) hidroelektrik, güneş, rüzgâr, kombine çevrim ve dolaşımlı akışkan yataklı kazanlar için 79 sentetik örnek içerir. Her vakada iki ölçümü karşılaştırın ve farkı incelemek için önerilen yöntemi okuyun. Vaka adı, kod veya ölçümle arama yapabilirsiniz. **Karıştır** filtreye uyan vakaların sırasını değiştirir. Örneğin `PV-STRING` koduyla dizi akımı karşılaştırmasına dönebilirsiniz.
+
+Dört [HES hesabında](web/src/artifacts/hydro-exercises.ts) girdileri değiştirip sonucu görebilirsiniz. Vakalar ve hesaplar tarayıcıda çalışır, tesis verisi kullanmaz. Önceki katalog ve ona dayanan modeller kaynak ve paylaşım izinleri incelenmek üzere yayından çekildi. [Kurulum notları](docs/installation.md#artifacts) geçişi açıklar.
 
 ## Dijital ikizler
 
