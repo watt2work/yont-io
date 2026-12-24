@@ -2,15 +2,15 @@
 
 Her kurulum bir portal, Caddy, historian ve bağımsız olay günlüğü oluşturur. Uygulamanın üç Podman ağı iç ağdır. Uygulama ile veritabanları host portu yayımlamaz. Caddy, portal iç ağı ve kendisine ait yayın ağı üzerinden yalnız belirtilen loopback portuna bağlanır. A ve B ayrı adlara, ağlara, kalıcı veri birimlerine, oturum çerezlerine ve Podman sırlarına sahiptir.
 
-Bu komutlar systemd ve Podman 5.7 olan Linux üzerinde sentetik kurulumu başlatır. İmajları önceden yükleyin. Uygulama başlangıçta arşivlenen platformun imaj kimliğini doğrular. Docker çok-mimarili manifest listesinin özeti yerine aynı platformun config kimliği kullanılır.
+Bu komutlar systemd ve Podman 5.7 olan Linux üzerinde boş tesis kurulumunu başlatır. İmajları önceden yükleyin. Uygulama başlangıçta arşivlenen platformun imaj kimliğini doğrular. Docker çok-mimarili manifest listesinin özeti yerine aynı platformun config kimliği kullanılır.
 
 ```sh
-sudo python3 deploy/quadlet/render.py --instance yont-io-quadlet-a --site hes-a \
+sudo python3 deploy/quadlet/render.py --instance yont-io-quadlet-a --site site-a \
   --port 18480 --app-image "$APP_REF" --app-image-id "$APP_PLATFORM_ID" \
   --historian-image "$HISTORIAN_REF" --journal-image "$JOURNAL_REF" \
   --gateway-image "$GATEWAY_REF" --output /opt/yont-io-quadlet/a
 
-sudo python3 deploy/quadlet/render.py --instance yont-io-quadlet-b --site hes-b \
+sudo python3 deploy/quadlet/render.py --instance yont-io-quadlet-b --site site-b \
   --port 18481 --app-image "$APP_REF" --app-image-id "$APP_PLATFORM_ID" \
   --historian-image "$HISTORIAN_REF" --journal-image "$JOURNAL_REF" \
   --gateway-image "$GATEWAY_REF" --output /opt/yont-io-quadlet/b
@@ -31,6 +31,6 @@ sudo python3 deploy/quadlet/verify-pair.py \
 
 Arşivlerdeki yerel etiketler `$HISTORIAN_REF`, `$JOURNAL_REF` ve `$GATEWAY_REF` olarak verilebilir. Örnek arşiv aktarımı, Docker tarafında `docker save --platform linux/arm64` ve Linux tarafında `sudo podman load` kullanır. Quadlet çalışırken imaj çekmez. Pilot kimlik bilgileri her kurulumun `private/credentials.json` dosyasında ve kendi Podman sırlarında saklanır. Yeniden çalıştırma mevcut sırları döndürmez.
 
-Ağın ve config özetlerinin canlı denetimi `verify-pair.py` ile yapılır. İki Caddy girişinde oturum açılır, çapraz tesis ve oturum erişimi denenir, uygulama konteynerlerinin iç ağları ve varsayılan IPv4 yolunun bulunmadığı doğrulanır. Portal ve uzak HTTPS kimlik sağlayıcısı bağlantısı için işletmenin ayrı TLS ve servis ucu düzeni uygulanır. Bu dosyaların varsayılanı yerel sentetik kullanıcı ve localhost artifact kökenidir.
+Ağın ve config özetlerinin canlı denetimi `verify-pair.py` ile yapılır. İki Caddy girişinde oturum açılır, çapraz tesis ve oturum erişimi denenir, uygulama konteynerlerinin iç ağları ve varsayılan IPv4 yolunun bulunmadığı doğrulanır. Portal ve uzak HTTPS kimlik sağlayıcısı bağlantısı için işletmenin ayrı TLS ve servis ucu düzeni uygulanır. Bu dosyaların varsayılanı yerel kullanıcı ve localhost artifact kökenidir.
 
 Podman generator sözdizimi ve sorun giderme kılavuzu. [Podman Quadlet](https://docs.podman.io/en/v5.7.0/markdown/podman-systemd.unit.5.html)

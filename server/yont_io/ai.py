@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from .auth import ROLES, Principal, get_principal, require_asset, require_role
 from .config import settings
 from .db import connect
+from .domain.historian import EFFECTIVE, of_series
 from .extensions import active_model, catalog_models
 from .model_runtime import catalog, model, normalized
 from .ratelimit import ai_quota
@@ -259,9 +260,10 @@ def ask(q: Ask, request: Request, p: Principal = Depends(get_principal)):
         allowed_asset(db, p, q.site_id, q.equipment_id)
         samples = (
             db.execute(
-                """SELECT source,record_id,revision,signal,value,unit,quality,source_time
-               FROM effective_measurements WHERE site_id=%s AND equipment_id=%s AND NOT withdrawn
-               ORDER BY source_time DESC,signal LIMIT 6""",
+                f"""SELECT s.source,historian_record_id(n.stem,m.seq) AS record_id,m.revision,s.signal,m.value,s.unit,
+               m.quality,m.source_time FROM historian_series s
+               CROSS JOIN LATERAL {of_series(EFFECTIVE, "DESC", first="6")} m JOIN historian_names n ON n.id=m.name_id
+               WHERE s.site_id=%s AND s.equipment_id=%s ORDER BY m.source_time DESC,s.signal LIMIT 6""",
                 (q.site_id, q.equipment_id),
             ).fetchall()
             if q.task == "generate"

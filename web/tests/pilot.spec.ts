@@ -12,7 +12,7 @@ const liveValues = process.env.YONT_IO_E2E_LIVE_VALUES === '1'
 async function signIn(page: Page, username: string, password: string, checkCompactChart = false) {
   await page.goto('/', { waitUntil: 'domcontentloaded' })
   await useTurkish(page)
-  await expect(page).toHaveTitle('yont.io · Your Own Neural Toolkit for Industrial Operations | Watt2Work')
+  await expect(page).toHaveTitle('yont.io by watt2work · Your Own Neural Toolkit for Industrial Operations')
   await expect(page.getByRole('heading', { name: 'Operasyon portalına giriş' })).toBeVisible()
   await page.getByLabel('Kullanıcı adı').fill(username)
   await page.getByLabel('Parola', { exact: true }).fill(password)

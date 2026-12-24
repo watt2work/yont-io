@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Start two isolated persistent PostgreSQL nodes for a synthetic yont.io installation."""
+"""Start two isolated persistent PostgreSQL nodes for an empty yont.io installation."""
 
 import argparse
 import os
@@ -30,14 +30,14 @@ if not envfile.exists():
         pairs[f"YONT_IO_{role}_URL"] = f"postgresql://yont_io:{password}@127.0.0.1:{port + offset}/yont_io"
     pairs.update(
         YONT_IO_MODE="pilot",
-        YONT_IO_SITE_ID=f"hes-{instance}",
-        YONT_IO_ENTERPRISE=f"Watt2Work HES {instance.upper()}",
+        YONT_IO_SITE_ID=f"site-{instance}",
+        YONT_IO_ENTERPRISE=f"yont.io {instance.upper()}",
         YONT_IO_SESSION_SECRET=secrets.token_hex(32),
         YONT_IO_PROXY_TOKEN=secrets.token_hex(32),
         YONT_IO_PILOT_PASSWORD=secrets.token_hex(14),
         YONT_IO_ENGINEER_PASSWORD=secrets.token_hex(14),
         YONT_IO_INSTANCE_ID=f"yont-io-local-{instance}",
-        YONT_IO_SEED="1",
+        YONT_IO_SEED="0",
     )
     fd = os.open(envfile, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
     with os.fdopen(fd, "w") as f:

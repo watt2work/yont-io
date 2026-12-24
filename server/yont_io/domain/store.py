@@ -4,14 +4,16 @@ import hashlib
 import json
 import logging
 import math
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, datetime
 from uuid import NAMESPACE_URL, uuid4, uuid5
 
 import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
+from ..config import settings
 from ..migrate import migrate
+from .historian import number
 
 
 def connect(url):
@@ -163,30 +165,32 @@ def ingest(db, row, historical=False):
         (encoded([row["site_id"], row["source"], row["epoch"]]),),
     )
     keys = tuple(row[k] for k in ("site_id", "source", "epoch", "record_id", "revision"))
+    # Dictionaries first: whoever waits for a new entry of theirs does not hold an equipment stream yet.
+    record = number(db, row)
     lock_stream(db, row["site_id"], row["equipment_id"])
+    record.update(revision=row["revision"], digest=bytes.fromhex(hash_value), source_time=row["source_time"])
     inserted = db.execute(
-        """INSERT INTO source_records(site_id,source,epoch,record_id,revision,digest)
-        VALUES (%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING RETURNING digest""",
-        (*keys, hash_value),
+        """INSERT INTO historian_ledger(name_id,seq,revision,series_id,source_time,digest)
+        VALUES (%(name_id)s,%(seq)s,%(revision)s,%(series_id)s,%(source_time)s,%(digest)s)
+        ON CONFLICT DO NOTHING RETURNING revision""",
+        record,
     ).fetchone()
     if inserted:
         db.execute("SELECT pg_advisory_xact_lock_shared(22876420)")
         frozen = db.execute(
-            """SELECT 1 FROM archive_periods WHERE (%s>=period_start AND %s<period_end) OR EXISTS (
-                           SELECT 1 FROM all_measurements m WHERE (m.site_id,m.source,m.epoch,m.record_id)=(%s,%s,%s,%s)
-                           AND m.source_time>=period_start AND m.source_time<period_end)""",
-            (timestamp, timestamp, *keys[:4]),
+            """SELECT 1 FROM archive_periods WHERE EXISTS (SELECT 1 FROM historian_ledger l
+               WHERE (l.name_id,l.seq)=(%(name_id)s,%(seq)s)
+               AND l.source_time>=period_start AND l.source_time<period_end)""",
+            record,
         ).fetchone()
-        target = "measurement_corrections" if frozen else "measurements"
+        target = "historian_corrections" if frozen else "historian_samples"
         db.execute(
-            f"""INSERT INTO {target} VALUES (%(site_id)s,%(source)s,%(epoch)s,%(record_id)s,
-            %(revision)s,%(equipment_id)s,%(signal)s,%(source_time)s,%(value)s,%(unit)s,%(quality)s,%(withdrawn)s)""",
-            row,
+            f"""INSERT INTO {target}(name_id,seq,revision,series_id,source_time,value,quality,withdrawn)
+            VALUES (%(name_id)s,%(seq)s,%(revision)s,%(series_id)s,%(source_time)s,%(value)s,%(quality)s,%(withdrawn)s)""",
+            {**record, **{k: row[k] for k in ("value", "quality", "withdrawn")}},
         )
         newest = db.execute(
-            """SELECT max(revision) AS rev FROM source_records
-              WHERE (site_id,source,epoch,record_id)=(%s,%s,%s,%s)""",
-            keys[:4],
+            "SELECT max(revision) AS rev FROM historian_ledger WHERE (name_id,seq)=(%(name_id)s,%(seq)s)", record
         ).fetchone()
         db.execute(
             """INSERT INTO explorer_tags(site_id,equipment_id,source,name) VALUES (%s,%s,%s,%s)
@@ -201,66 +205,37 @@ def ingest(db, row, historical=False):
         result = "accepted"
     else:
         original = db.execute(
-            """SELECT digest FROM source_records WHERE (site_id,source,epoch,record_id,revision)
-                           =(%s,%s,%s,%s,%s)""",
-            keys,
+            """SELECT digest FROM historian_ledger
+               WHERE (name_id,seq,revision)=(%(name_id)s,%(seq)s,%(revision)s)""",
+            record,
         ).fetchone()
-        result = "duplicate" if original["digest"] == hash_value else "conflict"
+        result = "duplicate" if original["digest"] == record["digest"] else "conflict"
         if result == "conflict":
             db.execute(
                 "INSERT INTO source_conflicts VALUES (%s,%s,%s,%s,%s,%s,%s) ON CONFLICT DO NOTHING",
                 (*keys, hash_value, Jsonb(json.loads(encoded(row)))),
             )
-    db.execute(
-        """INSERT INTO measurement_receipts VALUES (%s,%s,%s,%s,%s,%s,%s,true)
-       ON CONFLICT(site_id,source,epoch,record_id,revision,digest) DO UPDATE SET pending=true""",
-        (*keys, hash_value, result),
-    )
+    if settings.receipt_outbox:
+        # The source hears about a repeated record what it was told, or should have been told, the first time.
+        # The update takes the row lock, so a repeat waits for a delivery in progress and is then queued anew.
+        db.execute(
+            """INSERT INTO receipt_outbox VALUES (%s,%s,%s,%s,%s,%s,%s)
+               ON CONFLICT(site_id,source,epoch,record_id,revision,digest) DO UPDATE SET status=excluded.status""",
+            (*keys, hash_value, "accepted" if result == "duplicate" else result),
+        )
     if result != "duplicate":
         reopen_ranges(db, row["site_id"], row["source"], [(row["epoch"], row["record_id"])])
     return {"result": result, "digest": hash_value}
-
-
-def seed_demo(db, site):
-    if not db.execute(
-        "INSERT INTO domain_seeds VALUES (%s,'replay-v1') ON CONFLICT DO NOTHING RETURNING version", (site,)
-    ).fetchone():
-        return
-    start = datetime(2026, 11, 26, 10, tzinfo=UTC)
-    for second in range(120):
-        for source, signal, value, unit in [
-            ("pg-report", "active_power", 48.0, "MW"),
-            ("opcua-report", "active_power", 48000.0, "kW"),
-            ("pg-report", "bearing_temperature", round(69 + max(0, second - 45) * 0.23, 2), "°C"),
-        ]:
-            bad = signal == "bearing_temperature" and 28 <= second < 32
-            ingest(
-                db,
-                {
-                    "site_id": site,
-                    "equipment_id": "generator-1",
-                    "source": source,
-                    "signal": signal,
-                    "epoch": "synthetic-v1",
-                    "record_id": f"{signal}-{second}",
-                    "revision": 1,
-                    "source_time": start + timedelta(seconds=second),
-                    "value": None if bad else value,
-                    "unit": unit,
-                    "quality": "bad" if bad else "good",
-                },
-                historical=True,
-            )
 
 
 def initialize(database_url, journal_url, site_id, seed=False):
     with connect(database_url) as db:
         db.execute("SELECT pg_advisory_xact_lock(22876419)")
         migrate(db, "domain")
+        from .upgrade import ensure
+
+        ensure(db)
         if db.execute("SELECT 1 FROM pg_extension WHERE extname='timescaledb'").fetchone():
-            db.execute(
-                "SELECT create_hypertable('measurements','source_time',if_not_exists=>TRUE,migrate_data=>TRUE)"
-            )
             for table in ("condition_features", "condition_scores"):
                 db.execute(
                     f"SELECT create_hypertable('{table}','window_start',if_not_exists=>TRUE,migrate_data=>TRUE)"
@@ -275,8 +250,7 @@ def initialize(database_url, journal_url, site_id, seed=False):
                 """INSERT INTO explorer_tags(site_id,equipment_id,source,name,created_at)
                    SELECT site_id,equipment_id,source,signal,min(first_seen) FROM (
                      SELECT site_id,equipment_id,source,signal,coalesce(min(received_at),min(source_time)) AS first_seen
-                     FROM all_measurements LEFT JOIN source_records USING(site_id,source,epoch,record_id,revision)
-                     WHERE site_id=%s GROUP BY 1,2,3,4
+                     FROM historian_records WHERE site_id=%s GROUP BY 1,2,3,4
                      UNION ALL SELECT site_id,equipment_id,source,signal,min(recorded_at) FROM sensor_versions
                      WHERE site_id=%s GROUP BY 1,2,3,4
                    ) inventory GROUP BY 1,2,3,4 ORDER BY min(first_seen),1,2,3,4 ON CONFLICT DO NOTHING""",
@@ -284,7 +258,7 @@ def initialize(database_url, journal_url, site_id, seed=False):
             )
         backfill(db, site_id)
         if seed:
-            from .dictionary import seed_dictionary
+            from ..demo_seed import seed_demo, seed_dictionary
 
             seed_dictionary(db, site_id)
             seed_demo(db, site_id)

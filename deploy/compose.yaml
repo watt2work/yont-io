@@ -24,7 +24,7 @@ services:
     volumes: [journal:/var/lib/postgresql/data]
     networks: [audit]
   portal:
-    image: "${YONT_IO_IMAGE:-yont-io-local:0.1.0}"
+    image: "${YONT_IO_IMAGE:-yont-io-site-portal:local}"
     user: "${APP_UID:?}:${APP_GID:?}"
     read_only: true
     tmpfs: ["/tmp:size=64m,mode=1777"]
@@ -40,7 +40,8 @@ services:
       retries: 35
     environment:
       YONT_IO_MODE: pilot
-      YONT_IO_SEED: "1"
+      YONT_IO_SEED: "0"
+      YONT_IO_SITE_ONLY: "1"
       YONT_IO_ENTERPRISE: "${YONT_IO_ENTERPRISE:?}"
       YONT_IO_INSTANCE_ID: "${YONT_IO_INSTANCE_ID:?}"
       YONT_IO_SITE_ID: "${YONT_IO_SITE_ID:?}"

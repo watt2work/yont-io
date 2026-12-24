@@ -211,7 +211,7 @@ def session_info(principal):
         "site_id": settings.site_id if not catalog and settings.site_id in sites else None,
         **({"site_catalog": {site: catalog[site] for site in sites}} if catalog else {}),
         "enterprise": settings.enterprise,
-        "synthetic": settings.seed or settings.fleet_demo,
+        "synthetic": settings.synthetic,
         **({"simulation": "fleet-demo"} if settings.fleet_demo else {}),
         "equipment_ids": None if principal.equipment_ids is None else sorted(principal.equipment_ids),
     }
@@ -339,9 +339,14 @@ def site_connection(shared):
 
 
 def session_body(principal, cookie, db=None):
+    info = session_info(principal)
     with scope(db) as conn:
         prefs = conn.execute("SELECT preferences FROM sw_install").fetchone()["preferences"]
-    info = session_info(principal)
+        # A local installation ID is a permission boundary, not a registered facility.
+        if not settings.platform_sites and not settings.synthetic and not conn.execute(
+            "SELECT 1 FROM sw_asset WHERE site_id=%s LIMIT 1", (settings.site_id,)
+        ).fetchone():
+            info.update(sites=[], site_id=None)
     if settings.platform_sites:
         # Site administrators can narrow the central membership in their own installation.
         def site_access(site):
@@ -388,7 +393,7 @@ def providers():
         pass  # The login method remains available during a database interruption.
     return {
         "methods": settings.enabled_methods,
-        "synthetic": settings.seed or settings.fleet_demo,
+        "synthetic": settings.synthetic,
         "module_appearance": styles,
         "mode": settings.mode,
         "login_url": "/api/v1/session/oidc" if settings.mode == "oidc" else "/api/v1/session/login",

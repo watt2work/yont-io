@@ -6,6 +6,7 @@ import { computed, type Directive, nextTick, onBeforeUnmount, ref, watch } from 
 import { useRoute } from 'vue-router'
 import { t } from '../i18n'
 import { language } from '../preferences'
+import { demoBuild } from '../distribution'
 import { grouped } from '../landing'
 import type { AppLink } from '../platform'
 import YontBrand from '../components/YontBrand.vue'
@@ -99,7 +100,7 @@ watch(modal, async open => {
     @keydown.esc="flyout ? closeFlyout(true) : close()"
   >
     <div class="sidebar-head">
-      <RouterLink :to="{ name: 'dashboard' }" class="brand sidebar-brand" :aria-label="t('yont.io Genel bakış') + ' · Your Own Neural Toolkit for Industrial Operations'"><YontBrand /></RouterLink>
+      <RouterLink :to="{ name: 'dashboard' }" class="brand sidebar-brand" :aria-label="t('yont.io Genel bakış') + ' · by watt2work · Your Own Neural Toolkit for Industrial Operations'"><YontBrand /></RouterLink>
       <button v-if="drawerMode" type="button" class="icon-button sidebar-close" :aria-label="t('Kapat')" @click="close"><X :size="18" /></button>
     </div>
     <div class="sidebar-scroll scroll-quiet">
@@ -108,7 +109,7 @@ watch(modal, async open => {
         <RouterLink :to="{ name: 'dashboard' }" class="sidebar-link" data-app="dashboard" :aria-label="t('Ana sayfa')" :title="t('Ana sayfa')" :aria-current="home ? 'page' : undefined">
           <House :size="18" aria-hidden="true" /><span>{{ t('Ana sayfa') }}</span>
         </RouterLink>
-        <RouterLink :to="{name:'santralpilot',query:{lang:language}}" class="sidebar-link sidebar-pilot" data-app="santralpilot"
+        <RouterLink v-if="demoBuild" :to="{name:'santralpilot',query:{lang:language}}" class="sidebar-link sidebar-pilot" data-app="santralpilot"
           :aria-label="t('SantralPilot AI Denemesi')" :title="t('SantralPilot AI Denemesi')" :aria-current="current('santralpilot') ? 'page' : undefined">
           <Activity :size="18" aria-hidden="true" /><span>{{ t('SantralPilot AI Denemesi') }}</span>
         </RouterLink>

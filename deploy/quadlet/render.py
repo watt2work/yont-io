@@ -87,8 +87,9 @@ HealthTimeout=4s
 HealthRetries=30""", install=True))
 
     write(config / "portal.env", f"""YONT_IO_MODE=pilot
-YONT_IO_SEED=1
-YONT_IO_ENTERPRISE=Sentetik HES {args.site.upper()}
+YONT_IO_SEED=0
+YONT_IO_SITE_ONLY=1
+YONT_IO_ENTERPRISE=yont.io {args.site.upper()}
 YONT_IO_INSTANCE_ID={prefix}
 YONT_IO_SITE_ID={args.site}
 YONT_IO_PUBLIC_ORIGIN=http://127.0.0.1:{args.port}

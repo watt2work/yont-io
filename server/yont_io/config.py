@@ -56,7 +56,7 @@ class Settings:
     usage_redis_url: str = field(default_factory=lambda: env("USAGE_REDIS_URL"), repr=False)
     mode: str = field(default_factory=lambda: env("MODE", "oidc"))
     enterprise: str = field(default_factory=lambda: env("ENTERPRISE", "yont.io"))
-    site_id: str = field(default_factory=lambda: env("SITE_ID", "hes-a"))
+    site_id: str = field(default_factory=lambda: env("SITE_ID", "local"))
     instance_id: str = field(default_factory=lambda: env("INSTANCE_ID"))
     platform_sites: dict[str, str] = field(default_factory=lambda: env_map("PLATFORM_SITES"))
     platform_peers: dict[str, str] = field(default_factory=lambda: env_map("PLATFORM_PEERS"))
@@ -85,9 +85,16 @@ class Settings:
     package_file: str = field(default_factory=lambda: env("PACKAGE_FILE"))
     # Local development only: lets POST /session/dev open a passwordless session. validate() locks it to http loopback.
     dev_login: bool = field(default_factory=lambda: env("DEV_LOGIN") == "1")
+    site_only: bool = field(default_factory=lambda: env("SITE_ONLY") == "1")
     fleet_demo: bool = field(default_factory=lambda: env("FLEET_DEMO") == "1")
     fleet_progress_file: str = field(default_factory=lambda: env("FLEET_PROGRESS_FILE"))
     seed: bool = field(default_factory=lambda: env("SEED") == "1")
+    # Queue an answer to every delivered record for the MQTT relay (ops/relay.py), which deletes it once the broker
+    # has confirmed it. "0" only where no relay runs: nobody would ever empty the queue.
+    receipt_outbox: bool = field(default_factory=lambda: env("RECEIPT_OUTBOX", "1") != "0")
+    # Queue every changed five minute window for the condition worker (yont_io.domain.condition_worker rule).
+    # "0" only where that worker does not run.
+    condition_queue: bool = field(default_factory=lambda: env("CONDITION_QUEUE", "1") != "0")
     web_dist: Path = field(
         default_factory=lambda: Path(env("WEB_DIST", str(Path(__file__).resolve().parents[2] / "web/dist")))
     )
@@ -199,7 +206,15 @@ class Settings:
             hosts.update(urlsplit(origin).hostname for origin in self.allowed_origins)
         return hosts
 
+    @property
+    def synthetic(self):
+        return self.seed or self.fleet_demo
+
     def validate(self):
+        if self.site_only and self.synthetic:
+            raise ValueError("A site installation cannot start a synthetic fleet or seed.")
+        if self.seed and self.package_file:
+            raise ValueError("A site package cannot be combined with the replay seed.")
         if self.usage_redis_url and (urlsplit(self.usage_redis_url).scheme not in {"redis", "rediss", "unix"}
                                      or find_spec("redis") is None):
             raise ValueError("YONT_IO_USAGE_REDIS_URL requires a Redis URL and the usage-cache extra.")

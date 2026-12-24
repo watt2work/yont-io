@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Check a shared release or copy reviewed code between two local Git checkouts.
+
+No push, shared history or access to a private repository is required for a site install.
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+from urllib.error import HTTPError
+from urllib.request import urlopen
+
+ROOT = Path(__file__).resolve().parents[1]
+LOCK = "core-release.json"
+# Only source code is eligible for promotion. Runtime data, binaries, snapshots, deployment
+# credentials and trial catalogs are never transfer candidates.
+TREES = ("server/yont_io/", "web/src/", "analytics/src/", "edge/src/")
+SUFFIXES = {".py", ".sql", ".rs", ".vue", ".ts", ".css"}
+SHARED = {
+    "pyproject.toml", "scripts/core-sync", "ops/relay.py", "ops/db/Dockerfile", "ops/db/extensions.sql",
+    "analytics/Cargo.toml", "analytics/Cargo.lock", "edge/Cargo.toml", "edge/Cargo.lock",
+    "web/vite.config.ts", "web/package.json", "web/package-lock.json", "uv.lock",
+}
+# Distribution-specific adapters and history are not portable between installations.
+LOCAL = {
+    "server/yont_io/demo_seed.py", "server/yont_io/decision_cases.py", "server/yont_io/decision_relay.py",
+    "server/yont_io/case_history.py", "server/yont_io/model_review.py", "server/yont_io/santralpilot.py",
+    "server/yont_io/legacy_names.py", "server/yont_io/vectors.sql", "server/yont_io/release_domains.py",
+    "server/yont_io/migrations/core/0008_lane_names.sql",
+    "server/yont_io/migrations/domain/0004_yont_io_names.sql",
+    "server/yont_io/migrations/notify/0004_yont_io_brand.sql",
+    "web/src/login/SantralPilotFilm.vue",
+}
+FIXTURES = ("web/src/santralpilot/", "web/src/artifacts/scenarios/")
+
+
+def shared(path):
+    return path in SHARED or (
+        path.startswith(TREES) and Path(path).suffix in SUFFIXES
+        and path not in LOCAL and not path.startswith(FIXTURES)
+    )
+
+
+def files(root):
+    names = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0")
+    result = {}
+    for name in sorted(filter(shared, names)):
+        path = root / name
+        if path.resolve() != path or not path.is_file():
+            sys.exit(f"Missing or linked core file: {name}")
+        result[name] = path.read_bytes().replace(b"\r\n", b"\n")
+    return result
+
+
+def release(code):
+    version = tomllib.loads(code["pyproject.toml"].decode())["project"]["version"]
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+        sys.exit("Expected a numeric core release.")
+    digest = hashlib.sha256()
+    for name, content in sorted(code.items()):
+        digest.update(name.encode() + b"\0" + hashlib.sha256(content).digest())
+    return {"version": version, "files": len(code), "sha256": digest.hexdigest()}
+
+
+def verify(root, current):
+    if json.loads((root / LOCK).read_text()) != current:
+        sys.exit(f"Core drift in {root.name}. Review both trees and run scripts/core-sync record PEER.")
+
+
+def is_demo(root):
+    edition = json.loads((root / "web/edition.json").read_text())["demo"]
+    if type(edition) is not bool:
+        sys.exit("Expected a boolean edition flag.")
+    return edition
+
+
+def public_release(current):
+    # Executed only in the demo's CI. A PR may pair with its public release branch.
+    # A production run requires the public main branch. No credentials or private refs are sent.
+    refs = ["main"]
+    if os.getenv("GITHUB_EVENT_NAME") == "pull_request":
+        refs.append("kalite/yont-core-" + current["version"])
+    for ref in refs:
+        try:
+            with urlopen(f"https://raw.githubusercontent.com/watt2work/yont-io/{ref}/{LOCK}", timeout=20) as r:
+                if json.load(r) == current:
+                    return
+        except HTTPError as error:
+            if error.code != 404:
+                raise
+    sys.exit("Publish the matching yont.io core before promoting this demo release.")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("action", choices=("check", "record", "promote"))
+    parser.add_argument("peer", type=Path, nargs="?")
+    parser.add_argument("--write", action="store_true", help="Apply a reviewed promotion to the peer")
+    args = parser.parse_args()
+    if args.write and args.action != "promote":
+        parser.error("--write requires promote")
+    here = files(ROOT)
+    current = release(here)
+    if args.action == "check":
+        verify(ROOT, current)
+        if os.getenv("GITHUB_ACTIONS") == "true" and is_demo(ROOT):
+            public_release(current)
+    elif not args.peer:
+        parser.error("A second local checkout is required")
+    if (ROOT / LOCK).is_symlink():
+        sys.exit("Refusing a linked lock file.")
+    if args.peer:
+        peer = args.peer.resolve()
+        if peer == ROOT or not (peer / ".git").exists() or (peer / LOCK).is_symlink():
+            parser.error("Use a separate Git checkout")
+        if is_demo(peer) == is_demo(ROOT):
+            sys.exit("Expected one site checkout and one demo checkout.")
+        there = files(peer)
+        changed = sorted(name for name in here.keys() | there.keys() if here.get(name) != there.get(name))
+        for name in changed:
+            print(name)
+        if args.action == "promote":
+            if here.keys() != there.keys():
+                sys.exit("Review new or removed paths separately. No files copied.")
+            verify(peer, release(there))
+            if not args.write:
+                print(f"Dry run: {len(changed)} paths. Review the diff before using --write.")
+                return
+            for name in changed:
+                (peer / name).write_bytes(here[name])
+            there = files(peer)
+        if current != release(there):
+            sys.exit("Core files or project versions differ. Release unchanged.")
+        if args.action == "check":
+            verify(peer, current)
+        else:
+            for root in (ROOT, peer):
+                (root / LOCK).write_text(json.dumps(current, indent=2) + "\n")
+    print(f"yont.io {current['version']} · {len(here)} files · {current['sha256']}")
+
+
+if __name__ == "__main__":
+    main()

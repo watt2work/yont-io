@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, defineAsyncComponent, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ArrowUpRight, ChevronLeft, ChevronRight, LayoutGrid } from 'lucide-vue-next'
 import AtlasMount from '../atlas/AtlasMount.vue'
 import { t } from '../i18n'
 import { local, settingsKey } from '../landing'
 import type { AppLink } from '../platform'
 import NetworkBackdrop from './NetworkBackdrop.vue'
-import PilotEntry from '../santralpilot/PilotEntry.vue'
+import SiteAccess from './SiteAccess.vue'
+import { demoBuild } from '../distribution'
+const PilotEntry = demoBuild ? defineAsyncComponent(() => import('../santralpilot/PilotEntry.vue')) : null
 
 const props = defineProps<{ apps: AppLink[] }>()
 defineEmits<{ browse: [] }>()
@@ -31,10 +33,11 @@ watch([() => links.value.map(link => link.id).join(','), perPage], () => { page.
     <section class="landing-copy">
       <p class="landing-overline">{{ local(layout.overline) }}</p>
       <div class="landing-title-row">
-        <h1 :class="{ 'custom-title': local(layout.title).length > 6 }" :title="local(layout.title)">{{ local(layout.title) }}</h1>
+        <h1 :class="{ 'custom-title': local(layout.title).length > 6 }" :title="local(layout.title)">{{ local(layout.title) }}<span v-if="local(layout.title) === 'yont.io'" class="brand-credit" lang="en">by watt2work</span></h1>
       </div>
       <div class="landing-actions">
-        <PilotEntry class="home-pilot-entry" />
+        <PilotEntry v-if="PilotEntry" class="home-pilot-entry" />
+        <SiteAccess v-else class="home-pilot-entry" />
         <button class="browse-cta" type="button" aria-haspopup="dialog" @click="$emit('browse')"><LayoutGrid :size="18"/><span>{{ local(layout.browse_label) }}</span></button>
         <RouterLink v-if="layout.show_plants && plants" class="plants-cta" :to="plants.to"><span>{{ local(layout.plants_label) }}</span><ArrowUpRight :size="16"/></RouterLink>
       </div>

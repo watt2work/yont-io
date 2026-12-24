@@ -1,4 +1,5 @@
 import { computed, ref, watchEffect } from 'vue'
+import { demoBuild } from './distribution'
 import { installOverlayScrollbar } from './ui/overlayScrollbar'
 
 export type Language = 'en' | 'tr'
@@ -34,5 +35,5 @@ watchEffect(() => {
 window.addEventListener('storage', event => {
   if (event.storageArea !== window.localStorage) return
   if (event.key === null || event.key === 'yont-io.theme') theme.value = event.newValue === 'light' ? 'light' : 'dark'
-  if (event.key === null || event.key === 'yont-io.language') language.value = event.newValue === 'tr' ? 'tr' : 'en'
+  if (event.key === null || event.key === 'yont-io.language') language.value = event.newValue === 'en' || event.newValue === 'tr' ? event.newValue : demoBuild ? 'tr' : 'en'
 })

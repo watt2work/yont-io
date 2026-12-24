@@ -5,3 +5,15 @@ Start from a clean branch and keep changes focused. Describe how to reproduce a 
 For a new twin, describe the equipment, units, operating modes, assumptions, calibration sources and expected behavior under missing or stale data. Include both Turkish and English interface text. Credit third-party assets and include their licenses.
 
 Keep customer data, credentials, private hostnames, model weights and operational logs out of issues and pull requests. A simulated result is evidence about the simulator. Record any separate field evaluation and its limitations explicitly.
+
+## Shared core releases
+
+Contributors can build and test this project independently. No demo access is needed. Changes to shared code may be proposed as ordinary patches. A maintainer pairs the release before merging it.
+
+The [release manifest](core-release.json) records the project version and a digest of tracked shared sources. [core-sync](scripts/core-sync) lists the eligible paths and exclusions. Run it with Python 3.12 from the checkout root. Source paths, content and the release version must agree. The site and demo deliberately keep different edition flags, deployment files, credentials, trial catalogs and storage.
+
+1. Check the baseline with `python3 scripts/core-sync check ../peer` in two clean checkouts. Use a new core version for shared changes. Update the Python package, lockfile, core constant and relevant compatibility tests. Use the same portal version in both builds.
+2. From the checkout with reviewed changes, run `python3 scripts/core-sync promote ../peer` to list affected paths. Review each diff for provenance, dependencies, licensing and private or simulated records. Only code suitable for public release belongs in the shared paths.
+3. Run `python3 scripts/core-sync promote ../peer --write` to apply those changes locally. The peer must match its previous manifest. New or removed paths require individual review and explicit staging in both trees. After manual reconciliation, use `python3 scripts/core-sync record ../peer`. The two trees must agree before the manifests can be written.
+4. Run `python3 scripts/core-sync check ../peer` and the [verification steps](docs/installation.md#verification) in both checkouts. Review the site image with fresh volumes and test the demo on separate volumes. Commit only reviewed paths, including the release manifests.
+5. Open the public release branch `kalite/yont-core-<version>` first. The demo pull request checks the public manifest on main or this branch. Demo main requires a matching public main. Land the public release first. No script automatically publishes files or accesses a private checkout from a site installation.

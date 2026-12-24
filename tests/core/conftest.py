@@ -20,7 +20,7 @@ from yont_io.main import app
 
 
 @pytest.fixture()
-def installation(tmp_path, monkeypatch, service_urls):
+def installation(tmp_path, monkeypatch, service_urls, request):
     created = []
     try:
         for base in service_urls:
@@ -37,7 +37,7 @@ def installation(tmp_path, monkeypatch, service_urls):
             site_id="hes-a",
             instance_id="yont-io-test",
             mode="pilot",
-            seed=True,
+            seed=getattr(request, "param", True),
             session_secret="t" * 34,
             pilot_password="op" * 16,
             engineer_password="fd" * 16,

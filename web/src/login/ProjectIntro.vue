@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { ArrowRight, ArrowUpRight, Github } from 'lucide-vue-next'
+import { ArrowRight, ArrowUpRight, CirclePlay, Github } from 'lucide-vue-next'
 import { t } from '../i18n'
 import { language } from '../preferences'
 import hydroImage from '../components/atlas-hydro.webp'
 import hydroImage720 from '../components/atlas-hydro-720.webp'
 
-const repository = 'https://github.com/watt2work/yont-io'
+import { demoBuild, installationGuide, repository } from '../distribution'
+defineProps<{ hasFilm?: boolean }>()
 </script>
 
 <template>
@@ -17,23 +18,31 @@ const repository = 'https://github.com/watt2work/yont-io'
       </div>
       <h1 id="project-heading">{{ t('Kendi yapay zekânı şekillendir.') }}</h1>
       <p class="expansion">{{ t('Endüstriyel işletmeler için açık kaynak yapay zekâ araç seti.') }}</p>
-      <p class="intro-description">{{ t('Kendi donanımınız üzerinde çalışan endüstriyel yapay zekâ sistemleri kurun. Fabrikanızın verilerini ve mühendislik tecrübenizi sahada çalışan çözümlere dönüştürün.') }}</p>
+      <p class="intro-description" v-if="demoBuild">{{ t('Watt2Work demosunda SantralPilot AI’ı sentetik verilerle deneyin. Kendi tesisinize kurduğunuz yont.io boş başlar.') }}</p>
+      <p v-else class="intro-description">{{ t('yont.io kendi donanımınızda çalışır. Kurulumda örnek tesis ve ölçüm yoktur. Hangi veri kaynaklarını bağlayacağınıza siz karar verirsiniz.') }}</p>
       <div class="intro-actions">
-        <RouterLink class="intro-start" :to="{name:'decision-case',params:{scenario:'basin'}, query:{lang:language}}">
+        <RouterLink v-if="demoBuild" class="intro-start" :to="{name:'decision-case',params:{scenario:'basin'}, query:{lang:language}}">
           {{ t('Başlayın') }} <ArrowRight :size="18" aria-hidden="true" />
         </RouterLink>
+        <a v-else class="intro-start" :href="installationGuide(language)" target="_blank" rel="noopener noreferrer">
+          {{ t('Kurulum kılavuzu') }} <ArrowUpRight :size="18" aria-hidden="true" />
+        </a>
+        <a v-if="demoBuild && hasFilm" href="#santralpilot-film">
+          <CirclePlay :size="18" aria-hidden="true" />{{ t('Filmi izle') }} · 1:06
+        </a>
         <a :href="repository" target="_blank" rel="noopener noreferrer">
-          <Github :size="18" aria-hidden="true" />{{ t('GitHub’da İnceleyin') }}
+          <Github :size="18" aria-hidden="true" />{{ demoBuild ? t('GitHub’dan kurun') : t('GitHub’da İnceleyin') }}
         </a>
       </div>
-      <p class="intro-credit">{{ t('Bir Watt2Work açık kaynak projesi.') }}</p>
+      <p class="intro-credit" lang="en">yont.io <span>by watt2work</span></p>
     </div>
-    <RouterLink class="intro-model" :to="{name:'decision-case',params:{scenario:'basin'},query:{lang:language}}">
+    <a class="intro-model" :href="(demoBuild ? '' : 'https://yont.io') + '/santralpilot/basin?lang=' + language"
+      :target="demoBuild ? undefined : '_blank'" rel="noopener noreferrer">
       <img :src="hydroImage" :srcset="hydroImage720 + ' 720w, ' + hydroImage + ' 1200w'"
         sizes="(max-width: 820px) 94vw, 49vw" width="1200" height="800" fetchpriority="high"
         :alt="t('Hidroelektrik santralinin temsili kesiti')" />
-      <span><b>01</b> {{ t('HES dijital ikizi') }} <ArrowUpRight :size="16" aria-hidden="true" /></span>
-    </RouterLink>
+      <span><b>{{ t('Sentetik demo') }}</b> {{ t('HES dijital ikizi') }} <ArrowUpRight :size="16" aria-hidden="true" /></span>
+    </a>
   </section>
 </template>
 
@@ -54,13 +63,18 @@ const repository = 'https://github.com/watt2work/yont-io'
 .intro-actions a:hover { background:var(--hover); }
 .intro-actions .intro-start { color:#08182e; background:#83b6ff; border-color:transparent; }
 .intro-actions .intro-start:hover { background:#b0ceff; }
-.intro-credit { color:var(--dim); font-size:.88rem; font-style:italic; margin:17px 0 0; }
+.intro-credit { color:var(--text); font-weight:650; font-size:.94rem; margin:17px 0 0; }
+.intro-credit span { font-size:.8rem; font-weight:500; color:var(--dim); }
 .intro-model { display:grid; min-width:0; position:relative; color:var(--dim); }
 .intro-model img { display:block; width:100%; height:auto; mask-image:radial-gradient(ellipse 68% 69% at center,#000 68%,transparent 100%); }
 .intro-model span { display:flex; align-items:center; gap:10px; justify-self:end; font-size:.87rem; font-weight:550; }
 .intro-model b { font:500 .8rem ui-monospace,monospace; color:var(--accent); border-right:1px solid var(--line); padding-right:10px; }
 .intro-model:hover span { color:var(--text); }
 :global([data-theme=light]) .intro-model img { mask-image:none; border-radius:12px; margin-bottom:12px; }
+@media (min-width:821px) and (max-width:1330px) {
+  .intro-actions { gap:8px; }
+  .intro-actions a { padding-inline:.7rem; gap:6px; font-size:.9rem; }
+}
 @media (max-width:820px) {
   .project-intro { grid-template-columns:minmax(0,1fr); gap:14px; }
   .intro-model { max-width:520px; justify-self:center; }

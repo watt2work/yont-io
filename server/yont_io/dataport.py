@@ -13,6 +13,7 @@ from .auth import Principal, get_principal, session_body
 from .config import settings
 from .db import connect
 from .domain.dataport import CALIBRATED, RAW, resample
+from .domain.historian import latest
 from .workspace import at_site
 
 router = APIRouter(prefix="/dataport")
@@ -73,14 +74,10 @@ CATALOG = (
     LEFT JOIN sw_asset a ON (a.site_id,a.id)=(t.site_id,t.equipment_id) WHERE """
     + GRANT
 )
-DETAILS = """SELECT t.id,t.name,t.source,t.equipment_id,t.equipment_name,t.descriptor,t.comment,t.condition,t.active,
+DETAILS = f"""SELECT t.id,t.name,t.source,t.equipment_id,t.equipment_name,t.descriptor,t.comment,t.condition,t.active,
     coalesce(nullif(t.instrument_tag,''),d.sensor_id,'') AS instrument_tag,
     coalesce(nullif(t.eng_units,''),m.unit,d.unit,'') AS unit FROM candidates t
-    LEFT JOIN LATERAL (SELECT v.unit FROM all_measurements v WHERE t.eng_units=''
-    AND (v.site_id,v.equipment_id,v.source,v.signal)=(t.site_id,t.equipment_id,t.source,t.name)
-    AND NOT v.withdrawn AND NOT EXISTS (SELECT 1 FROM source_records n WHERE
-    (n.site_id,n.source,n.epoch,n.record_id)=(v.site_id,v.source,v.epoch,v.record_id) AND n.revision>v.revision)
-    ORDER BY v.source_time DESC,v.revision DESC,v.epoch DESC,v.record_id DESC LIMIT 1) m ON true
+    LEFT JOIN LATERAL ({latest("t", "s.unit", "t.eng_units=''")}) m ON true
     LEFT JOIN LATERAL (SELECT sensor_id,unit FROM (SELECT DISTINCT ON(assignment_id) * FROM sensor_versions s
     WHERE (s.site_id,s.equipment_id,s.source,s.signal)=(t.site_id,t.equipment_id,t.source,t.name)
     AND s.recorded_at<=now() ORDER BY assignment_id,revision DESC) latest WHERE valid_from<=now()

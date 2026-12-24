@@ -6,11 +6,12 @@ import { ArrowUpRight } from 'lucide-vue-next'
 import { signals, signalLabel } from '../navigation'
 import type { PlatformSite } from '../platform'
 import PlatformMeasurements from './PlatformMeasurements.vue'
-import HydroExercises from '../artifacts/HydroExercises.vue'
+import { demoBuild } from '../distribution'
 import ArtifactGallery from '../artifacts/ArtifactGallery.vue'
 import PlatformRecords from './PlatformRecords.vue'
 
-const TechnologyCases = defineAsyncComponent(() => import('../artifacts/TechnologyCases.vue'))
+const TechnologyCases = demoBuild ? defineAsyncComponent(() => import('../artifacts/TechnologyCases.vue')) : null
+const HydroExercises = demoBuild ? defineAsyncComponent(() => import('../artifacts/HydroExercises.vue')) : null
 const props = defineProps<{ moduleId: string; sites: PlatformSite[] }>()
 const route = useRoute()
 const router = useRouter()
@@ -38,8 +39,8 @@ function applyFilters() {
 }
 </script>
 <template>
-  <TechnologyCases v-if="moduleId === 'artifacts'" />
-  <HydroExercises v-if="moduleId === 'artifacts'" />
+  <TechnologyCases v-if="TechnologyCases && moduleId === 'artifacts'" />
+  <HydroExercises v-if="HydroExercises && moduleId === 'artifacts'" />
   <ArtifactGallery v-if="moduleId==='artifacts'" :sites="sites" />
   <form v-if="seriesModule" class="module-filters" @submit.prevent="applyFilters">
     <label>{{ t('Sinyal') }} <select v-model="metricInput" :aria-label="t('Sinyal')"><option v-for="s in metrics" :key="s" :value="s">{{ signalLabel(s) }}</option></select></label>

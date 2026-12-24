@@ -62,7 +62,7 @@ def test_replay_conflict_actions_and_primary_loss(databases):
         )
         db.execute(
             "TRUNCATE event_changes,event_outbox,maintenance_cases,human_actions,explorer_rule_state,"
-            "alarms,streams,source_records,measurements,source_conflicts,measurement_receipts"
+            "alarms,streams,historian_ledger,historian_samples,source_conflicts,receipt_outbox"
         )
         ingest(db, first, historical=True)
     assert recover_actions(primary, journal, "hes-a") == 5
@@ -125,7 +125,7 @@ def test_archive_late_revision_manifest_and_reconciliation(databases, tmp_path):
         base = ingest(db, first)
         if db.execute("SELECT 1 FROM pg_extension WHERE extname='timescaledb'").fetchone():
             chunk = db.execute(
-                "SELECT range_start,range_end FROM timescaledb_information.chunks WHERE hypertable_name='measurements'"
+                "SELECT range_start,range_end FROM timescaledb_information.chunks WHERE hypertable_name='historian_samples'"
             ).fetchone()
             start, end = chunk["range_start"], chunk["range_end"]
     generation = freeze(primary, start, end)
@@ -397,9 +397,9 @@ def test_kpi_energy_coverage_boundary_and_zero(databases, monkeypatch):
 
     from yont_io.auth import Principal
     from yont_io.config import settings
+    from yont_io.demo_seed import seed_dictionary
     from yont_io.domain.api import KpiQuery, calculate_kpis
     from yont_io.domain.batch import ingest_batch
-    from yont_io.domain.dictionary import seed_dictionary
 
     primary, _ = databases
     monkeypatch.setattr(settings, "database_url", primary)
@@ -460,6 +460,54 @@ def test_unbounded_series_selects_latest_n_then_orders_for_display(databases, mo
     assert [r["source_time"].minute for r in series(q, p)["samples"]] == [1, 2]
 
 
+def test_newest_page_does_not_pair_every_sample_with_every_name(databases, monkeypatch):
+    """The names were joined by scanning all of them for each sample: 28 s for a page of a battery block."""
+    from contextlib import contextmanager
+
+    from yont_io.auth import Principal
+    from yont_io.config import settings
+    from yont_io.domain import api
+    from yont_io.domain.batch import ingest_batch
+
+    primary, _ = databases
+    monkeypatch.setattr(settings, "database_url", primary)
+    plans = []
+
+    @contextmanager
+    def explained(url):
+        with connect(url) as db:
+
+            class Recorder:
+                def execute(self, query, params=None):
+                    plans.append(db.execute("EXPLAIN (ANALYZE,FORMAT JSON) " + query, params).fetchone()["QUERY PLAN"])
+                    return db.execute(query, params)
+
+            yield Recorder()
+
+    with connect(primary) as db:
+        ingest_batch(
+            db,
+            [
+                {**sample(minute, 70), "signal": f"signal-{signal}", "record_id": f"signal-{signal}-{minute}"}
+                for signal in range(40)
+                for minute in range(20)
+            ],
+        )
+    monkeypatch.setattr(api, "connect", explained)
+    q = api.SeriesQuery(site_id="hes-a", equipment_id="generator-1", order="desc", limit=30)
+    page = api.series(q, Principal("reader", "Reader", frozenset(), frozenset({"hes-a"})))
+    assert len(page["samples"]) == 30 and {r["source_time"].minute for r in page["samples"]} == {19}
+
+    def nodes(node):
+        yield node
+        for child in node.get("Plans", []):
+            yield from nodes(child)
+
+    # Pairs of a sample and a name that were formed only to be thrown away: names times samples in the old query.
+    discarded = sum(n.get("Rows Removed by Join Filter", 0) * n["Actual Loops"] for n in nodes(plans[0][0]["Plan"]))
+    assert discarded == 0
+
+
 def test_new_revision_reopens_snapshot_and_moves_archived_source_time(databases, tmp_path):
     from datetime import timedelta
 
@@ -478,7 +526,7 @@ def test_new_revision_reopens_snapshot_and_moves_archived_source_time(databases,
         assert snap["verified"]
         if db.execute("SELECT 1 FROM pg_extension WHERE extname='timescaledb'").fetchone():
             chunk = db.execute(
-                "SELECT range_start,range_end FROM timescaledb_information.chunks WHERE hypertable_name='measurements'"
+                "SELECT range_start,range_end FROM timescaledb_information.chunks WHERE hypertable_name='historian_samples'"
             ).fetchone()
             start, end = chunk["range_start"], chunk["range_end"]
     generation = freeze(primary, start, end)

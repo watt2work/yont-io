@@ -87,11 +87,11 @@ class ReceiptPacketTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "broker refused"):
                 self.dispatch(client)
             self.assertFalse(
-                any("UPDATE measurement_receipts" in call.args[0] for call in db.execute.call_args_list)
+                any("DELETE FROM receipt_outbox" in call.args[0] for call in db.execute.call_args_list)
             )
             self.assertTrue(self.dispatch(client))
             updates = [
-                call for call in db.execute.call_args_list if "UPDATE measurement_receipts" in call.args[0]
+                call for call in db.execute.call_args_list if "DELETE FROM receipt_outbox" in call.args[0]
             ]
             self.assertEqual(len(updates), 1)
             self.assertEqual(updates[0].args[1][0], [r["tuple_id"] for r in rows])

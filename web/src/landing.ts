@@ -162,6 +162,9 @@ export const availableAppsKey: InjectionKey<ComputedRef<AppLink[]>> = Symbol('in
 
 export const releases = [
   { version: portalVersion, entries: [
+    labels('The self-hosted site starts empty. The Watt2Work demo uses synthetic data. Open the source from GitHub in the navigation bar.', 'Yerel kurulum boş başlar. Watt2Work demosu sentetik verilerle çalışır. Kaynak koda üst menüdeki GitHub bağlantısından ulaşabilirsiniz.'),
+  ] },
+  { version: '0.6.0', entries: [
     labels('Open Plants from Menu to see the fleet, live power and links to each facility. Administrators can configure inventory columns.', 'Menü üzerinden Plants ile filo, anlık güç ve tesis bağlantıları açılır. Yöneticiler filo kolonlarını düzenleyebilir.'),
     labels('The facility map shows generating units, capacity by technology, historical readings and timed facility presentations.', 'Tesis haritası üniteleri, teknolojiye göre kurulu kapasiteyi, geçmiş ölçümleri ve süreli tesis sunumunu gösterir.'),
   ] },

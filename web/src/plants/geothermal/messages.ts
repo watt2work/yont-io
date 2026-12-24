@@ -48,7 +48,7 @@ export const geothermalEnglish: Record<string, string> = {
   'Reenjeksiyon': 'Reinjection',
   'Sahne yükleniyor…': 'Loading scene…',
   'JES dijital ikizi': 'Geothermal plant digital twin',
-  'Gediz JES': 'Gediz geothermal plant',
+  ...(import.meta.env.YONT_DEMO ? { 'Gediz JES': 'Gediz geothermal plant' } : {}),
   'Santrali saha, kuyular ve santral alanıyla gez': 'Tour the plant with its field, wells and plant area',
   'İkizde incele': 'Inspect in the twin',
   'JES inceleme görünümü': 'Geothermal plant inspection view',

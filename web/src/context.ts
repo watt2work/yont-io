@@ -24,7 +24,7 @@ export function useScope(catalog?: Ref<Asset[]>) {
     if (granted && !granted.length) return ''
     return assets.value.find(asset => asset.id === 'generator-1')?.id
       || assets.value.find(asset => asset.kind !== 'site')?.id
-      || granted?.find(id => id === 'generator-1') || granted?.[0] || 'generator-1'
+      || granted?.find(id => id === 'generator-1') || granted?.[0] || (session.value?.synthetic ? 'generator-1' : '')
   })
   const scope = computed(() => ({ site_id: siteId.value, equipment_id: equipment.value }))
   const contextQuery = computed(() => ({ site: siteId.value, equipment: equipment.value }))

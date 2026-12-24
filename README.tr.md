@@ -1,66 +1,47 @@
-# yont.io
+# yont.io <sub>by watt2work</sub>
 
-**Kendi yapay zekânı şekillendir.**
+**Kendi yapay zekânı şekillendir.** · Your Own Neural Toolkit for Industrial Operations
 
-**Your Own Neural Toolkit for Industrial Operations**
+[English](README.md) · [Başlayın](#başlayın) · [SantralPilot AI’ı deneyin](https://yont.io/santralpilot/basin?lang=tr) · [Apache 2.0](LICENSE) · [Kaynaklar](NOTICE)
 
-Endüstriyel işletmeler için açık kaynak yapay zekâ araç seti.
+yont.io ile tesisinizin ekipmanlarını, ölçümlerini ve alarmlarını kendi donanımınızda izleyin. Bir ölçümün zaman içindeki değişimini inceleyin ve bakım kararlarını ekibinizle değerlendirin. Arayüz Türkçe ve İngilizce çalışır.
 
-[English](README.md) · [Başlayın](#başlayın) · [Dijital ikizler](#dijital-ikizler) · [Apache 2.0](LICENSE) · [Kaynaklar](NOTICE)
-
-Kendi donanımınız üzerinde çalışan endüstriyel yapay zekâ sistemleri kurun. Bir tesisi üç boyutlu inceleyin ve sentetik ölçümlerle üretim seçeneklerini karşılaştırın.
-
-`Açık Kaynak`  `Apache 2.0`  `Yerel Kurulum`  `Endüstriyel Yapay Zekâ`
-
-![yont.io Türkçe giriş ekranı ve hidroelektrik santrali kesiti](docs/images/yont-io-tr.png)
+**Yeni kurulum boş başlar.** Hangi ekipmanı ve veri kaynağını tanımlayacağınıza siz karar verirsiniz. Kurulum için Watt2Work hesabı açmanız veya yapay zekâ modeli indirmeniz gerekmez.
 
 ## Başlayın
 
-Git, Python 3 ve Compose v2 içeren Docker gerekir. İlk kurulumda bağımlılıklar indirilir, veritabanı eklentileri, portal ve Rust analiz servisi derlenir. Terminalde şu komutları çalıştırın.
+Git, Python 3 ve Compose v2 içeren Docker gerekir. İlk kurulumda portal, veritabanı eklentileri ve Rust analiz aracı derlenir. Terminalde şu komutları çalıştırın.
 
 ```sh
 git clone https://github.com/watt2work/yont-io.git
 cd yont-io
-./scripts/fleet-stack up -d --build --wait --wait-timeout 330
+./scripts/site-stack up -d --build --wait --wait-timeout 330
 ```
 
-[Yerel portalı açın](http://127.0.0.1:8080/?lang=tr). **Başlayın** düğmesi [havza çalışmasını](http://127.0.0.1:8080/santralpilot/basin?lang=tr) açar. [Batarya dijital ikizini](http://127.0.0.1:8080/twins/battery?lang=tr) de inceleyebilirsiniz. Bu iki örnek hesap, GPU veya dil modeli indirmesi gerektirmez.
+[Yerel portalı açın](http://127.0.0.1:8080/?lang=tr). `operator` veya `engineer` hesabıyla giriş yapmak için `.local/site.env` dosyasındaki ilgili `OPERATOR_PASSWORD` veya `ENGINEER_PASSWORD` değerini kullanın. Bu dosya ilk açılışta üretilir. Gizli tutun ve veritabanı yedekleriyle birlikte koruyun.
 
-Filo için `operator` veya `engineer` hesabını kullanın. İlk çalıştırmada oluşturulan `.local/fleet.env` dosyasında bu hesapların parolaları sırasıyla `OPERATOR_PASSWORD` ve `ENGINEER_PASSWORD` alanlarında bulunur. Dosya Git kapsamının dışındadır. Dosyayı gizli tutun ve veritabanı birimleriyle birlikte saklayın.
+Girişte henüz bir tesis tanımlanmadığını göreceksiniz. Hazır olduğunuzda [yerel tesis paketinizi ekleyin](docs/installation.md#register-your-equipment). Aşağıdaki komutlarla servisleri kontrol edebilir ve veritabanı birimlerini koruyarak kurulumu durdurabilirsiniz.
 
 ```sh
-./scripts/fleet-stack ps
+./scripts/site-stack ps
 bash scripts/yont-io-smoke.sh http://127.0.0.1:8080
-./scripts/fleet-stack down
+./scripts/site-stack down
 ```
 
-İkinci komut ölçümlerin yenilendiğini ve eski katalog adreslerinin kapandığını kontrol eder. Son komut, veritabanı birimlerini koruyarak kurulumu durdurur. Yeniden başlatmak için `./scripts/fleet-stack up -d` kullanın.
+Yeniden başlatmak için `./scripts/site-stack up -d` çalıştırın. Mevcut bir kurulumu güncellemeden önce yedek alın ve [geçmiş ölçüm verilerinin taşınması](docs/historian-upgrade.md) bölümünü okuyun.
 
-## Artifacts
+## Dijital ikizler ve SantralPilot AI
 
-[Teknoloji vakaları](web/src/artifacts/scenarios/) hidroelektrik, güneş, rüzgâr, kombine çevrim ve dolaşımlı akışkan yataklı kazanlar için 79 sentetik örnek içerir. Her vakada iki ölçümü karşılaştırın ve farkı incelemek için önerilen yöntemi okuyun. Vaka adı, kod veya ölçümle arama yapabilirsiniz. **Karıştır** filtreye uyan vakaların sırasını değiştirir. Örneğin `PV-STRING` koduyla dizi akımı karşılaştırmasına dönebilirsiniz.
+[Watt2Work demosunda](https://yont.io/?lang=tr) sentetik verilerle [bir havzadaki üretim seçeneklerini karşılaştırın](https://yont.io/santralpilot/basin?lang=tr) veya [batarya dijital ikizini inceleyin](https://yont.io/twins/battery?lang=tr). Demo, kurulumunuzdan ayrı çalışır. Sonuçların kendi tesisiniz için geçerliliği ayrıca değerlendirilmelidir.
 
-Dört [HES hesabında](web/src/artifacts/hydro-exercises.ts) girdileri değiştirip sonucu görebilirsiniz. Vakalar ve hesaplar tarayıcıda çalışır, tesis verisi kullanmaz. Önceki katalog ve ona dayanan modeller kaynak ve paylaşım izinleri incelenmek üzere yayından çekildi. [Kurulum notları](docs/installation.md#artifacts) geçişi açıklar.
+SantralPilot AI’ı kendi kurulumunuzda kullanmak isterseniz ana sayfadaki **SantralPilot AI için başvur** düğmesini seçin veya [Watt2Work’e yazın](mailto:hello@watt2work.com?subject=SantralPilot%20AI). Açılan e-posta taslağını siz inceler ve gönderirsiniz. Taslağa tesis verisi veya erişim bilgisi eklenmez. Başvuru uzaktan erişim izni vermez. Sonraki veri paylaşımı ve erişim için ayrıca onayınız gerekir.
 
-## Dijital ikizler
+## Yerel bileşenler
 
-[Örnek filoda](ops/demo/fleet.json) altı tesis ve 28 ekipman bulunur. **Map → Atlas → Plants** yolunu izleyerek tesisten ekipmana geçin. **Trend** ile ölçüm geçmişini, **Events** ile alarm kayıtlarını inceleyin.
+- [Vue arayüzü](web/) ve [FastAPI servisleri](server/yont_io/) çalışma alanını, yetkileri ve denetim kayıtlarını yönetir.
+- [Yerel kurulum](compose.yaml) geçmiş ölçümler ile işlem günlüğünü ayrı PostgreSQL servislerinde saklar. Yalnızca portal yerel makineden erişime açılır. Filo simülatörü, örnek sahneler ve SantralPilot deneme servisleri tesis imajına girmez.
+- [Ortak çekirdek sürümü](core-release.json) açık kaynak uygulama ve demoda kullanılan kodu eşleştirir. Depodaki geliştirme ve test örnekleri tesisinize yüklenmez. [Kurulum kılavuzu](docs/installation.md) · [Katkı süreci](CONTRIBUTING.md)
 
-| Tesis | Sentetik model |
-| --- | --- |
-| Yeşilırmak HES | 60 MW hidroelektrik ünitesi ve rezervuar |
-| Ege RES | 12 adet 2 MW rüzgâr türbini |
-| Konya GES | 40 MW güneş, 10 MW / 20 MWh batarya ve üç trafo |
-| Trakya Termik | 100 MW termik ünite |
-| İç Anadolu BESS | 4 adet 2,5 MW / 5 MWh batarya bloğu ve dört trafo |
-| Gediz JES | 12,3 MW ikili çevrimli jeotermal ünite |
+## Lisans
 
-[Tesis modelleri](plants/README.md) kalibrasyon verilerini ve varsayımları açıklar. Tesislerin ölçümleri sentetiktir. Model sonuçları sahada ayrıca doğrulanmalıdır. SantralPilot AI mühendislik incelemesine yardımcı olur. Tesise kumanda yetkisi vermez.
-
-## İşletmenize uyarlayın
-
-[Kurulum kılavuzu](docs/installation.md) ağ ayarlarını, testleri, tesis yapılandırmasını ve isteğe bağlı model servislerini anlatır. Varsayılan kurulum yalnızca yerel makinede dinler. Gerçek verileri bağlamadan önce kimlik doğrulama, veri erişimi, ağ yalıtımı ve yedekleme düzenini gözden geçirin.
-
-Özgün kod ve belgeler [Apache 2.0](LICENSE) ile yayımlanır. Diğer materyallerin koşulları [NOTICE](NOTICE), [lisans dizini](web/public/licenses/) ve [model kataloğunda](models/catalog.json) yer alır. Model ağırlıkları ve müşteri kayıtları pakete dahil edilmez.
-
-*Bir Watt2Work açık kaynak projesi.*
+Watt2Work özgün kod ve belgeleri [Apache Lisansı 2.0](LICENSE) ile yayımlar. Diğer bileşenlerin koşulları için [NOTICE](NOTICE), [üçüncü taraf bildirimleri](web/public/licenses/) ve [model kataloğunu](models/catalog.json) inceleyin.

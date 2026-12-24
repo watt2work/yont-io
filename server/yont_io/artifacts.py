@@ -24,6 +24,7 @@ from .auth import (
 )
 from .config import settings
 from .db import connect
+from .domain.historian import EFFECTIVE, of_series
 from .workspace import allowed_asset, at_site, audit
 
 router = APIRouter()
@@ -240,9 +241,12 @@ def scoped_samples(db, ident, q, p):
         raise HTTPException(403, "Paket veri kapsamı dışında.")
     allowed_asset(db, p, row["site_id"], q.equipment_id)
     samples = db.execute(
-        """SELECT source,equipment_id,record_id,revision,source_time,signal,value,unit,quality
-                  FROM effective_measurements WHERE site_id=%s AND equipment_id=%s AND NOT withdrawn
-                  AND (%s::text IS NULL OR signal=%s) ORDER BY source_time DESC,source,record_id LIMIT %s""",
-        (row["site_id"], q.equipment_id, q.signal, q.signal, q.limit),
+        f"""SELECT s.source,s.equipment_id,historian_record_id(n.stem,m.seq) AS record_id,m.revision,m.source_time,
+                  s.signal,m.value,s.unit,m.quality FROM historian_series s
+                  CROSS JOIN LATERAL {of_series(EFFECTIVE, "DESC", first="%(limit)s")} m
+                  JOIN historian_names n ON n.id=m.name_id WHERE s.site_id=%(site)s AND s.equipment_id=%(equipment)s
+                  AND (%(signal)s::text IS NULL OR s.signal=%(signal)s)
+                  ORDER BY source_time DESC,source,record_id LIMIT %(limit)s""",
+        {"site": row["site_id"], "equipment": q.equipment_id, "signal": q.signal, "limit": q.limit},
     ).fetchall()
     return {"digest": row["digest"], "samples": list(reversed(samples))}

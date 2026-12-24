@@ -18,6 +18,7 @@ from .actions import DomainError, request_action
 from .batch import ingest_batch
 from .condition_api import router as condition_router
 from .dictionary import SENSOR_AT, dictionary_at, save_sensor, save_signal
+from .historian import of_series
 from .sources import reconcile
 from .store import connect
 
@@ -49,46 +50,44 @@ def series(q: SeriesQuery, p=user_session):
     require_asset(p, q.site_id, q.equipment_id)
     if q.start and q.end and q.start >= q.end:
         raise HTTPException(422, "Invalid UTC interval")
-    clauses = [] if q.history else ["NOT withdrawn"]
-    values = []
-    for col, op, val in [
-        ("source", "=", q.source),
-        ("signal", "=", q.signal),
-        ("source_time", ">=", q.start),
-        ("source_time", "<", q.end),
-    ]:
-        if val is not None:
-            clauses.append(f"{col}{op}%s")
-            values.append(val)
+    params = {**q.model_dump(), "rows": q.limit + 1}
+    tags = "".join(f" AND s.{col}=%({col})s" for col in ("source", "signal") if params[col] is not None)
+    known = "received_at<=coalesce(%(known_at)s::timestamptz,now())"
+    # Subqueries, not joins: the newest page then stops after a page of the index instead of reading the series.
+    where = f"""(SELECT true FROM historian_ledger l
+        WHERE (l.name_id,l.seq,l.revision)=(m.name_id,m.seq,m.revision) AND l.{known})"""
+    if q.start is not None:
+        where += " AND m.source_time>=%(start)s"
+    if q.end is not None:
+        where += " AND m.source_time<%(end)s"
+    if not q.history:
+        where += f""" AND NOT m.withdrawn AND NOT EXISTS (SELECT 1 FROM historian_ledger newer WHERE
+            (newer.name_id,newer.seq)=(m.name_id,m.seq) AND newer.revision>m.revision AND newer.revision>1
+            AND newer.{known} OFFSET 0)"""
     with connect(settings.database_url) as db:
-        selection = "SELECT raw.*, r.received_at FROM all_measurements raw JOIN source_records r USING(site_id,source,epoch,record_id,revision) WHERE raw.site_id=%s AND r.received_at<=coalesce(%s::timestamptz,now())"
-        if not q.history:
-            selection += """ AND NOT EXISTS (SELECT 1 FROM source_records newer WHERE
-                (newer.site_id,newer.source,newer.epoch,newer.record_id)=(r.site_id,r.source,r.epoch,r.record_id)
-                AND newer.revision>r.revision AND newer.received_at<=coalesce(%s::timestamptz,now()))"""
-            values.insert(0, q.known_at)
-        clauses.append("equipment_id=%s")
         latest_page = q.order == "desc" or (q.start is None and q.end is None)
         time_order = "DESC" if latest_page else "ASC"
+        # OFFSET 0 keeps the name and the receipt a lookup by key for each row of the page. The planner expects a
+        # handful of rows here; as plain joins it scans every name for each of the thousands that do come.
         query = (
-            "WITH eligible AS ("
-            + selection
-            + "), page AS (SELECT * FROM eligible WHERE "
-            + " AND ".join(clauses)
-            + f"""
-               ORDER BY source_time {time_order},source,signal,epoch,record_id,revision LIMIT %s)
+            f"""WITH page AS (SELECT s.site_id,s.source,s.epoch,historian_record_id(n.stem,m.seq) AS record_id,
+               m.revision,s.equipment_id,s.signal,m.source_time,m.value,s.unit,m.quality,m.withdrawn,l.received_at
+               FROM historian_series s CROSS JOIN LATERAL {of_series(where, time_order, first="%(rows)s")} m
+               CROSS JOIN LATERAL (SELECT stem FROM historian_names WHERE id=m.name_id OFFSET 0) n
+               CROSS JOIN LATERAL (SELECT received_at FROM historian_ledger
+                WHERE (name_id,seq,revision)=(m.name_id,m.seq,m.revision) OFFSET 0) l
+               WHERE s.site_id=%(site_id)s AND s.equipment_id=%(equipment_id)s{tags}
+               ORDER BY source_time {time_order},source,signal,epoch,record_id,revision LIMIT %(rows)s)
                SELECT m.*,d.sensor_id,d.revision AS calibration_revision,d.document AS calibration_document,
                CASE WHEN d.scale IS NOT NULL AND d.unit=m.unit THEN m.value*d.scale+d.offset_value
                     WHEN m.unit='kW' THEN m.value/1000 ELSE m.value END AS normalized_value,
                CASE WHEN d.unit=m.unit THEN d.normalized_unit WHEN m.unit='kW' THEN 'MW' ELSE m.unit END normalized_unit
                FROM page m LEFT JOIN LATERAL ("""
-            + SENSOR_AT
+            + SENSOR_AT.replace("%s", "%(known_at)s")
             + f""") d ON true
                ORDER BY m.source_time {time_order},m.source,m.signal,m.epoch,m.record_id,m.revision"""
         )
-        rows = db.execute(
-            query, (q.site_id, q.known_at, *values, q.equipment_id, q.limit + 1, q.known_at)
-        ).fetchall()
+        rows = db.execute(query, params).fetchall()
     page = rows[: q.limit]
     if latest_page and q.order == "asc":
         page.sort(
@@ -293,7 +292,8 @@ def source_quality(site_id: str, p=user_session):
     with connect(settings.database_url) as db:
         sources = db.execute(
             """SELECT source,epoch,count(*) AS records,max(received_at) AS last_received
-            FROM source_records WHERE site_id=%s GROUP BY source,epoch ORDER BY source,epoch""",
+            FROM historian_ledger l JOIN historian_names n ON n.id=l.name_id
+            WHERE site_id=%s GROUP BY source,epoch ORDER BY source,epoch""",
             (site_id,),
         ).fetchall()
         checks = db.execute(
@@ -429,11 +429,11 @@ def calculate_kpis(q: KpiQuery, p=user_session):
         capacity = defs["capacity_ratio"]["parameters"]["installed_capacity_mw"]
         result = db.execute(
             """WITH raw AS (
-            SELECT m.* FROM all_measurements m JOIN source_records s USING(site_id,source,epoch,record_id,revision)
+            SELECT m.* FROM historian_records m
             WHERE m.site_id=%s AND m.equipment_id=%s AND m.source=%s AND m.signal='active_power'
-              AND m.source_time>=%s AND m.source_time<%s AND NOT m.withdrawn AND s.received_at<=coalesce(%s::timestamptz,now())
-              AND NOT EXISTS(SELECT 1 FROM source_records n WHERE (n.site_id,n.source,n.epoch,n.record_id)=
-                    (s.site_id,s.source,s.epoch,s.record_id) AND n.revision>s.revision AND n.received_at<=coalesce(%s::timestamptz,now()))
+              AND m.source_time>=%s AND m.source_time<%s AND NOT m.withdrawn AND m.received_at<=coalesce(%s::timestamptz,now())
+              AND NOT EXISTS(SELECT 1 FROM historian_ledger n WHERE (n.name_id,n.seq)=(m.name_id,m.seq)
+                    AND n.revision>m.revision AND n.revision>1 AND n.received_at<=coalesce(%s::timestamptz,now()) OFFSET 0)
             ), points AS (
             SELECT m.source_time,CASE WHEN count(*)=1 AND bool_and(m.quality='good') THEN max(
                 CASE WHEN d.unit=m.unit AND d.normalized_unit='MW' THEN m.value*d.scale+d.offset_value

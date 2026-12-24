@@ -1,0 +1,26 @@
+#!/usr/bin/env python3
+"""Run the empty site with installation-specific credentials and a stable Compose project."""
+import os
+import secrets
+import sys
+from pathlib import Path
+
+root = Path(__file__).resolve().parents[1]
+os.chdir(root)
+os.umask(0o077)
+folder = root / ".local"
+folder.mkdir(exist_ok=True)
+(folder / "site-config").mkdir(exist_ok=True)
+env = folder / "site.env"
+if not env.exists():
+    keys = ("SESSION_KEY", "PROXY_TOKEN", "MAIN_PASSWORD", "JOURNAL_PASSWORD",
+            "OPERATOR_PASSWORD", "ENGINEER_PASSWORD")
+    with env.open("x") as stream:
+        for key in keys:
+            print(f"{key}={secrets.token_hex(32)}", file=stream)
+    print(f"Generated site credentials in {env}", flush=True)
+args = ["docker", "compose", "--env-file", str(env), "-f", "compose.yaml"]
+override = folder / "compose.site.override.yaml"
+if override.is_file():
+    args.extend(["-f", str(override)])
+os.execvp("docker", [*args, *sys.argv[1:]])

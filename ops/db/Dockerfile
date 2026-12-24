@@ -10,4 +10,6 @@ FROM postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf7
 RUN apt-get update && apt-get install -y --no-install-recommends libgeos-c1t64=3.15.1-1.pgdg12+1 libproj25 libjson-c5 libxml2 libprotobuf-c1 && rm -rf /var/lib/apt/lists/*
 COPY --from=build /stage/ /
 COPY extensions.sql /docker-entrypoint-initdb.d/10-extensions.sql
-CMD ["postgres", "-c", "shared_preload_libraries=timescaledb", "-c", "timescaledb.max_background_workers=0"]
+# jit=off: cost estimates over a hypertable's many chunks are far too high, so short reads were compiled first.
+# Compiling took seconds on the single core this server has (28 of 46 s for one page of a battery block).
+CMD ["postgres", "-c", "shared_preload_libraries=timescaledb", "-c", "timescaledb.max_background_workers=0", "-c", "jit=off"]

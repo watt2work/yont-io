@@ -3,7 +3,7 @@
 # with the seed, Playwright, teardown.
 #   1. login-console.spec.ts with sign-in methods "email" (mail transport `file`, admin domain operator.example)
 #   2. pilot.spec.ts with YONT_IO_AUTH_METHODS empty (transition path: the password pilot login still works)
-# Usage: scripts/e2e [login|pilot]      (default: both; web/dist is built when missing or older than web/src)
+# Usage: scripts/e2e [login|pilot]      (default: both; synthetic assets are built in the test directory)
 # YONT_IO_CHROME_PATH selects the browser (Chrome is found automatically on Windows).
 set -u
 cd "$(dirname "$0")/.."
@@ -52,9 +52,8 @@ if [ -x .venv/Scripts/python.exe ]; then python=.venv/Scripts/python.exe; else p
 
 # Web build and browser tooling ---------------------------------------------------------------------------
 [ -d web/node_modules ] || npm --prefix web ci || { status=6; exit 6; }
-if [ ! -f web/dist/index.html ] || [ -n "$(find web/src web/index.html -newer web/dist/index.html -print -quit 2>/dev/null)" ]; then
-  npm --prefix web run build || { status=7; exit 7; }
-fi
+# The synthetic portal belongs only to this throwaway server. Leave the site build untouched.
+(cd web && ./node_modules/.bin/vite build --config vite.synthetic.config.ts --outDir "$work/web") || { status=7; exit 7; }
 if [ -z "${YONT_IO_CHROME_PATH:-}" ]; then
   for candidate in "/c/Program Files/Google/Chrome/Application/chrome.exe" \
                    "/c/Program Files (x86)/Google/Chrome/Application/chrome.exe"; do
@@ -77,7 +76,7 @@ start_server() {  # $1 = sign-in methods ("" keeps the password pilot login)
     export YONT_IO_PROXY_TOKEN="$(secret)" YONT_IO_PILOT_PASSWORD="$operator_password"
     export YONT_IO_ENGINEER_PASSWORD="$engineer_password" YONT_IO_PUBLIC_ORIGIN="$origin"
     export YONT_IO_SIGNING_KEY_FILE="$work/release.pem" YONT_IO_SIGNING_PUBLIC_KEY_FILE="$work/release.pub"
-    export YONT_IO_MODEL_ROOT="$work/models"
+    export YONT_IO_MODEL_ROOT="$work/models" YONT_IO_WEB_DIST="$work/web"
     export YONT_IO_AUTH_METHODS="$1" YONT_IO_ADMIN_EMAIL_DOMAINS=operator.example
     export YONT_IO_MAIL_TRANSPORT=file YONT_IO_GMAIL_SENDER=e2e@yont-io.test YONT_IO_E2E_MAIL_CODE_FILE="$codes"
     exec "$python" -m uvicorn --app-dir server yont_io.main:app --host 127.0.0.1 --port "$port" --no-access-log

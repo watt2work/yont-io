@@ -1,5 +1,4 @@
-"""The demo reads data files that sit beside its modules at import time. The image's .dockerignore is an allowlist,
-so a file the demo needs but the allowlist does not re-include is missing from the image and the demo never starts."""
+"""Developer fixtures must stay available to tests and outside site images."""
 
 import re
 from fnmatch import fnmatch
@@ -23,10 +22,13 @@ def test_demo_finds_its_data_files():
     assert {"fleet.json", "storage_traces.json", "transformer_traces.json", "bess_transformer_traces.json"} <= set(sibling_files())
 
 
-def test_demo_data_files_reach_the_image():
+def test_site_image_excludes_demo_payloads():
     allowed = reincluded()
-    missing = [
-        name for name in sibling_files()
-        if not (DEMO / name).is_file() or not any(fnmatch(f"ops/demo/{name}", pattern) for pattern in allowed)
-    ]
-    assert not missing, f"Not in the demo image (add a ! rule to .dockerignore): {missing}"
+    assert all((DEMO / name).is_file() for name in sibling_files())
+    assert not any(fnmatch(f"ops/demo/{name}", pattern) for name in sibling_files() for pattern in allowed)
+    image = (ROOT / "Dockerfile").read_text()
+    assert "YONT_IO_SITE_ONLY=1" in image
+    assert not any(path in image for path in ("ops/demo", "plants/", "reviewSamples.json", "caseEvidence"))
+    compose = (ROOT / "compose.yaml").read_text()
+    assert 'YONT_IO_SEED: "0"' in compose and 'YONT_IO_FLEET_DEMO: "0"' in compose
+    assert "ops/demo" not in compose and "yont-io-fleet" not in compose

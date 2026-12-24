@@ -1,3 +1,4 @@
+import { demoBuild } from '../distribution'
 import type { Component } from 'vue'
 import type { Asset } from '../api'
 import { geothermalEntry } from './geothermal/entry'
@@ -36,7 +37,7 @@ export type PlantEntry = {
  * The plants of the Plants page, in the order they are asked (the first whose twin opens wins): a new plant adds
  * its entry here and nothing else in the page.
  */
-export const plantEntries: PlantEntry[] = [transformerEntry, hydroEntry, thermalEntry, solarEntry, windEntry, geothermalEntry, storageEntry]
+export const plantEntries: PlantEntry[] = demoBuild ? [transformerEntry, hydroEntry, thermalEntry, solarEntry, windEntry, geothermalEntry, storageEntry] : []
 
 /** The first plant whose twin opens for the context. */
 export function openPlant(context: PlantContext, previous?: { entry: PlantEntry; open: OpenTwin }) {

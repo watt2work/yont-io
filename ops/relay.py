@@ -18,9 +18,11 @@ from pathlib import Path
 import paho.mqtt.client as mqtt
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "server"))
+from yont_io.config import settings
 from yont_io.domain.api import Measurement
 from yont_io.domain.batch import ingest_batch
 from yont_io.domain.store import connect, ingest
+from yont_io.domain.upgrade import switched
 
 SITE = os.getenv("YONT_IO_SITE_ID", "hes-a")
 # "sim" is the synthetic plant publisher (plants/publish.py). The broker ACL and the sw_source
@@ -136,7 +138,7 @@ def dispatch(client):
         if ROLE == "ingest":
             rows = db.execute(
                 """SELECT ctid::text AS tuple_id,site_id,source,epoch,record_id,revision,digest,status AS result
-                FROM measurement_receipts WHERE site_id=%s AND source=%s AND pending
+                FROM receipt_outbox WHERE site_id=%s AND source=%s
                 ORDER BY epoch,record_id,revision,digest LIMIT 200 FOR UPDATE SKIP LOCKED""",
                 (SITE, next(SOURCE_TURN)),
             ).fetchall()
@@ -166,7 +168,9 @@ def dispatch(client):
             if reason is None or reason.is_failure:
                 raise RuntimeError("broker refused publish")
         if ROLE == "ingest":
-            db.execute("UPDATE measurement_receipts SET pending=false WHERE ctid=ANY(%s::tid[])", (tids,))
+            # The rows are locked since they were read, so their addresses still hold. A record repeated
+            # meanwhile waits for this transaction and then queues a new answer.
+            db.execute("DELETE FROM receipt_outbox WHERE ctid=ANY(%s::tid[])", (tids,))
         else:
             db.execute(
                 "UPDATE event_outbox SET status='sent' WHERE transition_id=%s", (row["transition_id"],)
@@ -225,6 +229,13 @@ def new_client(direction):
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO)
+    if ROLE == "ingest" and not settings.receipt_outbox:
+        sys.exit("The relay delivers the receipts that YONT_IO_RECEIPT_OUTBOX=0 switches off.")
+    if ROLE == "ingest":
+        with connect(DSN) as db:
+            # Between `upgrade copy` and `upgrade finish` the new tables exist but are not the historian yet.
+            if not switched(db):
+                sys.exit("This historian has not been carried over yet; see docs/historian-upgrade.md.")
     clients = [new_client("tx")]
     if ROLE == "ingest":
         clients.append(new_client("rx"))
