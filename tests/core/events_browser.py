@@ -22,7 +22,10 @@ from psycopg.conninfo import conninfo_to_dict, make_conninfo
 from psycopg.rows import dict_row
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "server"))
+sys.path[:0] = [str(ROOT / "server"), str(ROOT / "tests")]
+from support import install_test_provider  # noqa: E402
+
+install_test_provider()
 
 
 @contextmanager
@@ -126,8 +129,8 @@ def main():
                 "-m",
                 "uvicorn",
                 "--app-dir",
-                "server",
-                "yont_io.main:app",
+                "tests/core",
+                "fixture_server:app",
                 "--host",
                 "127.0.0.1",
                 "--port",

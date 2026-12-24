@@ -1,0 +1,113 @@
+#!/usr/bin/env python3
+"""Inspect the actual outgoing Git objects, including intermediate commits, before publication."""
+import json
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+from site_policy import check_bytes, check_path, private_paths
+
+HERE = Path(__file__).resolve().parent
+POLICY = ("verify-site-push", "site_policy.py", "edition-paths.txt", "site-assets.sha256")
+PRIVATE = private_paths()
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args])
+
+
+def install():
+    if subprocess.run(["git", "config", "--get", "core.hooksPath"], stdout=subprocess.DEVNULL).returncode == 0:
+        sys.exit("Existing hooksPath configured. Integrate the checks in your existing hook.")
+    hooks = Path(git("rev-parse", "--git-path", "hooks").decode().strip()).resolve()
+    hook = hooks / "pre-push"
+    target = hooks / "yont-site-guard"
+    if hook.is_symlink() or target.is_symlink():
+        sys.exit("Refusing linked hook paths.")
+    flag = json.loads(Path("web/edition.json").read_bytes())["demo"]
+    if type(flag) is not bool:
+        sys.exit("Invalid edition flag.")
+    edition = "demo" if flag else "site"
+    wrapper = ('#!/bin/sh\nexec python3 "$(dirname "$0")/yont-site-guard/verify-site-push" '
+               f'--pre-push {edition} "$@"\n')
+    if hook.exists() and hook.read_text() != wrapper:
+        sys.exit("Existing pre-push hook or changed edition. Inspect before installing.")
+    if not hook.exists() and target.exists():
+        sys.exit("Existing hook directory. Inspect before installing.")
+    target.mkdir(parents=True, exist_ok=True)
+    for name in POLICY:
+        shutil.copyfile(HERE / name, target / name)
+    hook.write_text(wrapper)
+    hook.chmod(0o755)
+    print(f"Installed local {edition} pre-push checks from the reviewed checkout.")
+
+
+def check_tree(tree, seen):
+    entries = git("ls-tree", "-rz", tree).split(b"\0")
+    paths = set()
+    with subprocess.Popen(["git", "cat-file", "--batch"], stdin=subprocess.PIPE, stdout=subprocess.PIPE) as batch:
+        try:
+            for entry in entries:
+                if not entry:
+                    continue
+                meta, path = entry.split(b"\t", 1)
+                mode, kind, oid = meta.split()
+                name = path.decode("utf-8")
+                paths.add(name)
+                if mode not in (b"100644", b"100755") or kind != b"blob":
+                    sys.exit("Linked files and submodules cannot be published.")
+                if (name, oid) in seen:
+                    continue
+                check_path(name, PRIVATE)
+                batch.stdin.write(oid + b"\n")
+                batch.stdin.flush()
+                header = batch.stdout.readline().split()
+                if header[:2] != [oid, b"blob"] or len(header) != 3 or int(header[2]) > 64 * 1024 * 1024:
+                    sys.exit("Unreadable or oversized Git object.")
+                raw = batch.stdout.read(int(header[2]))
+                if len(raw) != int(header[2]) or batch.stdout.read(1) != b"\n":
+                    sys.exit("Incomplete Git object.")
+                check_bytes(name, raw)
+                seen.add((name, oid))
+        finally:
+            batch.stdin.close()
+    if batch.returncode or "web/edition.json" not in paths:
+        sys.exit("Not a complete site tree.")
+
+
+def outgoing(edition, remote, url):
+    if edition == "demo":
+        if re.search(r"[:/]watt2work/yont-io(?:\.git)?/?$", url, re.I) or remote == "upstream":
+            sys.exit("Never push the demo repository to the public upstream.")
+        return
+    if edition != "site":
+        sys.exit("Unknown edition.")
+    commits = set()
+    for line in sys.stdin:
+        _, oid, _, old = line.split()
+        if not oid.strip("0"):
+            continue
+        tip = git("rev-parse", "--verify", f"{oid}^{{commit}}").decode().strip()
+        # Always inspect the tip. A file added then removed on the branch is still in its history.
+        commits.add(tip)
+        exclude = ["--remotes=origin"]
+        if old.strip("0") and subprocess.run(["git", "cat-file", "-e", old]).returncode == 0:
+            exclude.append(old)
+        commits.update(git("rev-list", tip, "--not", *exclude).decode().splitlines())
+    seen = set()
+    for commit in sorted(commits):
+        check_tree(commit, seen)
+    print(f"Site policy verified {len(commits)} outgoing commits.")
+
+
+if __name__ == "__main__":
+    if sys.argv[1:] == ["--install"]:
+        install()
+    elif len(sys.argv) == 3 and sys.argv[1] == "--tree":
+        check_tree(sys.argv[2], set())
+    elif len(sys.argv) == 5 and sys.argv[1] == "--pre-push":
+        outgoing(*sys.argv[2:])
+    else:
+        sys.exit("Use --install or --tree COMMIT.")

@@ -1,17 +1,15 @@
 <script setup lang="ts">
 import { t } from '../i18n'
-import { computed, defineAsyncComponent, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ArrowUpRight } from 'lucide-vue-next'
 import { signals, signalLabel } from '../navigation'
 import type { PlatformSite } from '../platform'
 import PlatformMeasurements from './PlatformMeasurements.vue'
-import { demoBuild } from '../distribution'
+import { TechnologyCases, HydroExercises } from '../editionViews'
 import ArtifactGallery from '../artifacts/ArtifactGallery.vue'
 import PlatformRecords from './PlatformRecords.vue'
 
-const TechnologyCases = demoBuild ? defineAsyncComponent(() => import('../artifacts/TechnologyCases.vue')) : null
-const HydroExercises = demoBuild ? defineAsyncComponent(() => import('../artifacts/HydroExercises.vue')) : null
 const props = defineProps<{ moduleId: string; sites: PlatformSite[] }>()
 const route = useRoute()
 const router = useRouter()

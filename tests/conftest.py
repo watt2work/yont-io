@@ -1,6 +1,9 @@
 import os
 
 import pytest
+from support import install_test_provider
+
+install_test_provider()
 
 
 @pytest.fixture(scope="session")

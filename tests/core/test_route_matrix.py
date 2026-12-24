@@ -22,8 +22,6 @@ ANONYMOUS_OK = {
     ("POST", "/api/v1/session/login"),
     ("POST", "/api/v1/session/dev"),
     ("POST", "/api/v1/session/logout"),
-    # The public demo form mails the team. Trial admission and all model operations require sign-in.
-    ("POST", "/api/v1/santralpilot/demo-requests"),
     # artifact viewer: authorized by a short-lived ticket in the path
     ("GET", "/artifact-view/{ticket}"),
     # forge webhook: authorized by an HMAC signature header

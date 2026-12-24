@@ -77,7 +77,7 @@ export function exteriorLayer(getSites: () => AtlasSite[], getSun: () => Sun, ge
       map.triggerRepaint()
     } catch { if (!entry.abort.signal.aborted) status(site.id,'error') }
   }
-  // Before an exterior has loaded: the Ege RES ridge is five kilometres across, so a camera on one of its
+  // Before an exterior has loaded: the the wind farm ridge is five kilometres across, so a camera on one of its
   // turbines (Plants → Atlas) must start the load though the catalogue point is off screen.
   const firstSpan=(site:{exterior?:string})=>modelledSite(site.exterior)?.span ?? 960
   const layer:CustomLayerInterface = {

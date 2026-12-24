@@ -49,12 +49,12 @@ test('multi-database tag search, historian modes, chronological preview and expo
   expect(panels[0]).toBe(panels[1])
   await shot(page,'desktop-query')
   const database = page.getByLabel('Database',{exact:true})
-  await database.selectOption('demo-hes')
+  await database.selectOption('test-1')
   await page.getByLabel('Tag name',{exact:true}).fill('act?ve_*')
   await page.getByLabel('Tag name match').selectOption('exact')
   await expect(hits.getByRole('checkbox')).toHaveCount(1)
   await hits.getByRole('checkbox').check()
-  await database.selectOption('demo-ges')
+  await database.selectOption('test-2')
   await page.getByLabel('Tag name',{exact:true}).fill('state_of_charge')
   await expect(hits.getByRole('checkbox')).toHaveCount(1)
   await hits.getByRole('checkbox').check()
@@ -122,8 +122,8 @@ test('multi-database tag search, historian modes, chronological preview and expo
 
 test('a site and equipment link opens with its tag selected', async ({page}) => {
   await login(page)
-  await page.goto('/dataport?site=demo-hes&equipment=generator-1&signal=active_power&source=fleet-demo')
-  await expect(page.getByLabel('Database',{exact:true})).toHaveValue('demo-hes')
+  await page.goto('/dataport?site=test-1&equipment=generator-1&signal=active_power&source=fleet-demo')
+  await expect(page.getByLabel('Database',{exact:true})).toHaveValue('test-1')
   await expect(page.locator('.dp-tag-list input')).toHaveCount(1)
   await expect(page.getByRole('checkbox',{name:/active_power/})).toBeChecked()
   const time = page.locator('.dp-time')
@@ -235,16 +235,16 @@ test('tag search retries only the failed facility and distinguishes a lost conne
   let otherFacilityRequests = 0
   page.on('request', req => {
     if (req.url().includes('/sites/') && req.url().endsWith('/dataport/tags') &&
-        !req.url().includes('/sites/demo-ges/')) otherFacilityRequests++
+        !req.url().includes('/sites/test-2/')) otherFacilityRequests++
   })
-  const solar = '**/sites/demo-ges/api/v1/dataport/tags'
+  const solar = '**/sites/test-2/api/v1/dataport/tags'
   await page.route(solar, route => route.abort('internetdisconnected'), {times:1})
   await page.route(solar, route => route.fulfill({
     status:503, json:{detail:'Veritabanı bağlantısı zamanında alınamadı.'}, headers:{'X-Request-ID':'qa-solar-12345'},
   }), {times:1})
   await login(page)
   const notice = page.locator('.dp-search').getByRole('alert')
-  await expect(notice).toContainText('Tags could not be loaded for Konya GES.')
+  await expect(notice).toContainText('Tags could not be loaded for Test Solar.')
   await expect(notice).toContainText('timed out waiting for a database connection')
   await expect(notice).toContainText('qa-solar-12345')
   const hits = page.locator('.dp-tag-list')
@@ -257,7 +257,7 @@ test('tag search retries only the failed facility and distinguishes a lost conne
   await expect(notice).not.toContainText(/HTTP|qa-solar-12345/)
   await notice.getByRole('button',{name:'Try again'}).click()
   await expect(notice).toHaveCount(0)
-  await expect(hits.getByRole('checkbox',{name:/Konya GES/}).first()).toBeVisible()
+  await expect(hits.getByRole('checkbox',{name:/Test Solar/}).first()).toBeVisible()
   await expect(selected).toBeChecked()
   expect(otherFacilityRequests).toBe(initialRequests)
 })

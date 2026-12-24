@@ -111,13 +111,13 @@ test('the home Atlas frames the compact battery yard and opens its first block',
   await atlas(page)
   const site = { site_id:'south', longitude:34.03, latitude:38.37, technology:'storage' }
   await page.route('**/sites/south/api/v1/assets*', route => route.fulfill({ json:{ assets:[
-    { ...site, id:'south', kind:'site', name:'İç Anadolu BESS' },
+    { ...site, id:'south', kind:'site', name:'Test Battery' },
     ...[1,2,3,4].map(i => ({ ...site, id:'battery-'+i, kind:'battery', name:'BESS '+i, capacity_mw:2.5, signals:['active_power'] })),
   ] } }))
   await page.goto('/')
   const frame = page.locator('.atlas-portal')
   await frame.getByLabel('Atlas facility').selectOption('south')
-  await expect(frame.getByRole('heading', {name:'İç Anadolu BESS'})).toBeVisible()
+  await expect(frame.getByRole('heading', {name:'Test Battery'})).toBeVisible()
   await expect(frame.locator('.atlas-scene')).toHaveAttribute('data-map-ready','true')
   await expect(frame.locator('.atlas-preview-status')).toHaveCount(0)
   // The 45 m yard should fill most of the available width, even on a phone.
@@ -130,7 +130,7 @@ test('the home Atlas frames the compact battery yard and opens its first block',
       return 45 * 512 * 2 ** zoom / metres / (await scene.boundingBox())!.width
     }).toBeGreaterThan(.55)
   }
-  await frame.getByRole('link', {name:'yont.io Atlas · İç Anadolu BESS'}).click()
+  await frame.getByRole('link', {name:'yont.io Atlas · Test Battery'}).click()
   await expect(page).toHaveURL(/\/atlas\?site=south&equipment=battery-1/)
   await expect(page.locator('.atlas-place [data-model=illustrative]')).toHaveAttribute('data-state','ready')
 })
@@ -368,21 +368,12 @@ test('unavailable historical samples do not replace live readings and Now resume
   expect(new URL(page.url()).searchParams.has('at')).toBe(false)
 })
 
-test('home previews frame the dam, turbine and plant independently of the terrain extent', () => {
+test('an installed model frames the local site without a hosted design', () => {
   const point: [number, number] = [28, 38]
-  for (const [exterior, technology, span] of [
-    ['yesilirmak-dam', 'hydro', 2400], ['ege-res', 'wind', 5200], ['gediz-jes', 'geothermal', 3600],
-  ] as const) {
-    const site = { point, exterior, technology, model:'illustrative', bearing:0 } as AtlasSite
-    for (const [width, height] of [[644, 540], [342, 318]]) {
-      const camera = previewCamera(site, width, height, span)!
-      const visibleWidth = width * 40075016.686 * Math.cos(point[1] * Math.PI / 180) / (512 * 2 ** camera.zoom)
-      expect(visibleWidth).toBeLessThan(span / 2)
-      expect(camera).toEqual(previewCamera(site, width, height))
-      if (technology === 'wind') expect(camera.center).not.toEqual(point)
-      const installed = previewCamera({...site, model:'package'}, width, height, span)!
-      expect(installed.center).toEqual(point)
-      expect(installed.zoom).toBeLessThan(camera.zoom)
-    }
+  const site = { point, technology: 'hydro', model: 'package', bearing: 0 } as AtlasSite
+  for (const [width, height] of [[644, 540], [342, 318]]) {
+    const view = previewCamera(site, width, height, 1000)!
+    expect(view.center).toEqual(point)
+    expect(Number.isFinite(view.zoom)).toBe(true)
   }
 })

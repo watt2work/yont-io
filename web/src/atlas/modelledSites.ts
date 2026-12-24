@@ -1,9 +1,7 @@
+import { twinSites } from './editionSites'
 import type { Group } from 'three'
 import type { WaterTime } from '../plants/hydro/stationWater'
 import { demoBuild } from '../distribution'
-import { gedizAtlas } from '../plants/geothermal/atlas'
-import { yesilirmakAtlas } from '../plants/hydro/yesilirmak/atlas'
-import { egeAtlas } from '../plants/wind/ege/atlas'
 
 /**
  * Atlas camera for a view of a modelled site: the point looked at, east and south of the site pin in metres, with
@@ -40,11 +38,7 @@ export type ModelledSite = {
 }
 
 /** The modelled plants, by design: a new plant adds its content here and nothing else in Atlas. */
-export const modelledSites: Record<string, ModelledSite> = demoBuild ? {
-  'yesilirmak-dam': yesilirmakAtlas,
-  'ege-res': egeAtlas,
-  'gediz-jes': gedizAtlas,
-} : {}
+export const modelledSites: Record<string, ModelledSite> = demoBuild ? twinSites : {}
 export const modelledSite = (design?: string) => design ? modelledSites[design] : undefined
 const models = new Map<string, Promise<ModelledModel>>()
 /** A design's model, loaded once. */
@@ -56,4 +50,4 @@ export function modelledModel(design?: string) {
   return model
 }
 /** The picker of an illustrative hydro site without a modelled exterior (the generic dam). */
-export const hydroViews = modelledSites['yesilirmak-dam']?.views ?? [{ id: 'site', name: 'Tesis bütünü' }]
+export const hydroViews = Object.values(modelledSites).find(site => site.technology === 'hydro')?.views ?? [{ id: 'site', name: 'Tesis bütünü' }]

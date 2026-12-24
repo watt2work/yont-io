@@ -1,4 +1,0 @@
-# Compatibility for older checkout instructions. Never attach the legacy fleet volumes.
-name: yont-io-site
-include:
-  - compose.yaml

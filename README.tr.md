@@ -40,7 +40,7 @@ SantralPilot AI’ı kendi kurulumunuzda kullanmak isterseniz ana sayfadaki **Sa
 
 - [Vue arayüzü](web/) ve [FastAPI servisleri](server/yont_io/) çalışma alanını, yetkileri ve denetim kayıtlarını yönetir.
 - [Yerel kurulum](compose.yaml) geçmiş ölçümler ile işlem günlüğünü ayrı PostgreSQL servislerinde saklar. Yalnızca portal yerel makineden erişime açılır. Filo simülatörü, örnek sahneler ve SantralPilot deneme servisleri tesis imajına girmez.
-- [Ortak çekirdek sürümü](core-release.json) açık kaynak uygulama ve demoda kullanılan kodu eşleştirir. Depodaki geliştirme ve test örnekleri tesisinize yüklenmez. [Kurulum kılavuzu](docs/installation.md) · [Katkı süreci](CONTRIBUTING.md)
+- [Ortak çekirdek sürümü](core-release.json) açık kaynak uygulama ve demoda kullanılan kodu eşleştirir. Demo kayıtları bu dağıtıma dahil edilmez. Testler geçici girdilerini kendileri üretir. [Kurulum kılavuzu](docs/installation.md) · [Katkı süreci](CONTRIBUTING.md)
 
 ## Lisans
 

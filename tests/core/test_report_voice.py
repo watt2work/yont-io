@@ -31,8 +31,8 @@ def report_api(monkeypatch):
 
     app = FastAPI()
     app.include_router(report_voice.router, prefix="/api/v1")
-    monkeypatch.setattr(settings, "site_id", "demo-hes")
-    app.dependency_overrides[get_principal] = lambda: Principal("operator", "Operator", frozenset(), {"demo-hes"})
+    monkeypatch.setattr(settings, "site_id", "test-1")
+    app.dependency_overrides[get_principal] = lambda: Principal("operator", "Operator", frozenset(), {"test-1"})
     with TestClient(app) as client:
         yield client
 
@@ -91,7 +91,7 @@ def test_whitespace_is_not_sent_to_mac(report_api):
 def test_other_site_cannot_request_audio(report_api, monkeypatch):
     from yont_io.config import settings
 
-    monkeypatch.setattr(settings, "site_id", "demo-res")
+    monkeypatch.setattr(settings, "site_id", "test-3")
     assert report_api.post("/api/v1/reports/speech", json={"text": "Rapor hazır."}).status_code == 403
 
 

@@ -273,14 +273,6 @@ uv run --locked pytest tests/plants
 
 Her telemetri satırı `yont-io/v1/{tesis}/in/{kaynak}/telemetry` için bir mesajdır. Alanları [Sample](core/samples.py) tanımlar. `record_id`, aynı tohum yeniden oynatıldığında tekilleşecek biçimde kararlıdır.
 
-## yont.io filo demosunda (demo-hes)
-
-Filo demosu (`ops/demo/serve.py`) `demo-hes` ünitesini varsayılan olarak referans üreticiyle (`ops/demo/hydro.py`) besler. `YONT_IO_YESILIRMAK_PLANT=1` ile ünite bu santral modelinden beslenir (`ops/demo/yesilirmak.py`):
-
-- Dokuz referans kanal santral fiziğinden üretilir; adları ve birimleri değişmez.
-- `generator-1` üzerine 16 ek kanal yazılır: stator sıcaklığı, yatak titreşimi, rezervuar girişi, dolusavak kapakları, soğutma suyu, hava durumu vb.
-
-
 ## yont.io'ya canlı yayın (MQTT)
 
 Simülatör, yont.io'ya mevcut raporlama bağlayıcıları gibi bağlanır. `sim` kaynağı olarak, `{tesis}.sim` sertifikasıyla, `yont-io/v1/{tesis}/in/sim/telemetry` konusuna QoS 1 ile yayın yapar. Alım hattının uygulama alındılarını `yont-io/v1/{tesis}/receipt/sim` konusundan sayar.

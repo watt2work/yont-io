@@ -3,23 +3,11 @@ import hashlib
 import io
 import secrets
 import wave
-from pathlib import Path
 
 import httpx
 import pytest
 
 WORKER = "/api/v1/report-voice/worker"
-
-
-def test_only_worker_routes_go_from_the_public_gateway_to_the_socket(monkeypatch):
-    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[2] / "ops/demo"))
-    from hosted import gateway_config
-
-    config = gateway_config(8000, "localhost:8100", {"demo-hes": "localhost:8101"}, voice_socket="/tmp/ema.sock")
-    assert f"@emaWorker path {WORKER}/claim {WORKER}/result/*" in config
-    assert "reverse_proxy @emaWorker unix//tmp/ema.sock" in config
-    assert "/speech" not in config
-    assert "@emaWorker" not in gateway_config(8000, "localhost:8100", {})
 
 
 @pytest.mark.parametrize(("result", "expected"), [("wav", 200), ("invalid", 503), ("busy", 429), ("offline", 503)])

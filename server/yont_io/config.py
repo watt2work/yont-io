@@ -46,6 +46,9 @@ def env_map(name):
     return value
 
 
+HAS_REPLAY = find_spec("yont_io.demo_seed") is not None
+
+
 @dataclass
 class Settings:
     database_url: str = field(default_factory=lambda: env("DATABASE_URL"), repr=False)
@@ -85,7 +88,7 @@ class Settings:
     package_file: str = field(default_factory=lambda: env("PACKAGE_FILE"))
     # Local development only: lets POST /session/dev open a passwordless session. validate() locks it to http loopback.
     dev_login: bool = field(default_factory=lambda: env("DEV_LOGIN") == "1")
-    site_only: bool = field(default_factory=lambda: env("SITE_ONLY") == "1")
+    site_only: bool = field(default_factory=lambda: env("SITE_ONLY") == "1" or not HAS_REPLAY)
     fleet_demo: bool = field(default_factory=lambda: env("FLEET_DEMO") == "1")
     fleet_progress_file: str = field(default_factory=lambda: env("FLEET_PROGRESS_FILE"))
     seed: bool = field(default_factory=lambda: env("SEED") == "1")

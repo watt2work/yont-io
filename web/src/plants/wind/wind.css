@@ -177,5 +177,5 @@
 .wind-layer-legend li.gone { opacity:.45; }
 .wind-viewport:fullscreen { aspect-ratio:auto; height:100dvh; }
 
-/* Ege RES site view: the focus picker (units, the row, the substation), as the HES exterior's. */
+/* the wind farm site view: the focus picker (units, the row, the substation), as the HES exterior's. */
 .wind-camera.top { top:8px; bottom:auto; right:48px; }

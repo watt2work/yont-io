@@ -161,7 +161,7 @@ def test_search_library_sharing_and_personal_format(installation, login):
 
 def test_platform_library_checks_each_facility_before_listing_or_saving(installation, login, monkeypatch):
     base = "/api/v1/session/dataport"
-    peers = {site: "http://" + site for site in ("demo-hes", "demo-ges", "demo-res")}
+    peers = {site: "http://" + site for site in ("test-1", "test-2", "test-3")}
     monkeypatch.setattr(settings, "platform_sites", {site: site.upper() for site in peers})
     monkeypatch.setattr(settings, "platform_peers", peers)
     denied = set()
@@ -170,7 +170,7 @@ def test_platform_library_checks_each_facility_before_listing_or_saving(installa
         assert request.url.path == "/api/v1/session"
         assert settings.cookie_name + "=" in request.headers.get("cookie", "")
         site = request.url.host
-        if site == "demo-res":
+        if site == "test-3":
             return httpx.Response(503)
         return httpx.Response(403 if site in denied else 200, json={"site_id": site})
 
@@ -180,12 +180,12 @@ def test_platform_library_checks_each_facility_before_listing_or_saving(installa
     response = installation.get(base)
     assert response.status_code == 200, response.text
     assert response.json() == {"date_format": "locale", "searches": []}
-    for site in ("demo-hes", "demo-ges"):
+    for site in ("test-1", "test-2"):
         saved = installation.post(base + "/searches", json={"name": site, "visibility": "personal", "site": site})
         assert saved.status_code == 201, saved.text
-    denied.add("demo-ges")
-    assert [item["site"] for item in installation.get(base).json()["searches"]] == ["demo-hes"]
-    for site in ("demo-ges", "demo-res"):
+    denied.add("test-2")
+    assert [item["site"] for item in installation.get(base).json()["searches"]] == ["test-1"]
+    for site in ("test-2", "test-3"):
         response = installation.post(base + "/searches", json={"name": "new", "visibility": "shared", "site": site})
         assert response.status_code == 403
 

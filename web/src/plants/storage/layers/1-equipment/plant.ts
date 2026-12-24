@@ -48,7 +48,7 @@ export function representativePlant(): Plant {
     name: 'Örnek batarya tesisi',
     blocks: 4,
     racksPerBlock: 12,
-    // One step-up transformer per block, as yont.io's İç Anadolu BESS has (its block transformers' twins).
+    // One step-up transformer per block, one twin per block.
     blocksPerTransformer: 1,
     cell: byId(CELLS, 'lfp-314'),
     module: byId(MODULES, '1p52s-liquid'),

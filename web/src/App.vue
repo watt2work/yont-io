@@ -17,6 +17,7 @@ import PageHeader from './ui/PageHeader.vue'
 import PlantsFleet from './plants/PlantsFleet.vue'
 import HomeLanding from './components/HomeLanding.vue'
 import SiteAccess from './components/SiteAccess.vue'
+import { PilotEntry } from './editionViews'
 import { demoBuild } from './distribution'
 import { availableAppsKey, decorate, defaultLayout, settingsKey, usePortalSettings, type Appearance } from './landing'
 import './portal.css'
@@ -33,7 +34,6 @@ import { usePortalHeartbeat } from './presence'
 const films = import.meta.glob<{ default: import('vue').Component }>('./login/SantralPilotFilm.vue')
 const film = films['./login/SantralPilotFilm.vue']
 const SantralPilotFilm = demoBuild && film ? defineAsyncComponent(film) : null
-const PilotEntry = demoBuild ? defineAsyncComponent(() => import('./santralpilot/PilotEntry.vue')) : null
 const PlantsDirectory = defineAsyncComponent(() => import('./components/PlantsDirectory.vue'))
 const Atlas = defineAsyncComponent(() => import('./components/Geography.vue'))
 // Module pages carry the artifact galleries and measurement panels; the shell does not need them up front.
