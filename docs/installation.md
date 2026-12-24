@@ -12,11 +12,11 @@ A shared API manages the session and permissions. Caddy forwards each `/sites/{s
 | --- | --- |
 | `/health/ready` | The portal can serve requests |
 | `/health/fleet` | Recent ingestion receipts across all six sites |
-| `/health/hydro-monitor` | Seventeen monitored cases and the active first-out rule |
-| `/health/cfb-monitor` | Twelve synthetic boiler cases with recent scores |
+| `/health/hydro-monitor` and `/health/cfb-monitor` | HTTP 404. Both monitor stacks have been withdrawn. |
+| `/case-images/`, `/santralpilot/c01`, `/hydro-observe/`, `/cfb-observe/` | HTTP 410. Do not republish old static assets. |
 | `/sites/demo-ges/api/v1/session` | HTTP 401 without an authorized session |
 
-For a fresh installation allow time for the monitoring services and sample histories to populate. Inspect service status with `./scripts/fleet-stack ps -a` and recent startup messages with `./scripts/fleet-stack logs --tail 50 portal`. Review logs for private data before sharing. The one-shot init service should have exited with status zero.
+For a fresh installation allow time for the sample histories to populate. Inspect service status with `./scripts/fleet-stack ps -a` and recent startup messages with `./scripts/fleet-stack logs --tail 50 portal`. Review logs for private data before sharing. The one-shot init service should have exited with status zero.
 
 If Docker has exhausted its automatic address pools, choose three unused subnets on your machine and create a local `.local/compose.override.yaml`. The launcher loads it automatically. Adapt these example ranges to avoid your host, Docker and VPN routes.
 
@@ -68,14 +68,10 @@ The database suite provisions and removes its own test containers. Optional test
 
 ## SantralPilot AI
 
-The [public case](../web/src/santralpilot/PublicCase.vue) replays a synthetic bearing alarm. The [C01 module](../server/yont_io/c01_pilot.py) assembles evidence and checks the model response. Authenticated trials use [the worker API](../server/yont_io/santralpilot.py). Bring your own approved models, worker hardware and access credentials for live jobs.
+The portal continues to support fixed well, route and basin studies. The [worker](../scripts/santralpilot/hosted_worker.py) polls the portal only for these requests. Use HTTPS for `YONT_IO_PUBLIC_ORIGIN` and set `YONT_IO_WORKER_HOME` to the private directory containing the enrolled worker key. An optional `YONT_IO_SP_ADAPTER_SHA256` must agree with the portal.
 
-Generate a local set of bilingual, synthetic C01 examples with the following command.
+The 79-case catalog, dashboard services, trial replay and model dispatch paths are withdrawn for source review. Install a clean web build. Check for previously deployed dashboard containers, stale assets and external caches separately. Maintain the existing volumes, access logs and database records. This change does not alter existing installations by itself.
 
-```sh
-uv run --locked python scripts/santralpilot/fixtures.py .local/c01-fixtures
-```
-
-To provision an optional [worker](../scripts/santralpilot/hosted_worker.py), use an HTTPS `YONT_IO_PUBLIC_ORIGIN`, set `YONT_IO_C01_HOME` to the private bundle directory and keep the worker key readable only by its owner. Configure only the matching verifier on the portal. For a separately reviewed bundle, set the same `YONT_IO_C01_ADAPTER_SHA256` on both sides. The worker also checks `YONT_IO_C01_BASE_SHA256` and `YONT_IO_C01_DATA_SHA256` for their respective jobs. Default pins describe a reference bundle. Generating examples does not provision a model or approve a new bundle. No inference endpoint or external training provider is required to run the public case.
+Artifacts includes four new local calculations. The [exercise definitions](../web/src/artifacts/hydro-exercises.ts) include public references for the methods and invented input ranges. These calculations never query plant instruments or train a model.
 
 Email delivery, Google login and external model workers require explicit configuration. Demo requests need a mail transport and `YONT_IO_DEMO_RECIPIENT`. Keep provider credentials and any site data outside the checkout and the container image.

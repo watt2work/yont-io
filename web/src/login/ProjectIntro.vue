@@ -19,7 +19,7 @@ const repository = 'https://github.com/watt2work/yont-io'
       <p class="expansion">{{ t('Endüstriyel işletmeler için açık kaynak yapay zekâ araç seti.') }}</p>
       <p class="intro-description">{{ t('Kendi donanımınız üzerinde çalışan endüstriyel yapay zekâ sistemleri kurun. Fabrikanızın verilerini ve mühendislik tecrübenizi sahada çalışan çözümlere dönüştürün.') }}</p>
       <div class="intro-actions">
-        <RouterLink class="intro-start" :to="{name:'c01-story', query:{lang:language}}">
+        <RouterLink class="intro-start" :to="{name:'decision-case',params:{scenario:'basin'}, query:{lang:language}}">
           {{ t('Başlayın') }} <ArrowRight :size="18" aria-hidden="true" />
         </RouterLink>
         <a :href="repository" target="_blank" rel="noopener noreferrer">
@@ -28,7 +28,7 @@ const repository = 'https://github.com/watt2work/yont-io'
       </div>
       <p class="intro-credit">{{ t('Bir Watt2Work açık kaynak projesi.') }}</p>
     </div>
-    <RouterLink class="intro-model" :to="{name:'c01-story',query:{lang:language}}">
+    <RouterLink class="intro-model" :to="{name:'decision-case',params:{scenario:'basin'},query:{lang:language}}">
       <img :src="hydroImage" :srcset="hydroImage720 + ' 720w, ' + hydroImage + ' 1200w'"
         sizes="(max-width: 820px) 94vw, 49vw" width="1200" height="800" fetchpriority="high"
         :alt="t('Hidroelektrik santralinin temsili kesiti')" />

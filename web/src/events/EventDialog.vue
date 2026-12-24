@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import C01Review from './C01Review.vue'
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { Activity, ArrowUpRight, ChevronDown, ChevronRight, X } from 'lucide-vue-next'
@@ -222,7 +221,6 @@ function toggleTag(id: string) {
         {{ tr('Loading…', 'Yükleniyor…') }}
       </p>
       <template v-if="mode === 'analysis' && analysis.data.value">
-        <C01Review :key="row.site_id + row.alarm_id" :row="row" />
         <div class="ev-insight">
           <Activity :size="19" />
           <div>

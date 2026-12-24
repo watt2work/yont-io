@@ -5,7 +5,6 @@ import { t } from '../i18n'
 import { language } from '../preferences'
 import { Button, Dialog, Field, Input } from '../ui'
 
-const props=defineProps<{caseCode?:'C01'}>()
 const open = defineModel<boolean>('open', {default: false})
 const email = ref('')
 const pending = ref(false)
@@ -17,7 +16,7 @@ async function submit() {
   pending.value = true
   error.value = ''
   try {
-    await request('/santralpilot/demo-requests', 'POST', {email: email.value.trim(), language: language.value, case_code:props.caseCode})
+    await request('/santralpilot/demo-requests', 'POST', {email: email.value.trim(), language: language.value})
     sent.value = true
   } catch (cause) {
     if (cause instanceof ApiError && cause.status === 422) error.value = 'Geçerli bir e-posta adresi girin.'
@@ -31,7 +30,7 @@ async function submit() {
 
 <template>
   <Dialog v-model:open="open" :title="t('SantralPilot AI demosu talep edin')"
-    :description="t(caseCode?'Ekibimiz sizinle e-posta üzerinden görüşme zamanı belirler. Görüşmede bir ünitenizi, örnek alarmınızı ve tesis içi veri izinlerinizi birlikte ele alırız.':'Örnek bir HES alarmını yerel modelle birlikte inceleyelim. Görüşme zamanını belirlemek için size e-posta ile ulaşacağız.')">
+    :description="language === 'tr' ? 'Demo için size e-posta ile ulaşıp bir görüşme planlayacağız.' : 'We will email you to arrange a demonstration.'">
     <p v-if="sent" role="status">{{ t('Demo talebiniz gönderildi.') }}</p>
     <form v-else class="demo-request-form grid gap-4" @submit.prevent="submit">
       <Field :label="t('E-posta adresi')" v-slot="{id}">

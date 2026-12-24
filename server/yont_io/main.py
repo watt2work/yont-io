@@ -22,13 +22,9 @@ from . import (
     admin_operations,
     admin_users,
     ai,
-    anomaly_library,
     artifact_jobs,
     artifacts,
     auth,
-    c01_review,
-    cfb_monitor,
-    cfb_monitor_api,
     dataport,
     event_console,
     event_reports,
@@ -38,9 +34,6 @@ from . import (
     feedback,
     feedback_fde,
     forge,
-    hydro_cases,
-    hydro_monitor,
-    hydro_monitor_api,
     landing,
     login,
     notifications,
@@ -53,12 +46,10 @@ from . import (
     vision,
     workspace,
 )
-from .cfb_observe_health import router as cfb_observe_health_router
 from .config import settings
 from .db import connect, start_pools, stop_pools
 from .domain import initialize as initialize_domain
 from .domain.api import router as domain_router
-from .hydro_observe_health import router as hydro_observe_health_router
 from .install import initialize_install
 from .observability import RequestContext, configure_logging
 
@@ -78,10 +69,6 @@ async def lifespan(app):
             scans = asyncio.create_task(study_worker.run(stop))
             maintenance = asyncio.create_task(admin_operations.scheduler(stop))
             tasks = [scans, maintenance]
-            if hydro_monitor.configured():
-                tasks.append(asyncio.create_task(hydro_monitor.run(stop)))
-            if cfb_monitor.configured():
-                tasks.append(asyncio.create_task(cfb_monitor.run(stop)))
             recovery = asyncio.create_task(asyncio.to_thread(feedback_fde.resume, interrupt))
             try:
                 yield
@@ -154,7 +141,6 @@ for router in [] if settings.platform_sites else [
     feedback_fde.router,
     plant_cards.router,
     studies.router,
-    anomaly_library.router,
     vision.router,
     trend.router,
     dataport.router,
@@ -163,10 +149,6 @@ for router in [] if settings.platform_sites else [
     explorer_requests.router,
     event_console.router,
     event_reports.router,
-    hydro_cases.router,
-    c01_review.router,
-    hydro_monitor_api.router,
-    cfb_monitor_api.router,
     domain_router,
     admin.router,
     admin_access.router,
@@ -189,8 +171,6 @@ if not settings.platform_sites:
 
 
 app.include_router(santralpilot.router, prefix="/api/v1")
-app.include_router(hydro_observe_health_router)
-app.include_router(cfb_observe_health_router)
 
 
 @app.get("/health/live")
@@ -240,6 +220,15 @@ def web(path: str, request: Request):
     resource = (base / path).resolve()
     if not resource.is_relative_to(base) or path.startswith("."):
         raise HTTPException(404)
+    # Block bookmarks and stale files before trying the filesystem or the SPA fallback.
+    route = resource.relative_to(base).as_posix().casefold()
+    if any(route == name or route.startswith(name + "/") for name in (
+        "case-images", "santralpilot/c01", "hydro-observe", "cfb-observe",
+    )):
+        return JSONResponse(
+            {"detail": "Content withdrawn for source review. İçerik kaynak incelemesi için yayından çekildi."},
+            status_code=410, headers={"Cache-Control": "no-store"},
+        )
     if path.startswith("scenes/"):
         if settings.platform_sites:
             raise HTTPException(404)

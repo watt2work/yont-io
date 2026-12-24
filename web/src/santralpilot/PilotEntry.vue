@@ -16,12 +16,11 @@ const showDemo = ref(false)
 
 <template>
   <section class="pilot-entry" :aria-labelledby="heading">
-    <img v-if="overview" src="/case-images/C01.webp" :alt="t('HES yatak pedi sıcaklık sapması')" width="320" height="240" />
-    <img v-else :src="hydroImage" :srcset="`${hydroImage320} 320w, ${hydroImage720} 720w, ${hydroImage} 1200w`" sizes="128px" :alt="t('Hidroelektrik santralinin temsili kesiti')" width="1200" height="800" />
+    <img :src="hydroImage" :srcset="`${hydroImage320} 320w, ${hydroImage720} 720w, ${hydroImage} 1200w`" sizes="128px" :alt="t('Hidroelektrik santralinin temsili kesiti')" width="1200" height="800" />
     <div class="entry-copy">
-      <h2 :id="heading" :aria-label="t('SantralPilot AI')"><span class="entry-name">{{ t('SantralPilot AI') }}</span><span class="entry-short">C01 · {{ t('HES') }}</span></h2>
-      <p>{{ t('Sentetik C01 vakasında bir türbin yatağının sıcaklık alarmını ölçümlerle inceleyin.') }}</p>
-      <div class="entry-links"><RouterLink class="case-link" :to="{name:'c01-story',query:{lang:language}}">{{ t('C01 vakasını incele') }}</RouterLink>
+      <h2 :id="heading" :aria-label="t('SantralPilot AI')"><span class="entry-name">{{ t('SantralPilot AI') }}</span><span class="entry-short">{{ t('HES') }}</span></h2>
+      <p>{{ language === 'tr' ? 'Bir havzadaki suyu ve üretim seçeneklerini sentetik verilerle inceleyin.' : 'Explore water use and generation choices in a simulated river basin.' }}</p>
+      <div class="entry-links"><RouterLink class="case-link" :to="{name:'decision-case',params:{scenario:'basin'},query:{lang:language}}">{{ language === 'tr' ? 'Havzayı incele' : 'Explore the basin' }}</RouterLink>
         <RouterLink class="battery-link" :aria-label="t('İrem’in batarya dijital ikizleri')" :to="{name:'battery-showcase',query:{lang:language}}">
           <span class="battery-full">{{ t('İrem’in batarya dijital ikizleri') }}</span><span class="battery-short">{{ t('İrem’in batarya ikizleri') }}</span>
         </RouterLink></div>
@@ -32,7 +31,6 @@ const showDemo = ref(false)
         {{ t('Demo talep edin') }}<ArrowRight :size="17" :stroke-width="1.7" aria-hidden="true" />
       </button>
       <RouterLink v-if="!current" :to="{name:'santralpilot', query:{lang:language}}">{{ t('Denemeyi aç') }}</RouterLink>
-      <span v-else>{{ t('C01 denemesini açmak veya erişim istemek için giriş yapın.') }}</span>
     </div>
     <DemoRequestDialog v-model:open="showDemo" />
   </section>

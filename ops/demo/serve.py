@@ -39,8 +39,6 @@ from yont_io.model_runtime import demo_code_model, server_args  # noqa: E402
 FLEET = json.loads(Path(__file__).with_name("fleet.json").read_text())
 # Seconds between synthetic ticks. The map treats a sample older than 60 s as not live (web/src/fleetMap.ts),
 # so the value is capped at 30 s. 15 s is a third of the former 5 s ingest load.
-# The Yeşilırmak plant model (plants/hes) feeds demo-hes only with YONT_IO_YESILIRMAK_PLANT=1. The hydro
-# monitor's C01/C02 reference models were fitted on the reference generator, which stays the default.
 YESILIRMAK_PLANT = os.environ.get("YONT_IO_YESILIRMAK_PLANT") == "1"
 PERIOD = min(30, max(1, int(os.environ.get("YONT_IO_FLEET_PERIOD") or 15)))
 CYCLE = 1800
@@ -92,9 +90,6 @@ def package(site):
              "longitude": lon, "latitude": lat, "commissioned":site["commissioned"],"attributes":site.get("attributes",{})}
     assets = [plant, *units]
     sources = [{"id": SOURCE, "equipment_ids": [u["id"] for u in units]}]
-    if simulator := site.get("cfb_simulator"):
-        assets.append({**simulator, "signals": []})
-        sources.append({"id": "synthetic-cfb", "equipment_ids": [simulator["id"]]})
     return {"assets": assets, "sources": sources}
 
 
@@ -358,8 +353,6 @@ def run(port, base_port, built_web=False, public=False):
     identity = primary if public else database(primary, "yont_io_fleet_identity")
     origin = os.environ["YONT_IO_PUBLIC_ORIGIN"] if public else f"http://127.0.0.1:{port}"
     peers = {s["id"]: f"http://127.0.0.1:{base_port+i}" for i,s in enumerate(FLEET, 1)}
-    hydro_observe = public and os.getenv("YONT_IO_HYDRO_OBSERVE") == "1"
-    cfb_observe = public and os.getenv("YONT_IO_CFB_OBSERVE") == "1"
     session_id = os.environ["YONT_IO_INSTANCE_ID"] if public else "fleet-demo"
     session_site = os.environ["YONT_IO_SITE_ID"] if public else "fleet"
     enterprise = os.environ["YONT_IO_ENTERPRISE"] if public else "yont.io Demo"
@@ -409,9 +402,6 @@ def run(port, base_port, built_web=False, public=False):
                 path.write_text(json.dumps(package(site), ensure_ascii=False))
                 tokens[key] = secrets.token_urlsafe(32)
                 site_env = facility_env.copy()
-                site_env["YONT_IO_HYDRO_DASHBOARD_AVAILABLE"] = "1" if hydro_observe and key == "demo-hes" else "0"
-                site_env["YONT_IO_CFB_MONITOR_ENABLED"] = "1" if site.get("cfb_simulator") else "0"
-                site_env["YONT_IO_CFB_DASHBOARD_AVAILABLE"] = "1" if site.get("cfb_simulator") and cfb_observe else "0"
                 if public:
                     for var in ("YONT_IO_WAVE_ROOT", "YONT_IO_WAVE_COPY_ROOT"):
                         directory = Path(common[var]) / key
@@ -440,18 +430,10 @@ def run(port, base_port, built_web=False, public=False):
                 config = WORK / "Caddyfile"
                 config.write_text(hosted.gateway_config(
                     port, f"http://127.0.0.1:{base_port}", peers,
-                    hydro_monitor=peers["demo-hes"] if hydro_observe else None,
-                    cfb_monitor=peers["demo-termik"] if cfb_observe else None,
                     voice_socket=voice_socket,
                 ))
                 gateway_env = {k: v for k, v in os.environ.items() if not k.startswith("YONT_IO_")}
                 gateway_env.update(XDG_DATA_HOME=str(WORK), XDG_CONFIG_HOME=str(WORK))
-                if hydro_observe or cfb_observe:
-                    gateway_env["YONT_IO_HYDRO_METRICS_BIND"] = common["YONT_IO_HYDRO_METRICS_BIND"]
-                if hydro_observe:
-                    gateway_env["YONT_IO_HYDRO_METRICS_TOKEN"] = tokens["demo-hes"]
-                if cfb_observe:
-                    gateway_env["YONT_IO_CFB_METRICS_TOKEN"] = tokens["demo-termik"]
                 spawn("gateway", ["caddy", "run", "--config", str(config), "--adapter", "caddyfile"], gateway_env)
             else:
                 web_env = {**os.environ, "YONT_IO_API_URL": f"http://127.0.0.1:{base_port}", "YONT_IO_DEMO_PEERS": json.dumps(peers)}

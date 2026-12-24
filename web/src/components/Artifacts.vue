@@ -2,13 +2,12 @@
 import { message as notice, t, type Message } from '../i18n'
 import { assetName, artifactStatus as label } from '../navigation'
 import { computed, ref, watch } from 'vue'
-import { useRoute } from 'vue-router'
 import { ExternalLink, FilePlus2, PackageCheck } from 'lucide-vue-next'
 import { describeError, request, session, utc } from '../api'
 import { useLoad, useScope } from '../context'
-import AnomalyCaseLibrary from '../artifacts/AnomalyCaseLibrary.vue'
+import HydroExercises from '../artifacts/HydroExercises.vue'
+import CatalogNotice from '../artifacts/CatalogNotice.vue'
 import ArtifactGallery from '../artifacts/ArtifactGallery.vue'
-import ModelGallery from '../artifacts/hydro/ModelGallery.vue'
 import ArtifactFrame from './ArtifactFrame.vue'
 import ArtifactJobs from './ArtifactJobs.vue'
 
@@ -17,16 +16,9 @@ type Artifact = {
   created_at: string; author: string; equipment_ids: string[]; reviewed_by?: string; has_python?: boolean
 }
 const { scope, assets } = useScope()
-const route = useRoute()
 const url = computed(() => '/artifacts?site_id=' + encodeURIComponent(scope.value.site_id))
 const list = useLoad(abort => request<{ artifacts: Artifact[] }>(url.value,'GET',undefined,abort))
-const modelSites = computed(() => scope.value.site_id ? [{ id: scope.value.site_id, name: session.value?.site_catalog?.[scope.value.site_id] || session.value?.enterprise || scope.value.site_id }] : [])
 const roles = computed(() => session.value?.roles || [])
-const caseLibrarySites = computed(() => scope.value.site_id
-  ? [{ id: scope.value.site_id, roles: roles.value, equipmentIds: session.value?.equipment_ids }]
-  : [])
-const caseLibraryEquipment = computed(() => typeof route.query.equipment === 'string' && route.query.equipment
-  ? route.query.equipment : undefined)
 const canSubmit = computed(() => roles.value.some(role => ['author','fde'].includes(role)))
 const canReview = computed(() => roles.value.includes('fde'))
 const editing = ref(false)
@@ -97,8 +89,8 @@ async function finishReview() {
 </script>
 
 <template>
-  <ModelGallery :sites="modelSites" />
-  <AnomalyCaseLibrary :sites="caseLibrarySites" :equipment-id="caseLibraryEquipment" />
+  <CatalogNotice />
+  <HydroExercises />
   <ArtifactGallery :sites="[{id:scope.site_id, name:session?.site_catalog?.[scope.site_id] || session?.enterprise || scope.site_id, roles, equipmentIds:session?.equipment_ids}]" />
   <div class="stack">
     <p v-if="error || list.error.value" class="notice error" role="alert">{{ t(error || list.error.value) }}</p>

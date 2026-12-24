@@ -39,9 +39,6 @@ import EventsTabs from './EventsTabs.vue'
 import { type Tab, tabs } from './tabs'
 import Reports from './Reports.vue'
 import ReportViews from './ReportViews.vue'
-import ShadowPanel from '../artifacts/hydro/ShadowPanel.vue'
-import { allowsCfbView, useCfbAccess } from '../artifacts/cfb/monitor'
-import CfbMonitorPanel from './CfbMonitorPanel.vue'
 import './events.css'
 
 const props = defineProps<{ sites: Site[]; incomplete?: boolean }>(),
@@ -49,7 +46,6 @@ const props = defineProps<{ sites: Site[]; incomplete?: boolean }>(),
   router = useRouter(),
   { assets } = useScope()
 const tab = computed(() => tabs.find(([id]) => id === route.query.tab)?.[0] || 'events')
-const modelTab = computed(() => tab.value === 'hydro-models' || tab.value === 'cfb-models')
 const key = 'yont-io.events.' + encodeURIComponent(identity.value?.subject || '')
 const player = useSound(key + '.sound')
 const storedCols = readPref<unknown>(key + '.columns', defaultColumns)
@@ -77,7 +73,6 @@ const limit = ref(25),
 const valid = computed(() => Boolean(from.value && to.value && from.value < to.value))
 const siteId = computed(() => (typeof route.query.site === 'string' ? route.query.site : ''))
 const equipment = computed(() => (typeof route.query.equipment === 'string' ? route.query.equipment : ''))
-const cfbScope = useCfbAccess(() => props.sites, () => allowsCfbView(siteId.value, equipment.value))
 const units = computed(() => assets.value.filter((a) => a.kind !== 'site'))
 const ruleFilter = computed(() => {
   if (!route.query.rule) return undefined
@@ -323,7 +318,7 @@ function resetPulse() {
   liveError.value = ''
 }
 async function update() {
-  if (modelTab.value || !live.value || pulseAbort || !targets.value.length) return
+  if (!live.value || pulseAbort || !targets.value.length) return
   if (preset.value !== 'custom') {
     const [a, b] = datePreset(preset.value)
     from.value = a
@@ -376,7 +371,7 @@ async function update() {
   pulseAbort = undefined
 }
 watch(
-  [targetKey, equipment, live, modelTab],
+  [targetKey, equipment, live],
   () => {
     resetPulse()
     if (live.value) void update()
@@ -475,10 +470,7 @@ watch(
 </script>
 <template>
   <div class="ev-console">
-    <EventsTabs :tab="tab" :cfb-enabled="Boolean(cfbScope)" @select="selectTab" />
-    <ShadowPanel v-if="tab === 'hydro-models'" :sites="sites" />
-    <CfbMonitorPanel v-else-if="tab === 'cfb-models'" :scope="cfbScope" />
-    <template v-else>
+    <EventsTabs :tab="tab" @select="selectTab" />
     <div class="ev-controls">
       <EventsFilters
         v-model:from="from"
@@ -602,6 +594,5 @@ watch(
       @close="dialog = undefined"
       @updated="listing.refresh"
     />
-    </template>
   </div>
 </template>

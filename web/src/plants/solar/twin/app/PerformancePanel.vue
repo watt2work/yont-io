@@ -5,7 +5,6 @@ import { t } from '../i18n'
 import { inverterId, locate } from '../layers/1-equipment'
 import { affectsSimulation, findingsCsv, HEAT_CLASSES, RULE_CASE, STEP_HOURS, stringsOf } from '../layers/3-calc'
 import { activeAlarms, date, day, expected, focusFinding, heatOn, hour, loss, plant, ranking, rankedFindings, type Scope, scope, selectUnit, selection, summary, totals } from './state'
-import { pvCaseOf } from '../pvCases'
 import { causeName, conditionText, cssColor, HEAT_COLOR, heatName, lossText, ruleAdvice, ruleName, scopeName, standingName, URGENCY_COLOR, urgencyName } from './units'
 
 // Performance of the plant on the chosen day: the numbers an operator opens first, where the energy went, which
@@ -116,7 +115,7 @@ const stringTop = computed(() => Math.max(1, ...strings.value.map((row) => Math.
         <button type="button" :title="ruleAdvice(finding.rule)" @click="selectUnit(finding.unitId, true)">
           <b><i class="dot" :style="{ background: URGENCY_COLOR[finding.urgency] }" :title="urgencyName(finding.urgency)" />{{ ruleName(finding) }}</b>
           <small>
-            {{ finding.unitId }} · {{ clock(finding.from) }}–{{ clock(finding.to) }} · {{ standingName(finding.standing) }}<template v-if="finding.lossKwh > 0"> · {{ lossText(finding.lossKwh) }}</template><template v-if="finding.value !== undefined"> · {{ conditionText(finding) }} · {{ t('bakım uyarısı') }}</template><template v-else-if="finding.ratio !== null"> · {{ percent(finding.ratio, 0) }}</template> · <span :title="pvCaseOf(finding.rule) ? t('Portalın vaka kütüphanesindeki karşılığı') : t('Kütüphanede karşılığı yok; ikizin vaka kodu')">{{ pvCaseOf(finding.rule) ?? RULE_CASE[finding.rule] }}</span>
+            {{ finding.unitId }} · {{ clock(finding.from) }}–{{ clock(finding.to) }} · {{ standingName(finding.standing) }}<template v-if="finding.lossKwh > 0"> · {{ lossText(finding.lossKwh) }}</template><template v-if="finding.value !== undefined"> · {{ conditionText(finding) }} · {{ t('bakım uyarısı') }}</template><template v-else-if="finding.ratio !== null"> · {{ percent(finding.ratio, 0) }}</template> · {{ RULE_CASE[finding.rule] }}
           </small>
           <small v-if="finding.urgency === 'urgent' || finding.urgency === 'high' || finding.value !== undefined" class="do">{{ ruleAdvice(finding.rule) }}</small>
         </button>

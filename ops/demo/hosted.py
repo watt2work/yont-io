@@ -80,40 +80,12 @@ def site_database(base, name, key, historian=False):
     return make_conninfo(base, dbname=name, user=name, password=password)
 
 
-def gateway_config(port, authority, peers, *, hydro_monitor=None, cfb_monitor=None, voice_socket=None):
+def gateway_config(port, authority, peers, *, voice_socket=None):
     lines = ["{", "  admin off", "  auto_https off", "  persist_config off", "}", f":{port} {{", "  route {"]
     if voice_socket:
         lines.extend([
             "    @emaWorker path /api/v1/report-voice/worker/claim /api/v1/report-voice/worker/result/*",
             f"    reverse_proxy @emaWorker unix/{voice_socket}",
-        ])
-    monitors = [
-        ("hydro", hydro_monitor, "demo-hes", "generator-1", "/metrics"),
-        ("cfb", cfb_monitor, "demo-termik", "cfb-sim-1", "/cfb-metrics"),
-    ]
-    for name, peer, site, asset, _ in monitors:
-        if not peer:
-            continue
-        # Each complete Grafana surface, including datasource queries, requires its own equipment grant.
-        lines.extend([
-            f"    @{name}Dashboard path /{name}-observe /{name}-observe/*",
-            f"    handle @{name}Dashboard {{",
-            "      route {",
-            f"        forward_auth {peer} {{",
-            f"          uri /api/v1/{name}-monitor/access?site_id={site}&equipment_id={asset}",
-            "          header_up -X-YONT-IO-*",
-            "        }",
-            f"        reverse_proxy {name}-grafana:3000 {{",
-            "          header_up -Cookie",
-            "          header_up -Authorization",
-            "          header_up -X-YONT-IO-*",
-            "          header_up -X-WEBAUTH-USER",
-            "          header_down -Set-Cookie",
-            "        }",
-            "      }",
-            "    }",
-            f"    @{name}WorkerMetrics path /api/v1/worker/{name}-monitor/metrics",
-            f"    respond @{name}WorkerMetrics 404",
         ])
     for site, peer in peers.items():
         lines.extend([
@@ -132,17 +104,4 @@ def gateway_config(port, authority, peers, *, hydro_monitor=None, cfb_monitor=No
         ])
     lines.extend(["    @unscoped path /sites/* /scenes/*", "    respond @unscoped 404",
                   f"    reverse_proxy {authority}", "  }", "}"])
-    if hydro_monitor or cfb_monitor:
-        lines.extend([":9187 {", "  bind {$YONT_IO_HYDRO_METRICS_BIND}"])
-        for name, peer, _, _, route in monitors:
-            if peer:
-                lines.extend([
-                    f"  handle {route} {{",
-                    f"    rewrite * /api/v1/worker/{name}-monitor/metrics",
-                    f"    reverse_proxy {peer} {{",
-                    f"      header_up X-YONT-IO-Proxy-Token {{env.YONT_IO_{name.upper()}_METRICS_TOKEN}}",
-                    "    }",
-                    "  }",
-                ])
-        lines.extend(["  respond 404", "}"])
     return "\n".join(lines) + "\n"

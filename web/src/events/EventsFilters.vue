@@ -50,7 +50,7 @@ const emit = defineEmits<{
             ><input v-model="to" type="datetime-local" @change="emit('manualTime')"
           /></label>
           <label
-            >{{ tr('Date range', 'Tarih aralığı')
+            >{{ tr('Time preset', 'Hazır dönem')
             }}<select :value="preset" @change="emit('choosePreset', ($event.target as HTMLSelectElement).value)">
               <option value="today">{{ tr('Today', 'Bugün') }}</option>
               <option value="yesterday">{{ tr('Yesterday', 'Dün') }}</option>
@@ -60,17 +60,15 @@ const emit = defineEmits<{
             </select></label
           ></template
         >
-        <label v-if="tab !== 'log'"
-          >{{ tr('Date range covers', 'Tarih aralığının kapsamı')
-          }}<select v-model="covers" @change="emit('log', 'filters', covers)">
-            <option value="started">
-              {{ tr('Events that started in range', 'Aralıkta başlayan olaylar') }}
-            </option>
-            <option value="overlap">
-              {{ tr('Events live at any time in range', 'Aralığın herhangi bir anında etkin olan olaylar') }}
-            </option>
-          </select></label
-        >
+        <fieldset class="event-window" v-if="tab !== 'log'">
+          <legend>{{ tr('Match by','Zaman ölçütü') }}</legend>
+          <label><input type="radio" value="overlap" v-model="covers" @change="emit('log','filters','overlap')" />
+            {{ tr('Active interval','Etkinlik süresi') }}</label>
+          <label><input type="radio" value="started" v-model="covers" @change="emit('log','filters','started')" />
+            {{ tr('Opening time','Açılış anı') }}</label>
+          <small>{{ covers === 'overlap' ? tr('Includes earlier openings still active.','Önceden açılıp sürenler de listelenir.')
+            : tr('Only new openings in this period.','Yalnız bu dönemde açılanlar listelenir.') }}</small>
+        </fieldset>
         <button type="button" v-if="tab === 'events'" class="ev-live" :aria-pressed="live" @click="emit('toggleLive')">
           <Radio :size="16" />{{ tr('Live', 'Canlı') }}<i />
         </button>
@@ -80,8 +78,8 @@ const emit = defineEmits<{
           <Search :size="15" /><input
             v-model="searchInput"
             type="search"
-            :aria-label="tr('Search event, template, plant', 'Olay, şablon, tesis ara')"
-            :placeholder="tr('Search event, template, plant', 'Olay, şablon, tesis ara')"
+            :aria-label="tr('Find in event records', 'Olay kayıtlarında bul')"
+            :placeholder="tr('Find in event records', 'Olay kayıtlarında bul')"
             @search="emit('search')"
           /><button type="submit" :aria-label="tr('Search', 'Ara')"><ChevronRight :size="16" /></button>
         </form>
@@ -153,3 +151,11 @@ const emit = defineEmits<{
       </div>
     </div>
 </template>
+
+<style scoped>
+.ev-filter-row .event-window { border:0; padding:0; margin:0; min-width:0; display:flex; flex-wrap:wrap; gap:.35rem .8rem; align-items:center }
+.event-window legend { color:var(--dim); font-size:.76rem }
+.ev-filter-row .event-window label { display:flex; flex-direction:row; align-items:center; gap:.3rem; cursor:pointer }
+.event-window input { min-height:0; width:1rem; height:1rem; accent-color:var(--accent) }
+.event-window small { flex-basis:100%; font-size:.77rem }
+</style>

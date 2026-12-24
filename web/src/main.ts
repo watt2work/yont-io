@@ -32,7 +32,6 @@ const router = createRouter({
       component: screens[module.id],
     })),
     { name: 'decision-case', path: '/santralpilot/:scenario(well|basin|route)', meta: { publicDemo:true }, component: () => import('./santralpilot/DecisionCase.vue') },
-    { name: 'c01-story', path: '/santralpilot/c01', meta: { publicDemo:true }, component: () => import('./santralpilot/PublicCase.vue') },
     { name: 'battery-showcase', path: '/twins/battery', meta: { publicDemo:true }, component: () => import('./santralpilot/BatteryShowcase.vue') },
     { name: 'santralpilot', path: '/santralpilot', component: () => import('./santralpilot/TrialPage.vue') },
     { name: 'facilities', path: '/facilities', component: () => import('./components/Portfolio.vue') },

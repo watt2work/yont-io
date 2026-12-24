@@ -7,7 +7,6 @@ import { useLoad } from '../context'
 import { t } from '../i18n'
 import { usageModuleLabel } from '../navigation'
 import { language } from '../preferences'
-import Cards from './Cards.vue'
 import PageHeader from '../adminshell/PageHeader.vue'
 import Grid from './Grid.vue'
 import Plot from './Plot.vue'
@@ -81,9 +80,16 @@ const options = computed(() =>
     ? { modules: 'Modüller', concurrency: 'Yük', habit: 'Kullanım alışkanlığı' }
     : { modules: 'Modüle göre', hours: 'Günün saati', concurrency: 'Eşzamanlılık' },
 )
-const normalized = computed(
-  () => data.value?.timeline.map((row) => ({ ...row, minutes: Number(row.attention || 0) / 60 })) || [],
-)
+const distribution = computed(() => {
+  const modules = (data.value?.modules || []).map(row => ({
+    label:usageModuleLabel(String(row.key)), seconds:Math.max(0,Number(row.attention)||0),
+  })).filter(item => item.seconds>0).sort((a,b)=>b.seconds-a.seconds)
+  const total=modules.reduce((sum,item)=>sum+item.seconds,0)
+  return modules.slice(0,5).map(item=>({...item,share:100*item.seconds/total}))
+})
+const returning = computed(() => (data.value?.users || []).filter(user=>Number(user.active_days)>1).length)
+const active = computed(() => (data.value?.users || []).filter(user=>Number(user.active_days)>0).length)
+const tr = computed(() => language.value==='tr')
 const title = computed(() => t(Object.entries(options.value).find(([id]) => id === view.value)?.[1] || ''))
 let timer: number
 onMounted(() => {
@@ -104,48 +110,23 @@ onBeforeUnmount(() => window.clearInterval(timer))
     <RangeBar v-model="filter" />
     <StateNotice variant="error" v-if="result.error.value">{{ t(result.error.value) }}</StateNotice>
     <StateNotice variant="loading" v-else-if="!data">{{ t('Yükleniyor…') }}</StateNotice>
-    <template v-if="data"
-      ><Cards
-        :data="{
-          ...data.summary,
-          total_attention: data.summary.attention,
-          total_online: data.summary.online,
-        }"
-        :fields="
-          growth
-            ? ['days', 'first_day', 'last_day', 'peak', 'busiest', 'total_attention']
-            : [
-                'users',
-                'active_users',
-                'new_users',
-                'sessions',
-                'total_attention',
-                'total_online',
-                'active_now',
-                'online_now',
-              ]
-        "
-      />
-      <div class="adm-grid2" v-if="!growth">
-        <Plot
-          :rows="normalized"
-          :fields="['minutes']"
-          :labels="[t('Dakika')]"
-          :title="heading('attention')"
-        /><Plot
-          :rows="data.timeline"
-          :fields="['users']"
-          :labels="[heading('active_users')]"
-          :title="t(filter.unit === 'day' ? 'Günlük kullanıcılar' : 'Dönem kullanıcıları')"
-        />
-      </div>
-      <Plot
-        v-else
-        :rows="data.timeline"
-        :fields="['users', 'sessions']"
-        :labels="[heading('active_users'), heading('sessions')]"
-        :title="t('Etkin kullanıcılar ve oturumlar')"
-      />
+    <template v-if="data">
+      <section class="activity-map">
+        <div>
+          <h3>{{ tr ? 'Tekrar ziyaret' : 'Repeat visits' }}</h3>
+          <strong>{{ returning }} / {{ active }}</strong>
+          <p>{{ tr ? 'Seçilen dönemde birden fazla günde etkin olan kişilerin tüm etkin kullanıcılara oranı.'
+            : 'People active on multiple days out of all active users in the selected period.' }}</p>
+        </div>
+        <div>
+          <h3>{{ tr ? 'Odak süresinde ilk beş modül' : 'Top five modules by attention' }}</h3>
+          <p v-if="!distribution.length">{{ tr ? 'Ölçülen odak süresi yok.' : 'No attention recorded.' }}</p>
+          <div class="module-share" v-for="item in distribution" :key="item.label">
+            <span>{{ item.label }}</span><meter min="0" max="100" :value="item.share" :aria-label="item.label" />
+            <b>{{ item.share.toLocaleString(language,{maximumFractionDigits:1}) }}%</b>
+          </div>
+        </div>
+      </section>
       <div class="adm-segment" role="group" :aria-label="t('Grafik görünümü')">
         <button type="button" v-for="(name, k) in options" :key="k" :aria-pressed="view === k" @click="view = String(k)">
           {{ t(name) }}
@@ -222,3 +203,14 @@ onBeforeUnmount(() => window.clearInterval(timer))
     </template>
   </div>
 </template>
+
+<style scoped>
+.activity-map { display:grid; grid-template-columns:minmax(12rem,1fr) minmax(0,2fr); gap:1.2rem; background:var(--panel); border-block:1px solid var(--line); padding:1.25rem }
+.activity-map h3 { margin:0 0 .8rem; font-size:1rem }
+.activity-map strong { font-size:2rem; font-weight:650 }
+.activity-map p { font-size:.87rem; line-height:1.5; max-width:38ch; color:var(--dim) }
+.module-share { display:grid; align-items:center; grid-template-columns:1fr 2fr 4rem; gap:.5rem; font-size:.88rem; padding:.25rem 0 }
+.module-share b { text-align:right; font-variant-numeric:tabular-nums }
+meter { width:100%; height:1.25rem; accent-color:var(--accent) }
+@media(max-width:680px) { .activity-map { grid-template-columns:minmax(0,1fr) } }
+</style>

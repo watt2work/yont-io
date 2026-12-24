@@ -9,7 +9,7 @@ type Shape = (layer: 'water' | 'buildings' | 'equipment', kind: 'box' | 'cylinde
 type Point = [number,number,number]
 type Pixel = [number,number]
 
-// Model coordinates of the illustrative turbine hall, shared by Atlas and the C01 cutaway.
+// Model coordinates of the illustrative turbine hall.
 export const hydroHall = { x: 4, z: 2, width: 50, depth: 26, height: 16.9 }
 
 // Register exterior-photo corners on the physical faces. A small subdivided grid follows

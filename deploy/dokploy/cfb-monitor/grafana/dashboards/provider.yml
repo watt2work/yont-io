@@ -1,9 +1,0 @@
-apiVersion: 1
-providers:
-  - name: yont.io CFB
-    type: file
-    orgId: 1
-    disableDeletion: true
-    allowUiUpdates: false
-    options:
-      path: /etc/yont-io-cfb/panels

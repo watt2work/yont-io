@@ -32,7 +32,7 @@ def endpoint(task):
 def invoke(task, path, body, entry=None, *, loopback_url=None):
     url = loopback_url or endpoint(task)
     if loopback_url and urlsplit(url).hostname not in {"127.0.0.1","localhost","::1"}:
-        raise HTTPException(503, "C01 requires the site-local model service.")
+        raise HTTPException(503, "This request requires the site-local model service.")
     if not url:
         raise HTTPException(503, "İşletmenin yerel model hizmeti yapılandırılmadı.")
     try:

@@ -28,7 +28,8 @@ def test_hosted_fleet_has_no_host_bind_or_embedded_passwords():
     assert "    build:" not in manifest and manifest.count("    x-build:") == 2
     assert manifest.count("image: ghcr.io/example/twins-portal:main") == 2
     assert "image: ghcr.io/example/twins-historian:main" in manifest
-    assert manifest.count("https://twins.example") == 4
+    assert manifest.count("https://twins.example") == 2
+    assert "grafana" not in manifest and "prometheus" not in manifest
     assert 'YONT_IO_SESSION_SECRET: "${SESSION_KEY:?}"' in manifest
     assert "@yont-io-historian/yont_io" in manifest and "@yont-io-journal/journal" in manifest
 

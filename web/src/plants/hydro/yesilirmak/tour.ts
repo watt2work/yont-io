@@ -65,7 +65,7 @@ export const tourTags: Record<TourScene, TourTag[]> = {
   ],
   hall: [
     { id: 'generator', name: 'Jeneratör', info: 'Senkron jeneratör: stator gövdesi, hava-su soğutucuları, üst yatak köprüsü.', at: [UNIT.x - 2.2, FLOOR + 4.6, zm - 2.2], channels: ['active_power'], part: 'stator-frame' },
-    { id: 'bearing', name: 'Yatak grubu', info: 'Taşıyıcı ve kılavuz yataklar; C01 bu yatak pabuçlarının sıcaklığını izler.', at: [UNIT.x + .6, FLOOR + 3.9, zm + .6], channels: ['bearing_temperature'], part: 'thrust-bearing' },
+    { id: 'bearing', name: 'Yatak grubu', info: 'Taşıyıcı ve kılavuz yataklar.', at: [UNIT.x + .6, FLOOR + 3.9, zm + .6], channels: ['bearing_temperature'], part: 'thrust-bearing' },
     { id: 'turbine', name: 'Francis türbini', info: 'Spiral gövde, ayar kanatları ve çark; jeneratör katının altında.', at: [UNIT.x + 2.4, -1.4, zm + 2.4], channels: ['turbine_flow', 'guide_vane_position'], below: true, part: 'runner' },
     { id: 'valve', name: 'Ana giriş vanası', info: 'Kelebek vana, karşı ağırlıklı kol ve servomotor; söküm parçası ve baypas.', at: [UNIT.x + 3.4, -.6, zm + 4.3], channels: ['penstock_pressure'], below: true, part: 'inlet-valve' },
     { id: 'draft', name: 'Emme borusu', info: 'Dirsekli emme borusu kuyruk suyu kanalına açılır.', at: [UNIT.x, -4.6, zm - 4.8], channels: ['tailwater_level', 'net_head'], below: true, part: 'draft-elbow' },

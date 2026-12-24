@@ -49,11 +49,9 @@ def env_map(name):
 @dataclass
 class Settings:
     database_url: str = field(default_factory=lambda: env("DATABASE_URL"), repr=False)
-    c01_model_url: str = field(default_factory=lambda:env("C01_MODEL_URL").rstrip("/"))
     sp_mac_verifier: str = field(default_factory=lambda: env("SP_MAC_VERIFIER"))
     sp_gpu_verifier: str = field(default_factory=lambda: env("SP_GPU_VERIFIER"))
     demo_recipient: str = field(default_factory=lambda: env("DEMO_RECIPIENT"))
-    c01_bundle: str = field(default_factory=lambda:env("C01_BUNDLE"))
     journal_url: str = field(default_factory=lambda: env("JOURNAL_URL"), repr=False)
     usage_redis_url: str = field(default_factory=lambda: env("USAGE_REDIS_URL"), repr=False)
     mode: str = field(default_factory=lambda: env("MODE", "oidc"))

@@ -2,7 +2,7 @@
 import { Button, StateNotice } from '../ui'
 import { computed, reactive, ref, watch } from 'vue'
 import { t } from '../i18n'
-import { heading, useAdmin, query, range, type Row } from './ui'
+import { cell, heading, useAdmin, query, range, type Row } from './ui'
 import Cards from './Cards.vue'
 import PageHeader from '../adminshell/PageHeader.vue'
 import Grid from './Grid.vue'
@@ -68,21 +68,15 @@ const options = {
     <StateNotice variant="error" v-if="problem">{{ t(problem) }}</StateNotice>
     <StateNotice variant="loading" v-if="!data && !problem">{{ t('Yükleniyor…') }}</StateNotice>
     <template v-if="data"
-      ><Cards
-        :data="summary"
-        :fields="[
-          'tokens',
-          'cost',
-          'lines',
-          'prs',
-          'per_day',
-          'fdes',
-          'ai_hours',
-          'monthly',
-          'savings',
-          'subscription_difference',
-        ]"
-      />
+      >
+      <section class="cost-ledger">
+        <h3>{{ t('Maliyet zaman çizelgesi') }}</h3>
+        <dl>
+          <div v-for="field in ['api_spend','subscription','review','prs']" :key="field">
+            <dt>{{ heading(field) }}</dt><dd>{{ cell(field,data.summary[field]) }}</dd>
+          </div>
+        </dl>
+      </section>
       <div class="adm-segment">
         <button type="button" v-for="(n, k) in options" :key="k" :aria-pressed="tab === k" @click="tab = k">
           {{ t(n) }}
@@ -152,7 +146,7 @@ const options = {
       <template v-if="tab === 'comparison'"
         ><Cards
           :data="summary"
-          :fields="['classic', 'review', 'billed', 'subscription', 'actual', 'cost', 'covered', 'savings']"
+          :fields="['review', 'billed', 'subscription', 'actual']"
         />
         <section class="panel">
           <header class="adm-head">
@@ -213,3 +207,10 @@ const options = {
     </template>
   </div>
 </template>
+
+<style scoped>
+.cost-ledger { display:flex; flex-wrap:wrap; align-items:center; gap:1rem; padding:1rem; border-block:1px solid var(--line) }
+.cost-ledger dl { display:flex; flex-wrap:wrap; flex:1; justify-content:space-between; gap:1rem; margin:0 }
+.cost-ledger dd { margin:0; font-weight:650; font-variant-numeric:tabular-nums }
+.cost-ledger dt { color:var(--dim); font-size:.85rem }
+</style>

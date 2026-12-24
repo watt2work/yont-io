@@ -91,42 +91,13 @@ if [[ "$fleet_ok" != 1 ]]; then
   failed=1
 fi
 
-dashboard="$base/hydro-observe/d/yont-io-hydro-ml/hydro-model-monitoring"
-status="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 10 "$dashboard" || true)"
-if [[ "$status" != 401 ]]; then
-  echo "FAIL $dashboard -> $status (expected yont.io session check)" >&2
-  failed=1
-fi
-# This probes the Grafana dashboard and its own Prometheus datasource, through to real worker timestamps.
-hydro_ok=0
-for attempt in $(seq 1 "$attempts"); do
-  if body="$(curl --fail --silent --connect-timeout 5 --max-time 10 "$base/health/hydro-monitor")" \
-    && [[ "$body" =~ \"status\"\ *:\ *\"ready\" && "$body" =~ \"cases\"\ *:\ *17([,}]) ]] \
-    && [[ "$body" =~ \"first_out_schema\"\ *:\ *2([,}]) && "$body" =~ \"first_out_version\"\ *:\ *\"hydro-stream-v2-[0-9a-f]{64}\" ]]; then
-    echo "ok   $base/health/hydro-monitor -> 17 recent cases and the active C16 v2 rule through Grafana and Prometheus"
-    hydro_ok=1
-    break
+for route in /hydro-observe/ /cfb-observe/ /santralpilot/c01 /case-images/C01.webp /health/hydro-monitor /health/cfb-monitor; do
+  expected_status=410
+  if [[ "$route" == /health/* ]]; then expected_status=404; fi
+  status="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 10 "$base$route" || true)"
+  if [[ "$status" != "$expected_status" ]]; then
+    echo "FAIL $route -> $status (expected $expected_status)" >&2
+    failed=1
   fi
-  [[ "$attempt" -lt "$attempts" ]] && sleep "$delay"
 done
-if [[ "$hydro_ok" != 1 ]]; then
-  echo "FAIL $base/health/hydro-monitor -> dashboard or recent model evidence unavailable" >&2
-  failed=1
-fi
-
-dashboard="$base/cfb-observe/d/yont-io-cfb-ml/cfb-model-monitoring"
-status="$(curl --silent --output /dev/null --write-out '%{http_code}' --max-time 10 "$dashboard" || true)"
-if [[ "$status" != 401 ]]; then
-  echo "FAIL $dashboard -> $status (expected yont.io equipment access check)" >&2
-  failed=1
-fi
-for attempt in $(seq 1 "$attempts"); do
-  if body="$(curl --fail --silent --connect-timeout 5 --max-time 10 "$base/health/cfb-monitor")" \
-    && python3 -c 'import json,sys; h=json.load(sys.stdin); sys.exit(not(h["status"]=="ready" and h["source"]=="synthetic/cfb" and h["cases"]==12 and h["channels"]>0 and h["source_signal_groups"]==62 and h["intermittent_channels"]>0 and h["recently_scored_cases"]>0 and h["clustered_models"]+h["rule_checks"]==12 and len(h["release_sha256"])==64))' <<< "$body"; then
-    echo "ok   $base/health/cfb-monitor -> 12 current Events releases and their synthetic channels through Grafana"
-    exit "$failed"
-  fi
-  [[ "$attempt" -lt "$attempts" ]] && sleep "$delay"
-done
-echo "FAIL $base/health/cfb-monitor -> missing dashboard, tag or current Events release" >&2
-exit 1
+exit "$failed"

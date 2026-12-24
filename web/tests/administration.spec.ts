@@ -22,7 +22,7 @@ test('administrator can find an online user and follow a module through the cata
   await expect(page.locator('.diagram-card details[open]')).toHaveCount(4)
   await expect(page.locator('.inventory').first()).toContainText('sw_asset')
   await page.getByRole('button', {name:'Collapse details'}).click()
-  await page.getByLabel('Search topology').fill('sw_mail_delivery')
+  await page.getByLabel('Find a component').fill('sw_mail_delivery')
   await page.locator('.topology-search').getByRole('button', {name:/Delivery queue and history/i}).first().click()
   await expect(page.getByRole('region', {name:'Component details'})).toContainText('sw_mail_delivery')
   await expect(page).toHaveURL(/node=mail-outbox/)

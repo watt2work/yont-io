@@ -8,7 +8,6 @@ import { manifestKey, useLoad, useScope } from '../context'
 import { t } from '../i18n'
 import { locale } from '../preferences'
 import { feedbackStatus } from '../navigation'
-import Breakdowns from '../feedback/Breakdowns.vue'
 import Actions from '../feedback/Actions.vue'
 import Composer from '../feedback/Composer.vue'
 import ItemDialog from '../feedback/ItemDialog.vue'
@@ -63,7 +62,7 @@ const rows = computed(() => load.data.value?.items ?? [])
 const views = [
   { id: 'list', name: 'Liste', icon: List },
   { id: 'kanban', name: 'Kanban', icon: Columns3 },
-  { id: 'metrics', name: 'Metrikler', icon: ChartNoAxesCombined },
+  { id: 'metrics', name: 'İnceleme', icon: ChartNoAxesCombined },
 ] as const
 const view = ref<'list' | 'kanban' | 'metrics'>('list')
 const page = ref(1),
@@ -183,7 +182,6 @@ function afterDelete() {
 </script>
 <template>
   <div class="fb-workspace">
-    <Breakdowns :items="rows" :sites="scopeSites" />
     <section class="fb-board">
       <div class="fb-toolbar">
         <nav class="fb-tabs" :aria-label="t('Geri bildirim görünümleri')">
@@ -330,7 +328,7 @@ function afterDelete() {
           </article>
         </section>
       </div>
-      <Metrics v-else :items="rows" />
+      <Metrics v-else :items="rows" :sites="scopeSites" @open="openItem($event, 'detail')" />
     </section>
     <Composer
       v-if="composing"

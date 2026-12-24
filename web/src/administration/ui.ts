@@ -51,8 +51,6 @@ const titles: Record<string, string> = {
   fdes: 'FDE sayısı',
   ai_seconds: 'YZ süresi',
   monthly: 'Abonelik / ay',
-  savings: 'Klasik yönteme göre fark',
-  subscription_difference: 'Abonelik ve token farkı',
   subscription: 'Dönem aboneliği',
   billed: 'API harcaması',
   classic: 'Klasik SDLC maliyeti',

@@ -12,7 +12,6 @@ import type { PlatformSite } from '../platform'
 import { topologyViews, diagramFor, label, nodeName, glossary } from '../topology/graph'
 import PageHeader from '../adminshell/PageHeader.vue'
 import TopologyDiagram from './TopologyDiagram.vue'
-import ModelTopologyStatus from './ModelTopologyStatus.vue'
 
 const props = defineProps<{ sites: PlatformSite[] }>()
 const route = useRoute()
@@ -141,7 +140,7 @@ onBeforeUnmount(() => {
         </select></label>
     </PageHeader>
     <div class="topology-intro"><p>{{ t(reference ? 'Bu referans şeması örnek bir tesisin yerleşimini gösterir. Oklar veri yönünü gösterir. Canlı tesis okumaları için çalışan kurulum profilini seçin.' : 'Önce kurulum görünümünden başlayın. Oklar bağlantının yönünü gösterir. Bir bileşen seçtiğinizde görevi, taşıdığı veri ve komşuları açılır. Canlı ölçümlerin zamanı aşağıda her tesis için gösterilir.') }}</p>
-      <label>{{ t('Topolojide ara') }}<input v-model="term" type="search" :placeholder="t('Bileşen, protokol, tablo veya bağlantı')"/></label>
+      <label>{{ t('Bileşen bul') }}<input v-model="term" type="search" :placeholder="t('Bileşen, protokol, tablo veya bağlantı')"/></label>
       <ul v-if="term.trim()" class="topology-search"><li v-if="!matches.length">{{ t('Bu seçim için kayıt yok.') }}</li><li v-for="m in matches" :key="m.view+'/'+m.node"><Button @click="jump(m.view,m.node)">{{ m.name }}<small>{{ m.section }}</small></Button></li></ul>
     </div>
     <div class="view-options" role="group" :aria-label="t('Topoloji görünümleri')">
@@ -150,7 +149,6 @@ onBeforeUnmount(() => {
       </button>
     </div>
 
-    <ModelTopologyStatus v-if="(view.id === 'hydro-monitor' || view.id === 'cfb-monitor') && !reference" :key="view.id" :sites="sites" :monitor="view.id === 'cfb-monitor' ? 'cfb' : 'hydro'" />
     <section ref="diagramSection" class="diagram-card" :aria-label="label(view.name)" @toggle.capture="syncExpanded">
       <div class="diagram-head">
         <div><h3>{{ label(view.name) }}</h3><p>{{ label(view.description) }}</p></div>

@@ -8,7 +8,7 @@ Endüstriyel işletmeler için açık kaynak yapay zekâ araç seti.
 
 [English](README.md) · [Başlayın](#başlayın) · [Dijital ikizler](#dijital-ikizler) · [Apache 2.0](LICENSE) · [Kaynaklar](NOTICE)
 
-Kendi donanımınız üzerinde çalışan endüstriyel yapay zekâ sistemleri kurun. Bir tesisi üç boyutlu inceleyin, türbin yatağındaki sıcaklık alarmını sensör ölçümlerine kadar izleyin ve kendi değerlendirmenizi SantralPilot AI'ın kaydedilmiş önerisiyle karşılaştırın.
+Kendi donanımınız üzerinde çalışan endüstriyel yapay zekâ sistemleri kurun. Bir tesisi üç boyutlu inceleyin ve sentetik ölçümlerle üretim seçeneklerini karşılaştırın.
 
 `Açık Kaynak`  `Apache 2.0`  `Yerel Kurulum`  `Endüstriyel Yapay Zekâ`
 
@@ -24,7 +24,7 @@ cd yont-io
 ./scripts/fleet-stack up -d --build --wait --wait-timeout 330
 ```
 
-[Yerel portalı açın](http://127.0.0.1:8080/?lang=tr). **Başlayın** düğmesi [C01 hidroelektrik vakasını](http://127.0.0.1:8080/santralpilot/c01?lang=tr) açar. [Batarya dijital ikizini](http://127.0.0.1:8080/twins/battery?lang=tr) de inceleyebilirsiniz. Bu iki örnek hesap, GPU veya dil modeli indirmesi gerektirmez.
+[Yerel portalı açın](http://127.0.0.1:8080/?lang=tr). **Başlayın** düğmesi [havza çalışmasını](http://127.0.0.1:8080/santralpilot/basin?lang=tr) açar. [Batarya dijital ikizini](http://127.0.0.1:8080/twins/battery?lang=tr) de inceleyebilirsiniz. Bu iki örnek hesap, GPU veya dil modeli indirmesi gerektirmez.
 
 Filo için `operator` veya `engineer` hesabını kullanın. İlk çalıştırmada oluşturulan `.local/fleet.env` dosyasında bu hesapların parolaları sırasıyla `OPERATOR_PASSWORD` ve `ENGINEER_PASSWORD` alanlarında bulunur. Dosya Git kapsamının dışındadır. Dosyayı gizli tutun ve veritabanı birimleriyle birlikte saklayın.
 
@@ -34,7 +34,11 @@ bash scripts/yont-io-smoke.sh http://127.0.0.1:8080
 ./scripts/fleet-stack down
 ```
 
-İkinci komut ölçümlerin yenilendiğini ve izleme servislerinin çalıştığını kontrol eder. Son komut, veritabanı birimlerini koruyarak kurulumu durdurur. Yeniden başlatmak için `./scripts/fleet-stack up -d` kullanın.
+İkinci komut ölçümlerin yenilendiğini ve eski katalog adreslerinin kapandığını kontrol eder. Son komut, veritabanı birimlerini koruyarak kurulumu durdurur. Yeniden başlatmak için `./scripts/fleet-stack up -d` kullanın.
+
+## Katalog değişikliği · 24 Aralık 2026
+
+Bu sürümde 79 örnek vaka ve bunlara dayanan modeller, kaynak ve paylaşım izinlerinin incelenmesi için yayından çekildi. Önceki sürümler Git geçmişinde duruyor. Artifacts içindeki dört yeni [HES hesabı](web/src/artifacts/hydro-exercises.ts) kurgusal girdilerle tarayıcıda çalışır. Her örnekte hesabın dayandığı yönteme veya fiziksel ilkeye bağlantı bulunur.
 
 ## Dijital ikizler
 
@@ -45,7 +49,7 @@ bash scripts/yont-io-smoke.sh http://127.0.0.1:8080
 | Yeşilırmak HES | 60 MW hidroelektrik ünitesi ve rezervuar |
 | Ege RES | 12 adet 2 MW rüzgâr türbini |
 | Konya GES | 40 MW güneş, 10 MW / 20 MWh batarya ve üç trafo |
-| Trakya Termik | 100 MW termik ünite ve ayrıca dolaşımlı akışkan yataklı kazan vakaları |
+| Trakya Termik | 100 MW termik ünite |
 | İç Anadolu BESS | 4 adet 2,5 MW / 5 MWh batarya bloğu ve dört trafo |
 | Gediz JES | 12,3 MW ikili çevrimli jeotermal ünite |
 

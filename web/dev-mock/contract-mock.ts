@@ -39,7 +39,7 @@ const people = [
   ['Naz Karaca', 'naz.karaca@anadolu-hes.example'], ['Tolga Bulut', 'tolga.bulut@gunesyatirim.example'], ['İpek Doğan', 'ipek.dogan@termikas.example'],
   ['Barış Aslan', 'baris.aslan@gmail.example'], ['Defne Yavuz', 'defne.yavuz@ruzgarenerji.example'],
 ]
-const sitePool = ['bozcaada-res', 'karacaoren-hes', 'konya-ges-1', 'soma-termik', 'cesme-res']
+const sitePool = ['bozcaada-res', 'karacaoren-hes', 'konya-ges-1', 'soma-termik', 'ornek-ruzgar-07']
 const rolePool = ['operator', 'maintenance', 'analyst', 'author', 'editor']
 
 const ago = (minutes: number) => new Date(Date.now() - minutes * MIN).toISOString()

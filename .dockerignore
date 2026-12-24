@@ -4,8 +4,6 @@
 !uv.lock
 !deploy/clamav/install.py
 !deploy/clamav/freshclam.conf
-!deploy/dokploy/hydro-monitor/**
-!deploy/dokploy/cfb-monitor/**
 !server/
 !server/**
 server/yont_io/ema_native.py

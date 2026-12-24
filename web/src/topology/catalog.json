@@ -1,239 +1,5 @@
 {
   "nodes": {
-    "cfb-simulator": {
-      "icon": "radio",
-      "name": {
-        "tr": "Sentetik CFB ünitesi",
-        "en": "Synthetic CFB simulator"
-      },
-      "caption": "cfb-sim-1 · 15 s",
-      "description": {
-        "tr": "Simülatör kazan buharını, besi ve dönüş debilerini, pompa devrini, yatak sıcaklıklarını ve arşiv kayıtlarını aynı çalışma koşullarından üretir. Vaka kartı her ölçüm grubunun taglerini listeler. Ekipman termik tesisin üretim toplamından ayrı kaydedilir.",
-        "en": "The simulator produces boiler steam, feedwater and return flows, pump speed, bearing temperatures and archive records from shared operating conditions. The case card lists the tags for each requested measurement group. The equipment is accounted for separately from thermal generation."
-      },
-      "interface": "synthetic-cfb → ingest_batch",
-      "records": "site · equipment · signal · unit · quality · source_time",
-      "boundary": {
-        "tr": "Kaynak yetkisi yalnız sentetik CFB ekipmanı içindir.",
-        "en": "The source is authorized only for the synthetic CFB equipment."
-      }
-    },
-    "cfb-packages": {
-      "icon": "package",
-      "name": {
-        "tr": "Model eğitimi ve tekrar testi",
-        "en": "Training and replay evaluation"
-      },
-      "caption": "TC-01 … TC-12",
-      "description": {
-        "tr": "Beş vaka normal çalışma rejimlerini öğrenir. Kalibrasyon ve sonraki test ayrı dönemlerdedir. Yedi arşiv denetimi etiketli tekrarlarla sınanır.",
-        "en": "Five cases learn normal operating regimes. Calibration and subsequent evaluation use separate periods. Seven archive checks are evaluated with labelled replays."
-      },
-      "interface": "Python · JSON · SHA-256",
-      "records": "reference-models.json · split · confusion · silhouette",
-      "boundary": {
-        "tr": "Sürümler sentetik veri, eğitilmiş parametreler ve test kanıtını birlikte tanımlar.",
-        "en": "Releases identify the synthetic dataset, fitted parameters and evaluation evidence."
-      }
-    },
-    "cfb-worker": {
-      "icon": "cpu",
-      "name": {
-        "tr": "CFB pencere değerlendirmesi",
-        "en": "CFB window evaluation"
-      },
-      "caption": "yont.io Events · 15 s",
-      "description": {
-        "tr": "Tesis işçisi ölçümleri tarihçeden okur. Her vaka için etkin sürümü, zaman penceresini, veri özetini ve kararı kaydeder.",
-        "en": "The facility worker reads committed measurements. Each case stores the active release, time window, input digest and decision."
-      },
-      "interface": "PostgreSQL · sw_cfb_monitor_model / sw_cfb_monitor_score",
-      "records": "version · state · input_sha256 · window_end",
-      "boundary": {
-        "tr": "Çıktılar sentetik ünitede danışma amaçlıdır. Kalite ve uygunluk ayrıca kaydedilir.",
-        "en": "Results are advisory for the simulated unit. Quality and applicability are recorded separately."
-      }
-    },
-    "cfb-metrics": {
-      "icon": "activity",
-      "name": {
-        "tr": "CFB metrik uç noktası",
-        "en": "CFB metrics endpoint"
-      },
-      "caption": "HTTP · :9187/cfb-metrics",
-      "description": {
-        "tr": "Caddy iç veri ağından gelen isteği termik tesisin salt okunur metrik uç noktasına yönlendirir.",
-        "en": "Caddy forwards internal data-network scrapes to the thermal facility’s read-only metrics endpoint."
-      },
-      "interface": "Prometheus exposition · HTTP",
-      "records": "case_id · kind · version · tag · unit",
-      "boundary": {
-        "tr": "Tesis işçisine özel kimlik bilgisi gerekir.",
-        "en": "A facility-specific scrape credential is required."
-      }
-    },
-    "cfb-prometheus": {
-      "icon": "database",
-      "name": {
-        "tr": "CFB Prometheus",
-        "en": "CFB Prometheus"
-      },
-      "caption": "Prometheus · 15 s",
-      "description": {
-        "tr": "Taze Events sonuçlarını ve tarihçe ölçümlerini toplar. Kurallar erişim kesintisini ve eksik güncel vakaları izler.",
-        "en": "Scrapes current Events results and historian measurements. Rules monitor availability and cases with stale evidence."
-      },
-      "interface": "HTTP · PromQL · :9090",
-      "records": "yont-io-cfb-metrics · 7 d / 256 MB",
-      "boundary": {
-        "tr": "Veri ağı üzerinde CFB için ayrı metrik deposu vardır.",
-        "en": "The data network hosts a dedicated CFB metrics store."
-      }
-    },
-    "cfb-grafana": {
-      "icon": "monitor",
-      "name": {
-        "tr": "CFB izleme panosu",
-        "en": "CFB monitoring dashboard"
-      },
-      "caption": "/cfb-observe/",
-      "description": {
-        "tr": "Sürüm, skor, küme, veri yaşı, uygunluk, test F1 ve tagleri gösterir.",
-        "en": "Displays release, score, cluster, input age, applicability, test F1 and measurements."
-      },
-      "interface": "HTTP · Grafana · :3000",
-      "records": "yont-io-cfb-ml · cfb-prom",
-      "boundary": {
-        "tr": "yont.io her istekte termik tesis, simülatör ekipmanı ve Events erişimini denetler.",
-        "en": "yont.io checks thermal facility, simulator equipment and Events access for each request."
-      }
-    },
-    "cfb-health": {
-      "icon": "activity",
-      "name": {
-        "tr": "CFB izleme sağlığı",
-        "en": "CFB monitoring readiness"
-      },
-      "caption": "/health/cfb-monitor",
-      "description": {
-        "tr": "Grafana veri kaynağından 12 doğru sürümün güncel Events kaydını, son beş dakikada skor üreten vakaları ve her tagin birimini doğrular. Olay zamanı boşken de tarihçe kaydını denetler.",
-        "en": "Uses the dashboard datasource to verify fresh Events evidence for all 12 expected releases, cases scored in the last five minutes and the unit of each tag. An idle event-clock channel still requires a real historian receipt."
-      },
-      "interface": "HTTP · 200 / 503",
-      "records": "cases · channels · source_signal_groups · intermittent_channels · release_sha256 · source_time",
-      "boundary": {
-        "tr": "Dış uç nokta sentetik kurulumun kapsamını, zamanını ve sürüm özetini verir.",
-        "en": "The public endpoint reports the synthetic scope, time and release digest."
-      }
-    },
-    "hydro-extension": {
-      "icon": "radio",
-      "name": {
-        "tr": "Sentetik HES tagleri",
-        "en": "Synthetic hydro tags"
-      },
-      "caption": "9 + 51",
-      "description": {
-        "tr": "İşçi demodaki dokuz temel kanalı tarihçeden okur. Ayrı bir kaynak kimliğiyle 51 sentetik kanal yazar. HM-SOE-165 her açma penceresinde koruma, ünite izinleri ve açma geri bildirimi kayıtlarının teslim durumunu taşır.",
-        "en": "The worker reads the nine base demo channels from the historian. It writes 51 synthetic channels under a dedicated source identity. HM-SOE-165 records delivery of protection, unit permissive and trip feedback records for each trip window."
-      },
-      "interface": "PostgreSQL · COPY",
-      "records": "sensor_versions · measurements · synthetic-hydro-extension",
-      "boundary": {
-        "tr": "Kaynak yalnız kayıtlı sentetik HES ünitesinde çalışır. Temel kanal beş, yeni tagler on beş saniyede bir örneklenir.",
-        "en": "The source runs on the registered synthetic hydro unit. Base channels sample every five seconds and new tags every fifteen seconds."
-      }
-    },
-    "hydro-continuous": {
-      "icon": "cpu",
-      "name": {
-        "tr": "Sürekli model değerlendirmesi",
-        "en": "Continuous model scoring"
-      },
-      "caption": "K-means · MAD",
-      "description": {
-        "tr": "İşçi tarihçeden on beş saniye aralıklı sekiz örnek okur. On beş model işletim kümesini ve bu kümenin olağan değerlerinden sapmayı hesaplar. C16 tek açma penceresinde üç kritik kayıt grubunu ve A/B zaman aralıklarını değerlendirir. C17 veri kalitesi kuralını kullanır.",
-        "en": "The worker reads eight historian samples at fifteen-second intervals. Fifteen models determine the operating cluster and deviation from its baseline. C16 checks three critical record groups and the A/B timing intervals within one trip window. C17 uses a data-quality rule."
-      },
-      "interface": "SQL · 15 s",
-      "records": "sw_hydro_monitor_model · sw_hydro_monitor_score",
-      "boundary": {
-        "tr": "Yeniden başlatmada son kayıtlı pencere kullanılır. Sürüm ve girdi özeti her değerlendirmeye bağlanır.",
-        "en": "Restart resumes from the persisted window. Each evaluation records its model version and input digest."
-      }
-    },
-    "hydro-metrics": {
-      "icon": "activity",
-      "name": {
-        "tr": "Model metrikleri",
-        "en": "Model metrics"
-      },
-      "caption": "HTTP · :9187",
-      "description": {
-        "tr": "Caddy, veri ağındaki /metrics isteğini tesisin salt okunur metrik uç noktasına iletir. Skor, rejim, sürüm, F1, zaman ve tag değerleri ile son teyitli C16 açma penceresinin zamanı, kararı ve kayıt grupları sunulur.",
-        "en": "Caddy forwards scrapes on the data interface to the facility metrics endpoint. It serves scores, regimes, versions, F1, times and tag values plus the last confirmed C16 trip window, decision and record groups."
-      },
-      "interface": "Prometheus exposition · HTTP",
-      "records": "site_id · equipment_id · case_id · regime · tag",
-      "boundary": {
-        "tr": "Dinleyici iç veri ağına bağlıdır. Tesis API’si işçiye özgü kimlik bilgisini doğrular.",
-        "en": "The listener binds to the internal data interface. The facility API verifies its private scrape credential."
-      }
-    },
-    "hydro-prometheus": {
-      "icon": "database",
-      "name": {
-        "tr": "HES Prometheus",
-        "en": "Hydro Prometheus"
-      },
-      "caption": "Prometheus 3.16.0",
-      "description": {
-        "tr": "Prometheus her on beş saniyede metrik toplar. İki uyarı kuralı erişim kesintisini ve zamanı ilerlemeyen vaka verilerini izler.",
-        "en": "Prometheus scrapes every fifteen seconds. Two alert rules check scrape failures and stale case evidence."
-      },
-      "interface": "HTTP · PromQL · :9090",
-      "records": "yont-io-hydro-metrics · TSDB · 7 d / 256 MiB",
-      "boundary": {
-        "tr": "Zaman serileri kalıcı bloklarda yedi gün veya 256 MiB sınırından önce dolana göre saklanır. Sunucu veri ağındadır.",
-        "en": "Persistent blocks use whichever limit is reached first, seven days or 256 MiB. The server runs on the data network."
-      }
-    },
-    "hydro-grafana": {
-      "icon": "monitor",
-      "name": {
-        "tr": "HES Grafana panosu",
-        "en": "Hydro Grafana dashboard"
-      },
-      "caption": "Grafana 13.3.2",
-      "description": {
-        "tr": "Hazır pano vakaya ve tage göre sorgulanır. Prometheus, veri yaşını, anomalileri, kümeleri ve test F1 değerlerini sağlar. C16 panelleri son teyitli açma penceresinin yaşını, aday kararını ve üç kayıt grubunu gösterir.",
-        "en": "The provisioned dashboard supports case and tag selection. It reads data age, validity, anomalies, clusters and held-out F1 from Prometheus. C16 panels show the age, decision and three record groups of the last confirmed trip window."
-      },
-      "interface": "HTTP · /hydro-observe/ · :3000",
-      "records": "yont-io-hydro-grafana · yont-io-hydro-config · yont-io-hydro-ml",
-      "boundary": {
-        "tr": "Her tarayıcı isteğinde yont.io, sentetik tesis ve ekipman erişimini denetler. Grafana yalnız bu kapsamın görüntüleme rolünü sunar.",
-        "en": "yont.io checks access to the synthetic site and equipment on each browser request. Grafana offers viewer access for this scope."
-      }
-    },
-    "hydro-health": {
-      "icon": "activity",
-      "name": {
-        "tr": "HES izleme sağlığı",
-        "en": "Hydro monitoring readiness"
-      },
-      "caption": "/health/hydro-monitor",
-      "description": {
-        "tr": "Sağlık sorgusu Grafana panosunu ve onun Prometheus veri kaynağını kullanır. Tüm vakaların taze kaynak zamanını, model türünü, etkin C16 sürümünü, en az bir etkin rejimi ve her katalog tagini birimiyle denetler.",
-        "en": "The readiness probe uses the Grafana dashboard and its Prometheus datasource. It checks fresh evidence for every case, the model families, the active C16 release, at least one assigned regime and every catalogued tag with its unit."
-      },
-      "interface": "HTTP · 200 / 503",
-      "records": "status · cases · clustered_models · channels · extension_channels · first_out_schema · first_out_version · source_time",
-      "boundary": {
-        "tr": "Dışarıya toplam ve kaynak zamanı verilir. Ayrıntılı inceleme yetkili pano ve Events üzerinden yapılır.",
-        "en": "The public check returns counts and source time. Detail is available through the authorized dashboard and Events."
-      }
-    },
     "study-scanner": {
       "icon": "lock",
       "name": {
@@ -1587,27 +1353,6 @@
         "en": "Sensor history comes from the authorized facility API. Scenario results stay in browser memory. Channels missing from the facility catalogue are identified."
       }
     },
-    "hydro-reference": {
-      "icon": "package",
-      "name": {
-        "tr": "HES referans verileri",
-        "en": "Hydro reference data"
-      },
-      "caption": {
-        "tr": "Deney tezgâhı · SCADA · senaryo",
-        "en": "Test bench · SCADA · scenario"
-      },
-      "description": {
-        "tr": "Tesis uygulaması açık kaynaklardan türetilmiş doğrulanabilir veri tablolarını, sentetik senaryoları ve sürümlü referans sonuçlarını paketinde taşır. Veri hazırlama betikleri yayımlayıcının dosyasını ve özetini doğrular.",
-        "en": "The facility application packages verifiable public-data derivatives, synthetic scenarios and versioned reference results. The preparation scripts verify the publisher’s files using recorded digests."
-      },
-      "interface": "CSV · JSON · SHA-256",
-      "records": "hydro_data · model version · dataset digest",
-      "boundary": {
-        "tr": "Kaynağı, lisansı, deney düzeneğini ve vaka için kullanılabilen ölçümleri kartta inceleyin.",
-        "en": "Inspect the source, licence, experimental setup and applicable measurements in the case card."
-      }
-    },
     "plant-card-ui": {
       "icon": "panels",
       "name": {
@@ -1616,8 +1361,8 @@
       },
       "caption": "Plants",
       "description": {
-        "tr": "Tesis kartı ve ünite görünümü ekipman, tesis açıklaması, katkıda bulunanlar ve seçilen tesise ait çalışma alanını bir araya getirir. GES ikizi yetkili ünite ve bağlı bataryanın katalog etiketlerini tesis zaman serilerinden okur. Ekipman incelemesi seçilen bölümün etiketlerini ve seçilen zamanla biten 15, 30 veya 60 dakikalık sensör geçmişini aynı tesis API’sinden okur. Güncel değerler önce son 15 dakikada aranır, kanal sessizse son gözlem kaynak zamanıyla getirilir. Plants seçilen GES ekipmanının GLB modelini isteğe bağlı yükler. Beş ekipmanın iç yapısı aynı GLB içinde yirmi mekanik katmanda açılır. Sensör etiketi kendi ölçüm noktasını izler. Ölçüm veya seçili senaryo dakikası mevcut kanaldan gelir. Atlas ortak saha dış görünümünü kullanır. Tarayıcıdaki on senaryo dizi akımlarını, ısıl tepkiyi, güç akışını ve enerji dengesini hesaplar. Termik ikiz, seçili zamanın sensörlerini tesis ve dört ekipman kesitinde ve 3B modelde gösterir. Dört 3B ekipmanın 16 parçası kapalı, kesit ve ayrıştırılmış görünümlerde incelenebilir. Her parçanın yakın inceleme açısı ve ölçüm noktasına bağlı sensörleri vardır. Atölye aydınlatması ve zemin dokuları portal paketinden yüklenir. Çevrim dengesi zaman uyumlu ölçümlerden hesaplanır. Sekiz senaryodan ikisi aynı başlangıç ölçümü veya model referansı ile tarayıcıda karşılaştırılabilir. Depolama tesisi BESS ikizini açar. 3B saha, EMS, kayıtlar ve sunum modu tarayıcıdaki temsili bir tesis ve senaryolarla çalışır. İkiz tesise komut göndermez. GES ekranı, ünitenin gücünde temsili bir santral kuran katmanlı GES ikizini açar: ekipman ağacı, 3B saha, performans, bakım tahmini ve yont.io PV vaka kodlarıyla bulgular tarayıcıda hesaplanır.",
-        "en": "The facility card and unit view bring together equipment, facility description, contributors and the selected facility workspace. The solar twin reads the authorized PV unit and linked battery tags from facility time series. Equipment inspection reads the active area’s registered channels and 15, 30 or 60 minutes of history ending at the selected time from the same facility API. Current values first use a 15-minute window and fall back to the last observation with its source time when the channel is silent. Plants loads the selected solar equipment GLB on demand. Five equipment assemblies expose twenty mechanical layers inside the same GLBs. Each sensor tag follows its measurement point. Readings or the selected scenario minute come from the existing channel. Atlas uses the shared site exterior. Ten browser scenarios calculate string currents, thermal response, power flow and energy balance. The thermal twin displays sensors at the selected time on plant and equipment cutaways and the 3D model. Four 3D assemblies expose 16 selectable parts in closed, cutaway and exploded views. Each part has a close inspection angle and tags anchored to their measurement points. Workshop lighting and floor textures load from the portal bundle. Cycle balances use time-aligned readings. Any two of eight browser scenarios can share the same measured or reference baseline. A storage plant opens the BESS twin. Its 3D site, EMS, records and presentation mode run on a representative plant and scenarios in the browser. The twin sends no plant commands. The solar screen opens the layered solar plant twin, which builds a representative plant at the unit's rating: equipment tree, 3D site, performance, maintenance forecasts and findings named by yont.io's PV case codes are calculated in the browser."
+        "tr": "Tesis kartı ve ünite görünümü ekipman, tesis açıklaması, katkıda bulunanlar ve seçilen tesise ait çalışma alanını bir araya getirir. GES ikizi yetkili ünite ve bağlı bataryanın katalog etiketlerini tesis zaman serilerinden okur. Ekipman incelemesi seçilen bölümün etiketlerini ve seçilen zamanla biten 15, 30 veya 60 dakikalık sensör geçmişini aynı tesis API’sinden okur. Güncel değerler önce son 15 dakikada aranır, kanal sessizse son gözlem kaynak zamanıyla getirilir. Plants seçilen GES ekipmanının GLB modelini isteğe bağlı yükler. Beş ekipmanın iç yapısı aynı GLB içinde yirmi mekanik katmanda açılır. Sensör etiketi kendi ölçüm noktasını izler. Ölçüm veya seçili senaryo dakikası mevcut kanaldan gelir. Atlas ortak saha dış görünümünü kullanır. Tarayıcıdaki on senaryo dizi akımlarını, ısıl tepkiyi, güç akışını ve enerji dengesini hesaplar. Termik ikiz, seçili zamanın sensörlerini tesis ve dört ekipman kesitinde ve 3B modelde gösterir. Dört 3B ekipmanın 16 parçası kapalı, kesit ve ayrıştırılmış görünümlerde incelenebilir. Her parçanın yakın inceleme açısı ve ölçüm noktasına bağlı sensörleri vardır. Atölye aydınlatması ve zemin dokuları portal paketinden yüklenir. Çevrim dengesi zaman uyumlu ölçümlerden hesaplanır. Sekiz senaryodan ikisi aynı başlangıç ölçümü veya model referansı ile tarayıcıda karşılaştırılabilir. Depolama tesisi BESS ikizini açar. 3B saha, EMS, kayıtlar ve sunum modu tarayıcıdaki temsili bir tesis ve senaryolarla çalışır. İkiz tesise komut göndermez. GES ekranı, ünitenin gücünde temsili bir santral kuran katmanlı GES ikizini açar: ekipman ağacı, 3B saha, performans, bakım tahmini ve ikizin kendi kural kodlarıyla bulgular tarayıcıda hesaplanır.",
+        "en": "The facility card and unit view bring together equipment, facility description, contributors and the selected facility workspace. The solar twin reads the authorized PV unit and linked battery tags from facility time series. Equipment inspection reads the active area’s registered channels and 15, 30 or 60 minutes of history ending at the selected time from the same facility API. Current values first use a 15-minute window and fall back to the last observation with its source time when the channel is silent. Plants loads the selected solar equipment GLB on demand. Five equipment assemblies expose twenty mechanical layers inside the same GLBs. Each sensor tag follows its measurement point. Readings or the selected scenario minute come from the existing channel. Atlas uses the shared site exterior. Ten browser scenarios calculate string currents, thermal response, power flow and energy balance. The thermal twin displays sensors at the selected time on plant and equipment cutaways and the 3D model. Four 3D assemblies expose 16 selectable parts in closed, cutaway and exploded views. Each part has a close inspection angle and tags anchored to their measurement points. Workshop lighting and floor textures load from the portal bundle. Cycle balances use time-aligned readings. Any two of eight browser scenarios can share the same measured or reference baseline. A storage plant opens the BESS twin. Its 3D site, EMS, records and presentation mode run on a representative plant and scenarios in the browser. The twin sends no plant commands. The solar screen opens the layered solar plant twin, which builds a representative plant at the unit's rating: equipment tree, 3D site, performance, maintenance forecasts and findings identified by the twin’s own rules are calculated in the browser."
       },
       "interface": "GET /api/v1/plant-card · GET /api/v1/assets",
       "records": "sw_plant_card · sw_plant_card_reaction · sw_asset",
@@ -1652,8 +1397,8 @@
       },
       "caption": "HTTPS",
       "description": {
-        "tr": "Yetkili C01 rapor metni isteğe bağlı yerel ses hizmetine aktarılır.",
-        "en": "The optional voice service accepts authorized C01 report text."
+        "tr": "Yetkili rapor istekleri isteğe bağlı ses hizmetine gider.",
+        "en": "Authorized report requests use the optional voice service."
       },
       "interface": "Unix socket · HTTPS",
       "records": "RAM · 27 s",
@@ -1676,8 +1421,8 @@
       "interface": "POST /speech · Unix socket · HTTPS",
       "records": "PCM16 · 48 kHz",
       "boundary": {
-        "tr": "Herkese açık C01 örneği kayıtlı sesi oynatır.",
-        "en": "The public C01 example uses a bundled recording."
+        "tr": "Hizmet yalnızca yetkili raporları seslendirir.",
+        "en": "Only authorized reports can be narrated."
       }
     },
     "reports-ui": {
@@ -1716,48 +1461,6 @@
         "en": "Use the normalized unit and time when comparing the same signal across sources."
       }
     },
-    "anomaly-case-library": {
-      "icon": "layers",
-      "name": {
-        "tr": "Artifacts anomali vaka kütüphanesi",
-        "en": "Artifacts anomaly case library"
-      },
-      "caption": {
-        "tr": "Kombine çevrim · Katı yakıtlı termik · GES · RES",
-        "en": "Combined cycle · solid-fuel thermal · solar · wind"
-      },
-      "description": {
-        "tr": "Tesis API’si ünite profili ve ekipman yetkisine göre anonim vaka kartlarını seçer. Sentetik CFB ünitesine erişimi olan kullanıcılar termik vaka kartlarında ölçümleri, testleri ve güncel Events kararını görür.",
-        "en": "The facility API selects anonymous cases by unit profile and equipment grant. Users with access to the synthetic CFB simulator can see its measurements, test results and latest Events decision on the thermal case cards."
-      },
-      "interface": "GET /artifacts/case-library · UTF-8 Markdown",
-      "records": "case_library/gas.json · solid-fuel.json · solar.json · wind.json",
-      "boundary": {
-        "tr": "Anonim teknik içerik ve vakaya özel temsili küçük resimler sürümle paketlenir. Filo görünümü yetkili tesislerin sonuçlarını vaka kimliğiyle birleştirir. Rapor seçilen dilde tarayıcıda oluşturulur.",
-        "en": "Anonymized technical content and case-specific illustrative thumbnails ship with the release. The fleet view combines authorized facilities by case ID. Reports are generated in the browser in the selected language."
-      }
-    },
-    "hydro-case-workbench": {
-      "icon": "chart",
-      "name": {
-        "tr": "Artifacts HES modelleri",
-        "en": "Artifacts hydro models"
-      },
-      "caption": {
-        "tr": "Eğitim · test · tahmin",
-        "en": "Train · test · predict"
-      },
-      "description": {
-        "tr": "Tesis API’si her vakayı ayrı açar. Paket verisi veya yetkili kullanıcının sağladığı etiketli zaman pencereleriyle yerel CPU üzerinde çalışır. Çalıştırmanın veri kaynağı, özellikleri, örnekleri, test sayımları ve parametreleri sürümle birlikte tutulur.",
-        "en": "The facility API opens each case separately. It evaluates packaged data or labelled windows supplied by an authorized user on its local CPU. Each run carries its source, features, examples, test counts and parameters."
-      },
-      "interface": "GET /hydro-cases · POST /train · POST /predict",
-      "records": "sw_hydro_model_version",
-      "boundary": {
-        "tr": "Tesis ile ekipman erişimini, veri türünü ve gölge izleme için kabul ölçütünü kartta denetleyin.",
-        "en": "Check facility and equipment access, evidence type and the shadow acceptance gate on the card."
-      }
-    },
     "case-rehearsal": {
       "icon": "cpu",
       "name": {
@@ -1782,61 +1485,16 @@
         "tr": "SantralPilot AI Denemesi",
         "en": "SantralPilot AI Trial"
       },
-      "caption": {
-        "tr": "inference-mac ve Linux GPU",
-        "en": "inference-mac and Linux GPU"
-      },
+      "caption": "SantralPilot AI",
       "description": {
-        "tr": "Kullanıcı deneme ister. Yönetici süreli erişimi açar veya geri alır. Onaylı kullanıcı altı sentetik ölçümü inference-mac üzerinde çalıştırır. Yönetici yönlendirme testini, dedektör tekrarını ve Linux GPU eğitimini tetikleyebilir.",
-        "en": "An account requests a trial and an administrator grants or revokes time-limited access. An approved user runs six synthetic readings on inference-mac. Administrators can start a routing benchmark, detector replay and Linux GPU training."
+        "tr": "Yönetici, kuyu, güzergâh ve havza çalışmalarında sabit sentetik girdilerle modelleri karşılaştırır.",
+        "en": "Administrators compare models on fixed synthetic inputs for well, route and basin studies."
       },
-      "interface": "HTTPS · /api/v1/santralpilot · /runs/{id}/speech · /demo-requests · /machine/lease · /machine/telemetry · /resources · /cases/{operation}/{key} · /machine/case-result",
-      "records": "sw_sp_access · sw_sp_access_event · sw_sp_run · sw_sp_worker · sw_sp_resource",
+      "interface": "/api/v1/santralpilot/cases",
+      "records": "sw_sp_access · sw_sp_worker · sw_sp_resource",
       "boundary": {
         "tr": "Her makine kendi kimliğiyle dışa doğru bağlanır. Makine işi alırken ve sonucu yazarken izin denetlenir. Mac modeli yerel adreste dinler. Herkese açık örnekler kurallı çalışır. Portalda üç sentetik vakanın canlı eğitimi ve çıkarımı yönetici oturumu gerektirir. Eğitim örnekleri ve doğrulanan model, yöneticiye özel olarak bir saat bellekte kullanılabilir.",
         "en": "Each worker connects outbound using its own identity. Access is checked at lease and completion. The Mac model listens on loopback. Public examples run rule-based comparisons. Live training and inference for the three synthetic cases require a portal administrator. Verified weights and examples are scoped to that administrator and available in memory for one hour."
-      }
-    },
-    "c01-review": {
-      "icon": "activity",
-      "name": {
-        "tr": "C01 uzman incelemesi",
-        "en": "C01 expert review"
-      },
-      "caption": {
-        "tr": "Yatak alarmı ve eğitim izni",
-        "en": "Bearing alarm and training consent"
-      },
-      "description": {
-        "tr": "Tesis API’si karar anındaki ölçümleri dondurur. Modelin önerisi, tesisin gölge önerisi ve uzmanın seçtiği kuyruk ayrı izlenir. Eksik kalibrasyon veya ölçüm bilgisi karar anındaki kaynaklara bağlanır. Yetkili yönetici ortak eğitim ve Linux GPU aktarımı için ayrı izin verir.",
-        "en": "The facility API freezes the readings visible at decision time. The model suggestion, site shadow recommendation and expert queue are recorded separately. Measurement and calibration checks cite the decision-time evidence. A facility administrator grants shared training and Linux GPU transfer separately."
-      },
-      "interface": "POST /hydro-cases/C01/alarms/{id}",
-      "records": "sw_c01_review · sw_c01_change · sw_c01_export",
-      "boundary": {
-        "tr": "Kritik alarm vardiya sorumlusuna gider. Adaptörün kaydı, eğitime giren vakaları kaynak sürümüne bağlar. Değerlendirmeye ayrılan vakalar kendi bölümünde kalır.",
-        "en": "Critical alarms go to the shift lead. Each adapter links its training cases to their source revisions. Held-out cases stay in the evaluation partition."
-      }
-    },
-    "hydro-shadow": {
-      "icon": "activity",
-      "name": {
-        "tr": "Events gölge izleme",
-        "en": "Events shadow monitoring"
-      },
-      "caption": {
-        "tr": "Sürüme bağlı yeniden oynatma",
-        "en": "Version-pinned replay"
-      },
-      "description": {
-        "tr": "Yetkili kullanıcı seçilen ekipmanda uygun bir sürümü etkinleştirir. Tesis API’si zaman damgalı her test gözlemini etkin modelle puanlar. Kullanıcı önceki sürüme dönebilir veya gölge izlemeyi durdurabilir.",
-        "en": "An authorized user enables an eligible version for the selected equipment. The facility API scores each timestamped test observation with the active model. A user can roll back to a prior version or stop shadow monitoring."
-      },
-      "interface": "PUT /events/hydro-models/{id} · POST /observations",
-      "records": "sw_hydro_shadow_head · sw_hydro_shadow_history · sw_hydro_shadow_observation",
-      "boundary": {
-        "tr": "Yeniden oynatma sonucu, sürüm ve gözlem kimliğiyle tesisin gölge kayıtlarına yazılır. İşletme alarmları kendi olay kurallarını izler.",
-        "en": "Each replay result is recorded with its version and observation ID in the facility shadow records. Operational alarms follow their own event rules."
       }
     },
     "artifact-cards": {
@@ -1847,8 +1505,8 @@
       },
       "caption": "HTML · Python",
       "description": {
-        "tr": "Artifacts, sürümlü arayüz paketlerinin kaynaklarını ve kapsamını saklar. İncelenen paket için oluşturulan bilet, ayrı kökende önizlemeyi açar.",
-        "en": "Artifacts stores versioned interface package sources and scopes. A preview ticket opens a reviewed package on a separate origin."
+        "tr": "Artifacts, sürümlü arayüz paketlerinin kaynaklarını ve kapsamını saklar. İncelenen paket için oluşturulan bilet, ayrı kökende önizlemeyi açar. Dört HES hesabı tarayıcıda kurgusal girdilerle çalışır ve veri tabanına yazmaz.",
+        "en": "Artifacts stores versioned interface package sources and scopes. A preview ticket opens a reviewed package on a separate origin. Four hydropower exercises calculate locally with invented inputs and do not write to storage."
       },
       "interface": "GET /api/v1/artifacts · /artifact-view/{ticket}",
       "records": "sw_artifact · sw_preview_ticket",
@@ -2394,490 +2052,6 @@
           "detail": {
             "tr": "Ortak oturum ve tesis verisi farklı veritabanlarına yazılır. Çizimdeki tesis adları oturumunuzdan gelir.",
             "en": "Sessions and facility data go to different databases. Facility names on the diagram come from your session."
-          }
-        }
-      ]
-    },
-    {
-      "id": "cfb-monitor",
-      "name": {
-        "tr": "CFB model izleme",
-        "en": "CFB model monitoring"
-      },
-      "description": {
-        "tr": "Termik tesiste sentetik CFB ünitesini, vakaların eğitimini ve Events üzerinde çalışan sürümleri izleyin.",
-        "en": "Follow the thermal facility’s synthetic CFB unit, case training and the releases running in Events."
-      },
-      "direction": {
-        "tr": "Ölçüm, değerlendirme ve izleme akışı",
-        "en": "Measurement, evaluation and monitoring flow"
-      },
-      "initial": "cfb-worker",
-      "availability": "demo",
-      "facilityNodes": [],
-      "layers": [
-        {
-          "name": {
-            "tr": "Kaynak ve eğitim",
-            "en": "Sources and training"
-          },
-          "nodes": [
-            "cfb-simulator",
-            "cfb-packages",
-            "browser"
-          ]
-        },
-        {
-          "name": {
-            "tr": "Tarihçe ve erişim",
-            "en": "Historian and access"
-          },
-          "nodes": [
-            "measured-values",
-            "demo-gateway"
-          ]
-        },
-        {
-          "name": {
-            "tr": "Değerlendirme",
-            "en": "Evaluation"
-          },
-          "nodes": [
-            "cfb-worker"
-          ]
-        },
-        {
-          "name": {
-            "tr": "Sonuç ve metrikler",
-            "en": "Results and metrics"
-          },
-          "nodes": [
-            "anomaly-case-library",
-            "events",
-            "cfb-metrics"
-          ]
-        },
-        {
-          "name": {
-            "tr": "Metrik deposu",
-            "en": "Metrics store"
-          },
-          "nodes": [
-            "cfb-prometheus"
-          ]
-        },
-        {
-          "name": {
-            "tr": "Pano",
-            "en": "Dashboard"
-          },
-          "nodes": [
-            "cfb-grafana"
-          ]
-        },
-        {
-          "name": {
-            "tr": "Doğrulama",
-            "en": "Verification"
-          },
-          "nodes": [
-            "cfb-health"
-          ]
-        }
-      ],
-      "links": [
-        {
-          "from": "cfb-simulator",
-          "to": "measured-values",
-          "label": {
-            "tr": "15 saniyelik örnekler ve kalite",
-            "en": "15-second samples and quality"
-          }
-        },
-        {
-          "from": "browser",
-          "to": "demo-gateway",
-          "label": {
-            "tr": "yont.io oturumu ile pano isteği",
-            "en": "Dashboard request with yont.io session"
-          }
-        },
-        {
-          "from": "measured-values",
-          "to": "cfb-worker",
-          "label": {
-            "tr": "Kalıcı zaman penceresi ve tag sözlüğü",
-            "en": "Committed window and tag dictionary"
-          }
-        },
-        {
-          "from": "cfb-packages",
-          "to": "cfb-worker",
-          "label": {
-            "tr": "İçerik özetiyle sürümlenen paket",
-            "en": "Content-addressed release package"
-          }
-        },
-        {
-          "from": "cfb-worker",
-          "to": "anomaly-case-library",
-          "label": {
-            "tr": "Kartta son ölçüm, test ve değerlendirme",
-            "en": "Recent inputs, test results and decision on the card"
-          }
-        },
-        {
-          "from": "cfb-worker",
-          "to": "events",
-          "label": {
-            "tr": "Sürüm ve veri özetini içeren danışma kaydı",
-            "en": "Advisory record with release and evidence digest"
-          }
-        },
-        {
-          "from": "cfb-worker",
-          "to": "cfb-metrics",
-          "label": {
-            "tr": "Son kalıcı sonuç ve ölçümler",
-            "en": "Latest persisted evaluation and measurements"
-          }
-        },
-        {
-          "from": "cfb-metrics",
-          "to": "cfb-prometheus",
-          "label": {
-            "tr": "Özel HTTP isteğine dönen örnekler",
-            "en": "Samples returned to private HTTP scrapes"
-          }
-        },
-        {
-          "from": "cfb-prometheus",
-          "to": "cfb-grafana",
-          "label": {
-            "tr": "CFB veri kaynağının PromQL yanıtı",
-            "en": "PromQL response from the CFB datasource"
-          }
-        },
-        {
-          "from": "demo-gateway",
-          "to": "cfb-grafana",
-          "label": {
-            "tr": "Yetkili görüntüleme",
-            "en": "Authorized viewer"
-          }
-        },
-        {
-          "from": "cfb-grafana",
-          "to": "cfb-health",
-          "label": {
-            "tr": "Pano ve zaman serisi doğrulaması",
-            "en": "Dashboard and time series verification"
-          }
-        }
-      ],
-      "inputs": [
-        ".dockerignore",
-        "Dockerfile",
-        "ops/demo/serve.py",
-        "ops/demo/hosted.py",
-        "ops/demo/fleet.json",
-        "server/yont_io/anomaly_library.py",
-        "server/yont_io/admin_operations.py",
-        "server/yont_io/domain/batch.py",
-        "server/yont_io/main.py",
-        "server/yont_io/cfb_features.py",
-        "server/yont_io/cfb_synthetic.py",
-        "server/yont_io/cfb_models.py",
-        "server/yont_io/cfb_coverage.py",
-        "server/yont_io/cfb_data/reference-models.json",
-        "scripts/train_cfb_models.py",
-        "server/yont_io/cfb_monitor.py",
-        "server/yont_io/cfb_monitor_api.py",
-        "server/yont_io/cfb_observe_health.py",
-        "server/yont_io/migrations/site/0007_cfb_monitor.sql",
-        "compose.fleet.yaml",
-        "scripts/yont-io-smoke.sh",
-        "web/src/components/AdminTopology.vue",
-        "web/src/components/ModelTopologyStatus.vue",
-        "deploy/dokploy/cfb-monitor/grafana/dashboards/provider.yml",
-        "deploy/dokploy/cfb-monitor/grafana/datasources/cfb.yml",
-        "deploy/dokploy/cfb-monitor/panels/cfb.json",
-        "deploy/dokploy/cfb-monitor/prometheus.yml",
-        "deploy/dokploy/cfb-monitor/rules.yml",
-        "web/src/artifacts/cfb/CaseEvidence.vue",
-        "web/src/artifacts/cfb/Facts.vue",
-        "web/src/artifacts/cfb/evidence.ts",
-        "web/src/artifacts/cfb/monitor.ts",
-        "web/src/artifacts/AnomalyCaseDetail.vue",
-        "web/src/artifacts/AnomalyCaseLibrary.vue",
-        "web/src/events/CfbMonitorPanel.vue",
-        "web/src/events/Console.vue",
-        "web/src/events/EventsTabs.vue",
-        "web/src/events/tabs.ts"
-      ],
-      "guide": [
-        {
-          "title": {
-            "tr": "Bir vakayı incele",
-            "en": "Inspect a case"
-          },
-          "detail": {
-            "tr": "Termik tesiste Sentetik CFB ünitesini seçin. Artifacts kartında girdi birimini, kronolojik testteki yanlış alarm ve kaçırmaları inceleyin.",
-            "en": "Choose the synthetic CFB unit at the thermal site. Inspect input units, false alarms and misses on the Artifacts card."
-          }
-        },
-        {
-          "title": {
-            "tr": "Events kaydını doğrula",
-            "en": "Verify an Events record"
-          },
-          "detail": {
-            "tr": "Events içinde etkin sürümün pencere zamanı ve veri özetini karşılaştırın. Grafana aynı ekipmanın ölçümlerini ve kümelerini gösterir.",
-            "en": "Compare the active release, window time and input digest in Events. Grafana shows measurements and clusters for the same unit."
-          }
-        }
-      ]
-    },
-    {
-      "id": "hydro-monitor",
-      "name": {
-        "tr": "HES model izleme",
-        "en": "Hydro model monitoring"
-      },
-      "description": {
-        "tr": "Compose sentetik HES ünitesinde tagin tarihçeden model değerlendirmesine ve izleme panosuna yolculuğu.",
-        "en": "The synthetic hydro unit on Compose connects source tags, historian windows, model evaluations and the monitoring dashboard."
-      },
-      "direction": {
-        "tr": "Ölçüm, sonuç ve gösterim yönü",
-        "en": "Measurement, result and display flow"
-      },
-      "initial": "hydro-continuous",
-      "availability": "demo",
-      "facilityNodes": [],
-      "layers": [
-        {
-          "name": {
-            "tr": "Kaynak",
-            "en": "Sources"
-          },
-          "nodes": [
-            "demo-source",
-            "hydro-extension",
-            "browser"
-          ]
-        },
-        {
-          "name": {
-            "tr": "Tarihçe ve yetki",
-            "en": "Historian and access"
-          },
-          "nodes": [
-            "measured-values",
-            "demo-gateway"
-          ]
-        },
-        {
-          "name": {
-            "tr": "Değerlendirme",
-            "en": "Evaluation"
-          },
-          "nodes": [
-            "hydro-continuous"
-          ]
-        },
-        {
-          "name": {
-            "tr": "Sonuçlar",
-            "en": "Results"
-          },
-          "nodes": [
-            "hydro-case-workbench",
-            "events",
-            "hydro-metrics"
-          ]
-        },
-        {
-          "name": {
-            "tr": "Metrik depolama",
-            "en": "Metrics storage"
-          },
-          "nodes": [
-            "hydro-prometheus"
-          ]
-        },
-        {
-          "name": {
-            "tr": "Görselleştirme",
-            "en": "Visualization"
-          },
-          "nodes": [
-            "hydro-grafana"
-          ]
-        },
-        {
-          "name": {
-            "tr": "Doğrulama",
-            "en": "Readiness"
-          },
-          "nodes": [
-            "hydro-health"
-          ]
-        }
-      ],
-      "links": [
-        {
-          "from": "demo-source",
-          "to": "measured-values",
-          "label": {
-            "tr": "Beş saniyelik dokuz HES ölçümü",
-            "en": "Nine hydro readings every five seconds"
-          }
-        },
-        {
-          "from": "hydro-extension",
-          "to": "measured-values",
-          "label": {
-            "tr": "51 yeni kanal, kritik kayıt maskesi ve sözlük kaydı",
-            "en": "51 new channels, critical record mask and dictionary assignments"
-          }
-        },
-        {
-          "from": "browser",
-          "to": "demo-gateway",
-          "label": {
-            "tr": "Ortak oturum çerezi ve pano isteği",
-            "en": "Shared session cookie and dashboard request"
-          }
-        },
-        {
-          "from": "measured-values",
-          "to": "hydro-continuous",
-          "label": {
-            "tr": "Kayıtlı zaman penceresi ve kalite bilgisi",
-            "en": "Committed time window and quality"
-          }
-        },
-        {
-          "from": "hydro-continuous",
-          "to": "hydro-case-workbench",
-          "label": {
-            "tr": "Model, küme, gecikme ve performans",
-            "en": "Model, cluster, freshness and evaluation"
-          }
-        },
-        {
-          "from": "hydro-continuous",
-          "to": "events",
-          "label": {
-            "tr": "Sentetik bulgu, sürüm ve C16 için son teyitli açma penceresi",
-            "en": "Synthetic finding, version and last confirmed C16 trip window"
-          }
-        },
-        {
-          "from": "hydro-continuous",
-          "to": "hydro-metrics",
-          "label": {
-            "tr": "Metrik sorgusuna son kayıtlı sonuç",
-            "en": "Latest persisted result returned on scrape"
-          }
-        },
-        {
-          "from": "hydro-metrics",
-          "to": "hydro-prometheus",
-          "label": {
-            "tr": "İç HTTP isteğine on beş saniyede bir örnek",
-            "en": "Sample returned to each fifteen-second private HTTP scrape"
-          }
-        },
-        {
-          "from": "hydro-prometheus",
-          "to": "hydro-grafana",
-          "label": {
-            "tr": "Pano veri kaynağının PromQL sorgu yanıtı",
-            "en": "PromQL results for the dashboard datasource"
-          }
-        },
-        {
-          "from": "demo-gateway",
-          "to": "hydro-grafana",
-          "label": {
-            "tr": "Tesis ve ekipman erişimi doğrulanmış görüntüleme",
-            "en": "Viewer request after facility and equipment authorization"
-          }
-        },
-        {
-          "from": "hydro-grafana",
-          "to": "hydro-health",
-          "label": {
-            "tr": "Pano kimliği ve gerçek zaman serileri",
-            "en": "Dashboard identity and measured series"
-          }
-        }
-      ],
-      "inputs": [
-        "compose.fleet.yaml",
-        "Dockerfile",
-        ".dockerignore",
-        "ops/demo/hydro.py",
-        "ops/demo/yesilirmak.py",
-        "ops/demo/hosted.py",
-        "ops/demo/serve.py",
-        "ops/demo/fleet.json",
-        "server/yont_io/hydro_monitor.py",
-        "server/yont_io/hydro_monitor_api.py",
-        "server/yont_io/hydro_observe_health.py",
-        "server/yont_io/hydro_stream_models.py",
-        "server/yont_io/hydro_stream_model_catalog.py",
-        "server/yont_io/hydro_stream_model_c16.py",
-        "server/yont_io/hydro_stream_model_features.py",
-        "server/yont_io/hydro_stream_model_synthetic.py",
-        "server/yont_io/hydro_data/stream-reference-models.json",
-        "server/yont_io/migrations/site/0006_hydro_monitor.sql",
-        "server/yont_io/admin_operations.py",
-        "server/yont_io/main.py",
-        "scripts/yont-io-smoke.sh",
-        "web/src/artifacts/hydro/ContinuousMonitor.vue",
-        "web/src/artifacts/hydro/continuous-monitor.ts",
-        "web/src/artifacts/hydro/FirstOutEvidence.vue",
-        "web/src/artifacts/hydro/first-out.ts",
-        "web/src/components/AdminTopology.vue",
-        "web/src/components/ModelTopologyStatus.vue",
-        "deploy/dokploy/hydro-monitor/grafana/dashboards/provider.yml",
-        "deploy/dokploy/hydro-monitor/grafana/datasources/hydro.yml",
-        "deploy/dokploy/hydro-monitor/panels/hydro.json",
-        "deploy/dokploy/hydro-monitor/prometheus.yml",
-        "deploy/dokploy/hydro-monitor/rules.yml"
-      ],
-      "guide": [
-        {
-          "title": {
-            "tr": "Bir tagi izle",
-            "en": "Follow a tag"
-          },
-          "detail": {
-            "tr": "Explorer üzerinde temel ölçümün veya sentetik uzantının kimliğini, birimini ve kaynak zamanını inceleyin.",
-            "en": "In Explorer inspect the identity, unit and source time of a base reading or synthetic extension."
-          }
-        },
-        {
-          "title": {
-            "tr": "Vaka sonucunu aç",
-            "en": "Inspect a case result"
-          },
-          "detail": {
-            "tr": "Artifacts’ta modelin eğitim ve test özetini, Events’te son değerlendirme zamanını ve kümeyi bulun. C16 için son açma penceresindeki aday zamanlarını ve eksik kayıt gruplarını inceleyin.",
-            "en": "Open the training and test summary in Artifacts, then inspect the latest evaluation time and cluster in Events. For C16, inspect the candidate timings and missing record groups in the last trip window."
-          }
-        },
-        {
-          "title": {
-            "tr": "İzleme zincirini doğrula",
-            "en": "Verify the monitoring chain"
-          },
-          "detail": {
-            "tr": "Grafana panosunda tag ve vaka seçin. Kaynak zamanını ve pano sorgusunun sağlığını bu görünümde karşılaştırın.",
-            "en": "Select a tag and case in Grafana. Check the source time and the dashboard query status in this view."
           }
         }
       ]
@@ -4818,7 +3992,6 @@
           },
           "nodes": [
             "facility-catalog",
-            "hydro-reference",
             "wind-reference",
             "measured-values",
             "atlas-models",
@@ -4853,22 +4026,6 @@
           "label": {
             "tr": "Ortak dış saha modeli",
             "en": "Shared wind farm exterior"
-          }
-        },
-        {
-          "from": "hydro-reference",
-          "to": "plant-card-ui",
-          "label": {
-            "tr": "Kesintisiz 3B su yolu, 3B bileşen ve saha görünümleri, sensör geçmişi ve hidrolik senaryolar",
-            "en": "Continuous 3D waterway, 3D component and site views, sensor history and hydraulic scenarios"
-          }
-        },
-        {
-          "from": "hydro-reference",
-          "to": "atlas-ui",
-          "label": {
-            "tr": "Tesise özel modellenmiş baraj sahası veya temsili HES dış geometrisi",
-            "en": "Modelled dam site for the facility, or illustrative hydropower exterior geometry"
           }
         },
         {
@@ -5222,9 +4379,7 @@
           },
           "nodes": [
             "measured-values",
-            "browser",
-            "hydro-reference",
-            "facility-catalog"
+            "browser"
           ]
         },
         {
@@ -5240,8 +4395,6 @@
             "events",
             "vision",
             "artifact-cards",
-            "hydro-case-workbench",
-            "anomaly-case-library",
             "work-intake"
           ]
         },
@@ -5251,8 +4404,6 @@
             "en": "Model evaluation"
           },
           "nodes": [
-            "hydro-shadow",
-            "c01-review",
             "case-rehearsal"
           ]
         },
@@ -5323,8 +4474,8 @@
           "from": "browser",
           "to": "santralpilot-lab",
           "label": {
-            "tr": "Herkese açık demo talebi, deneme başvurusu, yöneticiye özel vaka eğitimi ve çıkarım",
-            "en": "Public demo enquiry, trial request, administrator-only case training and inference"
+            "tr": "Demo talebi, kaynak izleme başvurusu ve yöneticiye özel model karşılaştırması",
+            "en": "Demo enquiry, resource monitoring request and administrator-only model comparison"
           }
         },
         {
@@ -5339,32 +4490,8 @@
           "from": "santralpilot-lab",
           "to": "identity-db",
           "label": {
-            "tr": "Erişim, kaynak geçmişi, süreler, vaka kapsamı, sunucu, işçi ve tarayıcı olayları ile karar",
-            "en": "Access, resource history, timing, case scope, server, worker and browser events, and the decision"
-          }
-        },
-        {
-          "from": "c01-review",
-          "to": "santralpilot-lab",
-          "label": {
-            "tr": "Kapsamı denetlenmiş HES vakası",
-            "en": "Scoped hydro case"
-          }
-        },
-        {
-          "from": "events",
-          "to": "c01-review",
-          "label": {
-            "tr": "Karar anındaki C01 alarmı",
-            "en": "C01 alarm at decision time"
-          }
-        },
-        {
-          "from": "c01-review",
-          "to": "facility-work-db",
-          "label": {
-            "tr": "Uzman kararı, aktarım izni ve sürüm",
-            "en": "Expert review, transfer rights and revision"
+            "tr": "İzleme erişimi, işçi durumu ve kaynak kullanım geçmişi",
+            "en": "Monitoring access, worker status and resource usage history"
           }
         },
         {
@@ -5389,14 +4516,6 @@
           "label": {
             "tr": "Yetkili çalıştırmanın ölçümleri ve doğrulanmış karar notu",
             "en": "Evidence and verified decision note from the authorized run"
-          }
-        },
-        {
-          "from": "hydro-case-workbench",
-          "to": "ema-voice",
-          "label": {
-            "tr": "Tesis izniyle seçili C01 model sürümünün raporu",
-            "en": "Site-authorized evaluation of the selected C01 model version"
           }
         },
         {
@@ -5445,70 +4564,6 @@
           "label": {
             "tr": "Kullanıcının sürümlü arayüz paketi",
             "en": "Versioned interface package supplied by the user"
-          }
-        },
-        {
-          "from": "facility-catalog",
-          "to": "anomaly-case-library",
-          "label": {
-            "tr": "Yetkili ünite profili ve tesisin başvuru koleksiyonu",
-            "en": "Authorized unit profile and site reference collection"
-          }
-        },
-        {
-          "from": "browser",
-          "to": "anomaly-case-library",
-          "label": {
-            "tr": "Tesis veya ekipman kapsamında vaka kataloğu isteği",
-            "en": "Case catalog request for a facility or equipment scope"
-          }
-        },
-        {
-          "from": "hydro-reference",
-          "to": "hydro-case-workbench",
-          "label": {
-            "tr": "Vaka tanımı, referans veri ve test sonuçları",
-            "en": "Case definitions, reference data and test results"
-          }
-        },
-        {
-          "from": "browser",
-          "to": "hydro-case-workbench",
-          "label": {
-            "tr": "Eğitim verisi veya tahmin için ölçüm penceresi",
-            "en": "Training data or a feature window for prediction"
-          }
-        },
-        {
-          "from": "browser",
-          "to": "hydro-shadow",
-          "label": {
-            "tr": "Sürüm seçimi ve zaman damgalı test gözlemi",
-            "en": "Version selection and timestamped test observation"
-          }
-        },
-        {
-          "from": "hydro-case-workbench",
-          "to": "hydro-shadow",
-          "label": {
-            "tr": "Seçilen ekipmana ait kabul edilmiş model sürümü",
-            "en": "Eligible model version for the selected equipment"
-          }
-        },
-        {
-          "from": "hydro-case-workbench",
-          "to": "facility-work-db",
-          "label": {
-            "tr": "Model parametreleri, veri özeti ve test sayımları",
-            "en": "Model parameters, dataset digest and test counts"
-          }
-        },
-        {
-          "from": "hydro-shadow",
-          "to": "facility-work-db",
-          "label": {
-            "tr": "Etkin sürüm, sürüm geçmişi ve tekil gözlem sonucu",
-            "en": "Active version, change history and deduplicated observation result"
           }
         },
         {
@@ -5626,18 +4681,8 @@
         "server/yont_io/vision.py",
         "server/yont_io/main.py",
         "server/yont_io/admin_operations.py",
-        "server/yont_io/anomaly_library.py",
-        "server/yont_io/case_library/gas.json",
-        "server/yont_io/case_library/solar.json",
-        "server/yont_io/case_library/wind.json",
-        "server/yont_io/case_library/solid-fuel.json",
         "ops/demo/fleet.json",
         "web/src/App.vue",
-        "web/src/artifacts/AnomalyCaseLibrary.vue",
-        "web/src/artifacts/CaseThumbnail.vue",
-        "web/src/artifacts/case-illustrations.json",
-        "web/src/artifacts/AnomalyCaseDetail.vue",
-        "web/src/artifacts/case-library.ts",
         "scripts/santralpilot/hosted_worker.py",
         "scripts/santralpilot/host_metrics.py",
         "server/yont_io/santralpilot.py",
@@ -5650,8 +4695,6 @@
         "server/yont_io/migrations/core/0004_santralpilot.sql",
         "server/yont_io/migrations/core/0005_santralpilot_metrics.sql",
         "server/yont_io/migrations/core/0006_santralpilot_journey.sql",
-        "server/yont_io/hydro_data/c01_scope.json",
-        "server/yont_io/hydro_data/c01_trial.json",
         "web/src/santralpilot/TrialPage.vue",
         "web/src/santralpilot/DecisionCase.vue",
         "scripts/santralpilot/rehearsal.py",
@@ -5669,55 +4712,13 @@
         "web/src/santralpilot/WellEvidence.vue",
         "web/src/santralpilot/BasinEvidence.vue",
         "web/src/santralpilot/RouteEvidence.vue",
-        "web/src/santralpilot/CaseJourney.vue",
-        "web/src/santralpilot/CaseReportVoice.vue",
-        "web/src/santralpilot/CaseModelProfile.vue",
         "web/src/santralpilot/BatteryShowcase.vue",
-        "web/src/santralpilot/CaseQuestions.vue",
-        "web/src/santralpilot/PublicCase.vue",
-        "web/src/santralpilot/c01-public-replay.json",
-        "web/src/santralpilot/CaseTwin.vue",
-        "web/src/santralpilot/caseTwin.ts",
-        "web/src/santralpilot/journey.ts",
         "web/src/santralpilot/ResourceMonitor.vue",
         "web/src/santralpilot/ResourceChart.vue",
-        "web/src/santralpilot/TrialOutcome.vue",
-        "web/src/santralpilot/RunTiming.vue",
-        "web/src/santralpilot/AnalysisResult.vue",
         "web/src/santralpilot/metrics.ts",
-        "server/yont_io/c01_pilot.py",
-        "server/yont_io/c01_review.py",
-        "server/yont_io/hydro_data/c01_field_sources.json",
-        "scripts/santralpilot/serve_mac.py",
-        "scripts/santralpilot/site_dataset.py",
-        "server/yont_io/migrations/site/0008_c01_reviews.sql",
-        "server/yont_io/migrations/site/0009_c01_advisory.sql",
-        "web/src/events/C01Review.vue",
-        "server/yont_io/hydro_cases.py",
-        "server/yont_io/hydro_models.py",
-        "server/yont_io/hydro_training.py",
-        "server/yont_io/hydro_quality.py",
-        "server/yont_io/hydro_data/cases.json",
-        "server/yont_io/hydro_data/bench-provenance.json",
-        "server/yont_io/hydro_data/uci447-cycle-features.csv",
-        "server/yont_io/hydro_data/kaplan_quality.csv",
-        "server/yont_io/hydro_data/reference-runs.json",
-        "server/yont_io/migrations/site/0005_hydro_cases.sql",
-        "scripts/prepare_hydro_quality.py",
-        "scripts/train_hydro_models.py",
         "web/src/components/PlatformModule.vue",
         "web/src/events/Console.vue",
         "web/src/events/tabs.ts",
-        "web/src/artifacts/hydro/model.ts",
-        "web/src/artifacts/hydro/labels.ts",
-        "web/src/artifacts/hydro/DatasetUpload.vue",
-        "web/src/artifacts/hydro/CasePerformance.vue",
-        "web/src/artifacts/hydro/CaseReport.vue",
-        "web/src/artifacts/hydro/FeatureInputs.vue",
-        "web/src/artifacts/hydro/ModelGallery.vue",
-        "web/src/artifacts/hydro/CaseWorkspace.vue",
-        "web/src/artifacts/hydro/ShadowPanel.vue",
-        "web/src/artifacts/hydro/ShadowWorkspace.vue",
         "server/yont_io/feedback.py",
         "server/yont_io/migrations/core/0001_baseline.sql",
         "web/src/dataport/DataportPage.vue",
@@ -5730,7 +4731,16 @@
         "web/src/components/Vision.vue",
         "server/yont_io/artifacts.py",
         "web/src/components/Artifacts.vue",
-        "web/src/components/Feedback.vue"
+        "web/src/components/Feedback.vue",
+        "web/src/artifacts/CatalogNotice.vue",
+        "web/src/artifacts/HydroExercises.vue",
+        "web/src/artifacts/hydro-exercises.ts",
+        "web/src/events/sound.ts",
+        "web/src/events/SoundMenu.vue",
+        "web/src/events/EventsFilters.vue",
+        "web/src/feedback/metrics.ts",
+        "web/src/feedback/Metrics.vue",
+        "web/src/administration/Analytics.vue"
       ]
     },
     {

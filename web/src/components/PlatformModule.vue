@@ -6,9 +6,9 @@ import { ArrowUpRight } from 'lucide-vue-next'
 import { signals, signalLabel } from '../navigation'
 import type { PlatformSite } from '../platform'
 import PlatformMeasurements from './PlatformMeasurements.vue'
-import AnomalyCaseLibrary from '../artifacts/AnomalyCaseLibrary.vue'
+import HydroExercises from '../artifacts/HydroExercises.vue'
+import CatalogNotice from '../artifacts/CatalogNotice.vue'
 import ArtifactGallery from '../artifacts/ArtifactGallery.vue'
-import ModelGallery from '../artifacts/hydro/ModelGallery.vue'
 import PlatformRecords from './PlatformRecords.vue'
 
 const props = defineProps<{ moduleId: string; sites: PlatformSite[] }>()
@@ -38,8 +38,8 @@ function applyFilters() {
 }
 </script>
 <template>
-  <ModelGallery v-if="moduleId === 'artifacts'" :sites="sites" />
-  <AnomalyCaseLibrary v-if="moduleId === 'artifacts'" :sites="sites" />
+  <CatalogNotice v-if="moduleId === 'artifacts'" />
+  <HydroExercises v-if="moduleId === 'artifacts'" />
   <ArtifactGallery v-if="moduleId==='artifacts'" :sites="sites" />
   <form v-if="seriesModule" class="module-filters" @submit.prevent="applyFilters">
     <label>{{ t('Sinyal') }} <select v-model="metricInput" :aria-label="t('Sinyal')"><option v-for="s in metrics" :key="s" :value="s">{{ signalLabel(s) }}</option></select></label>

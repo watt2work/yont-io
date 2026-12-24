@@ -12,8 +12,6 @@ ANONYMOUS_OK = {
     # health and discovery
     ("GET", "/health/live"),
     ("GET", "/health/ready"),
-    ("GET", "/health/hydro-monitor"),
-    ("GET", "/health/cfb-monitor"),
     ("GET", "/api/v1/openapi.json"),
     # sign-in surface
     ("GET", "/api/v1/session/providers"),
