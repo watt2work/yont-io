@@ -39,6 +39,18 @@ test('administrator can find an online user and follow a module through the cata
   expect(errors).toEqual([])
 })
 
+test('the cost ledger shows the period total billed for API usage', async ({ page }) => {
+  await page.route('**/api/v1/admin/costs?*', async route => {
+    const response = await route.fetch()
+    const report = await response.json()
+    report.summary.billed = '12.34'
+    await route.fulfill({ response, json: report })
+  })
+  await page.goto('/admin/costs')
+  const spend = page.locator('.cost-ledger dl > div').filter({ hasText: 'API spend' })
+  await expect(spend.locator('dd')).toHaveText('$12.34')
+})
+
 test('topology details and live facility readings remain reachable on a phone', async ({ page }) => {
   await page.setViewportSize({width:390,height:844})
   await page.goto('/admin/topology?view=module-data')

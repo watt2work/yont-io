@@ -146,6 +146,7 @@ services:
       YONT_IO_EMA_MAC_VERIFIER: "${YONT_IO_EMA_MAC_VERIFIER:-}"
       YONT_IO_SP_MAC_VERIFIER: "${YONT_IO_SP_MAC_VERIFIER:-}"
       YONT_IO_SP_GPU_VERIFIER: "${YONT_IO_SP_GPU_VERIFIER:-}"
+      YONT_IO_SP_ADAPTER_SHA256: "${YONT_IO_SP_ADAPTER_SHA256:-}"
       YONT_IO_FLEET_WORK: /tmp/yont-io-fleet
       # The identity API and six facility APIs share this cluster.
       YONT_IO_DB_POOL_MAX: "${YONT_IO_DB_POOL_MAX:-8}"

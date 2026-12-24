@@ -72,7 +72,7 @@ const options = {
       <section class="cost-ledger">
         <h3>{{ t('Maliyet zaman çizelgesi') }}</h3>
         <dl>
-          <div v-for="field in ['api_spend','subscription','review','prs']" :key="field">
+          <div v-for="field in ['billed','subscription','review','prs']" :key="field">
             <dt>{{ heading(field) }}</dt><dd>{{ cell(field,data.summary[field]) }}</dd>
           </div>
         </dl>
