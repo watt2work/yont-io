@@ -100,7 +100,7 @@ for (const [lang, slogan, action] of [
     await expect(intro.getByRole('link', { name: 'Apache 2.0' })).toHaveAttribute('href', '/licenses/index.html#' + lang)
     await expect(intro.getByRole('link', { name: /GitHub/ })).toHaveAttribute('href', 'https://github.com/watt2work/yont-io')
     await intro.getByRole('link', { name: action }).click()
-    await expect(page).toHaveURL('/santralpilot/c01?lang=' + lang)
-    await expect(page.locator('.public-case')).toBeVisible()
+    await expect(page).toHaveURL('/santralpilot/basin?lang=' + lang)
+    await expect(page.locator('.decision-case')).toBeVisible()
   })
 }

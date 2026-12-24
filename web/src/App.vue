@@ -169,7 +169,6 @@ const plantHasHeading = computed(() => route.name === 'plants' && (isHydroUnit(c
 const moduleLabel = computed(() => {
   if (route.name === 'dashboard') return t('Operasyon özeti')
   if (route.name === 'decision-case') return t('Etkileşimli vakalar')
-  if (route.name === 'c01-story') return t('C01 vaka akışı')
   if (route.name === 'battery-showcase') return t('İrem’in batarya dijital ikizleri')
   if (route.name === 'santralpilot') return t('SantralPilot AI Denemesi')
   if (route.name === 'facilities') return t('Tüm tesisler')

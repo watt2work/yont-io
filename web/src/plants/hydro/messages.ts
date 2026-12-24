@@ -68,7 +68,7 @@ export const hydroEnglish: Record<string,string> = {
   'Ana trafo: 75 MVA, 10,5/154 kV, ONAF. Yangın duvarları arasında, yağ çukurunun üstünde raylarda durur.':'Main transformer: 75 MVA, 10.5/154 kV, ONAF. Stands on rails over its oil pit between fire walls.', 'Ana trafo':'Main transformer',
   'Şuttan gelen su enerji kırıcı havuzda hidrolik sıçramayla yavaşlar, eşik ve apron üzerinden nehre katılır.':'Chute flow slows in a hydraulic jump in the stilling basin and joins the river over the end sill and apron.',
   'Senkron jeneratör: stator gövdesi, hava-su soğutucuları, üst yatak köprüsü.':'Synchronous generator: stator frame, air-water coolers, upper bracket.',
-  'Taşıyıcı ve kılavuz yataklar; C01 bu yatak pabuçlarının sıcaklığını izler.':'Thrust and guide bearings; C01 watches these bearing pad temperatures.',
+  'Taşıyıcı ve kılavuz yataklar.':'Thrust and guide bearings.',
   'Spiral gövde, ayar kanatları ve çark; jeneratör katının altında.':'Spiral casing, guide vanes and runner, below the generator floor.',
   'Kelebek vana, karşı ağırlıklı kol ve servomotor; söküm parçası ve baypas.':'Butterfly valve with counterweight lever and servomotor; dismantling joint and bypass.',
   'Dirsekli emme borusu kuyruk suyu kanalına açılır.':'Elbow draft tube discharging into the tailrace.',

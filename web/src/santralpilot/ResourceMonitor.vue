@@ -2,7 +2,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { request } from '../api'
 import { t } from '../i18n'
-import { locale } from '../preferences'
+import { language, locale } from '../preferences'
 import ResourceChart from './ResourceChart.vue'
 import { computerLabel, gib, number, percent, type Sample, type Worker } from './metrics'
 const props=defineProps<{workers:Worker[]}>()
@@ -44,7 +44,7 @@ const time=(at:string)=>new Date(at).toLocaleTimeString(locale.value,{hour12:fal
     <p v-if="failed" role="status">{{ t('Kaynak ölçümleri alınamadı.') }}</p>
     <div v-for="lane in lanes" :key="lane.name" class="machine">
       <header><h3 lang="en">{{ computerLabel(lane.name) }}</h3><span :class="{online:lane.online}">{{ t(lane.online?'Bağlı':'Bağlantı bekleniyor') }}</span></header>
-      <p v-if="!compact" class="purpose">{{ t(lane.name==='training-gpu'?'Eğitim verileriyle yerel modelin LoRA adaptörünü eğitir.':'Alarm ölçümlerini okur ve eğitilmiş modelin önerisini üretir.') }}</p>
+      <p v-if="!compact" class="purpose">{{ lane.name==='training-gpu' ? (language==='tr' ? 'Sentetik örneklerle sınıflandırıcıyı eğitir.' : 'Fits a classifier to synthetic examples.') : (language==='tr' ? 'Seçilen örnekler için tahmin üretir.' : 'Runs inference on the selected examples.') }}</p>
       <template v-if="lane.latest">
         <dl><div><dt>{{ t(lane.name==='inference-mac'?'Birleşik RAM':'Sistem RAM’i') }}</dt><dd>{{ gib(lane.latest.ram_used) }} / {{ gib(lane.latest.ram_total) }}</dd></div>
           <div><dt>{{ t(lane.name==='inference-mac'?'GPU’ya ayrılan ortak bellek':'Ayrı VRAM') }}</dt><dd>{{ gib(lane.latest.gpu_used) }}<template v-if="lane.latest.gpu_total"> / {{ gib(lane.latest.gpu_total) }}</template></dd></div>

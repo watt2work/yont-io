@@ -126,7 +126,7 @@ test('no accent stripe on one side: no box paints a lone left border or an inset
   test.setTimeout(120_000)
   await signIn(page)
   const found: string[] = []
-  for (const route of [...routes, '/santralpilot', '/santralpilot/c01', '/plants?site=hes-a&equipment=generator-1']) {
+  for (const route of [...routes, '/santralpilot', '/santralpilot/basin', '/plants?site=hes-a&equipment=generator-1']) {
     await open(page, route)
     const list = await page.evaluate(() => {
       const out: string[] = []

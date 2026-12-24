@@ -194,22 +194,9 @@
         "capacity_mw": 100
       }
     ],
-    "cfb_simulator": {
-      "id": "cfb-sim-1",
-      "name": "Sentetik CFB ünitesi",
-      "kind": "simulator",
-      "technology": "cfb",
-      "attributes": {
-        "plants_model": "solid-fuel-cfb-v1",
-        "synthetic": true
-      }
-    },
     "commissioned": "2012-04-01",
     "attributes": {
-      "region": "Tekirdağ",
-      "artifact_case_references": [
-        "cfb"
-      ]
+      "region": "Tekirdağ"
     }
   },
   {

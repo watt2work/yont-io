@@ -6,8 +6,6 @@ export const solarTwinEnglish: Record<string, string> = {
   'GES gücü': 'Plant power',
   'İkiz': 'Twin',
   "Ekranın saatine dön": "Back to the screen's time",
-  "Portalın vaka kütüphanesindeki karşılığı": "The matching case in the portal's library",
-  "Kütüphanede karşılığı yok; ikizin vaka kodu": "No case in the library; the twin's own case code",
   'İç görünüm': 'Interior view',
   'Trafo bağlantıları': 'Transformer terminals',
   'Soğutma yüzeyi': 'Cooling fins',

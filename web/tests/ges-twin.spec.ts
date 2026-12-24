@@ -5,7 +5,6 @@ import { fedPlantMW, openingClock, solarClock, twinHour } from '../src/plants/so
 import { solarTwinEnglish } from '../src/plants/solar/twin/messages'
 import { ALARM_KINDS as alarmKinds, alarmLossSeries, CONDITION_RULES, lossUpTo, simulateDay } from '../src/plants/solar/twin/layers/3-calc'
 import { plantFor } from '../src/plants/solar/twin/layers/1-equipment'
-import { PV_CASE, pvCaseOf } from '../src/plants/solar/twin/pvCases'
 import { openingView } from '../src/plants/solar/twin/layers/2-site'
 
 test('the solar twin is offered for plant sizes its model can build', () => {
@@ -47,21 +46,6 @@ test('the twin reads the fed power only when it is a number', () => {
 
 test('every Turkish text of the solar twin has its English', () => {
   for (const kind of alarmKinds) expect(solarTwinEnglish[kind.name], kind.name).toBeTruthy()
-})
-
-test('the twin names each finding with the portal case it matches', () => {
-  expect(pvCaseOf('string-fault')).toBe('PV-01')
-  expect(pvCaseOf('plant-wide-loss')).toBe('PV-03')
-  expect(pvCaseOf('inverter-offline')).toBe('PV-04')
-  expect(pvCaseOf('curtailment')).toBe('PV-05')
-  expect(pvCaseOf('inverter-derating')).toBe('PV-07')
-  expect(pvCaseOf('insulation-low')).toBe('PV-08')
-  expect(pvCaseOf('comm-loss')).toBe('PV-12')
-  expect(pvCaseOf('inverter-fault')).toBe('PV-14')
-  // A rule with no case in the portal's library gets none, rather than a near miss.
-  expect(pvCaseOf('transformer-hot')).toBeNull()
-  for (const rule of CONDITION_RULES) expect(pvCaseOf(rule) ?? 'none').toMatch(/^(PV-\d\d|none)$/)
-  for (const code of Object.values(PV_CASE)) expect(code).toMatch(/^PV-(0[1-9]|1[0-5])$/)
 })
 
 test('the twin lays itself out by the width it is given, not by the window', () => {

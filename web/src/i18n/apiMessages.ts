@@ -1,7 +1,5 @@
 // Services return both Turkish and English details depending on their API contract.
 export const apiEnglish: Record<string, string> = {
-  'Bu alarm C01 yatak vakası kapsamı dışında.': 'This alarm is outside the C01 bearing case.',
-  'C01 için tesis içindeki model hizmeti gerekli.': 'C01 requires the site-local model service.',
   'Önce vakanın karar anı kaydını açın.': 'Open the case snapshot first.',
   'Vakanın sürümü değişti.': 'Case revision changed.',
   'Kritik alarmlar vardiya sorumlusuna iletilmelidir.': 'Critical alarms must go to the shift lead.',

@@ -24,9 +24,6 @@ JOBS = {"blob-cleanup": "15 2 * * *", "storage-inventory": "0 * * * *", "pricing
 PATH_MODULE = {
     "artifact-cards": "artifacts",
     "artifact-jobs": "artifacts",
-    "hydro-cases": "artifacts",
-    "hydro-monitor": "events",
-    "cfb-monitor": "artifacts",
     "plant-card": "plants",
     "condition": "explorer",
     "notifications": "events",
@@ -60,8 +57,6 @@ def check_connection(db, request, site, roles):
     required = set()
     if prefix in MODULES or prefix == "ai":
         required.add(prefix)
-    elif path == ["cfb-monitor", "access"] or (path == ["cfb-monitor"] and declared == "events"):
-        required.add("events")
     elif prefix in PATH_MODULE:
         required.add(PATH_MODULE[prefix])
     elif prefix == "activity" and len(path) > 1:

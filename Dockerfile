@@ -32,8 +32,6 @@ COPY --from=fleet-gateway /usr/bin/caddy /usr/local/bin/caddy
 COPY ops/demo/ ops/demo/
 # The fleet demo feeds HES, RES and JES from the plant simulators (no numpy needed at run time).
 COPY plants/ plants/
-COPY deploy/dokploy/hydro-monitor/ /opt/yont-io/hydro-observe/
-COPY deploy/dokploy/cfb-monitor/ /opt/yont-io/cfb-observe/
 COPY ops/db/extensions.sql ops/db/extensions.sql
 COPY web/src/santralpilot/reviewSamples.json web/src/santralpilot/
 COPY web/src/plants/hydro/reference.json web/src/plants/hydro/

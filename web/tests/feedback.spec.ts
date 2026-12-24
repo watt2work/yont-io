@@ -2,64 +2,22 @@ import { randomUUID } from 'node:crypto'
 import { mkdir } from 'node:fs/promises'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { strToU8, zipSync } from 'fflate'
-import { fulfillment, average, percent } from '../src/feedback/metrics'
-import { states } from '../src/feedback/lifecycle'
+import { reviewQueue } from '../src/feedback/metrics'
 import type { Entry } from '../src/feedback/model'
 import { useTurkish } from './shared-facilities'
 
 const now = Date.UTC(2026, 10, 30, 12),
   day = 86400000
 const stamp = (days: number) => new Date(now + days * day).toISOString()
-test('fulfilment uses event dates, carries opening WIP, and counts each delivery once', () => {
-  const item = (id: string, events: [number, string][]): Entry =>
-    ({
-      id,
-      site_id: 'a',
-      created_at: stamp(events[0][0]),
-      target_hours: 72,
-      events: events.map(([d, s]) => ({
-        at: stamp(d),
-        kind: s === 'question' ? 'question' : 'status',
-        status: s === 'question' ? null : s,
-      })),
-    }) as Entry
-  const rows = [
-    item('one', [
-      [-40, 'open'],
-      [-35, 'accepted'],
-      [-7, 'in_progress'],
-      [-5, 'tested'],
-      [-4, 'released'],
-      [-3, 'closed'],
-      [-2, 'in_progress'],
-    ]),
-    item('two', [
-      [-4, 'open'],
-      [-3.75, 'question'],
-      [-3, 'in_progress'],
-      [-2, 'tested'],
-      [-1, 'released'],
-      [0, 'closed'],
-    ]),
-    item('backlog', [
-      [-44, 'open'],
-      [-30, 'in_progress'],
-    ]),
-  ]
-  const seven = fulfillment(rows, 7, now)
-  expect(seven.total.arrivals).toBe(1)
-  expect(seven.total.delivered).toBe(2)
-  expect(average(seven.total, 'lead')).toBe(19.5 * 24)
-  expect(average(seven.total, 'cycle')).toBe(2.5 * 24)
-  expect(average(seven.total, 'response')).toBe(6)
-  expect(average(seven.total, 'deploy')).toBe(24)
-  expect(percent(seven.total.within, seven.total.delivered)).toBe(50)
-  expect(percent(seven.total.reopenedIds.size, seven.total.eligible.size)).toBe(50)
-  expect(seven.bins[0].flow[states.indexOf('in_progress')]).toBe(2)
-  expect(seven.total.flow[states.indexOf('in_progress')]).toBe(2)
-  expect(fulfillment(rows, 30, now).total.arrivals).toBe(1)
-  expect(fulfillment(rows, 90, now).total.arrivals).toBe(3)
-  expect(fulfillment(rows, 'all', now).total.arrivals).toBe(3)
+test('queue distinguishes inactivity from assignment and ignores completed work', () => {
+  const items = ['open','closed','released','rolled_back','accepted'].map((status,i) => ({
+    id:String(i),status, updated_at:stamp(i===3?-7:-1), fde:i?'editor':null,title:status,
+  } as Entry))
+  const queue=reviewQueue(items,now)
+  expect(queue.all).toHaveLength(3)
+  expect(queue.quiet.map(item=>item.row.id)).toEqual(['3'])
+  expect(queue.returned).toEqual(queue.quiet)
+  expect(queue.unassigned.map(item=>item.row.id)).toEqual(['0'])
 })
 
 async function login(page: Page, role: 'operator' | 'engineer') {
@@ -189,16 +147,13 @@ test('portal composer preserves pasted images, ZIP and text through refresh, can
   await page.getByRole('dialog').getByRole('button', { name: 'Kapat', exact: true }).click()
   await page.getByRole('button', { name: 'Kanban', exact: true }).click()
   await expect(page.locator('.fb-lane').first()).toContainText(title + ' (MW)')
-  await expect(page.getByRole('heading', { name: 'Kategoriye göre' })).toBeVisible()
-  await page.getByRole('button', { name: 'Metrikler', exact: true }).click()
-  await expect(page.locator('.fb-kpis article')).toHaveCount(8)
-  await expect(page.locator('.fb-times')).toHaveCount(4)
-  for (const p of ['7 gün', '90 gün', 'Tümü', '30 gün']) {
-    await page.getByRole('button', { name: p, exact: true }).click()
-    await expect(page.getByRole('button', { name: p, exact: true })).toHaveAttribute('aria-pressed', 'true')
-  }
-  await page.setViewportSize({ width: 390, height: 844 })
-  await expect(page.getByRole('heading', { name: 'Modüle göre' })).toBeVisible()
+  await page.getByRole('button', {name:'İnceleme',exact:true}).click()
+  await expect(page.locator('.review-queue')).toContainText(title + ' (MW)')
+  await page.locator('.lenses button').nth(2).click()
+  await expect(page.locator('.queue-items')).not.toContainText(title + ' (MW)')
+  await page.locator('.lenses button').first().click()
+  await page.setViewportSize({ width:390,height:844 })
+  await expect(page.locator('.queue-items')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
   await capture(page, 'feedback-mobil')
   await page.getByRole('button', { name: 'Yeni geri bildirim', exact: true }).click()

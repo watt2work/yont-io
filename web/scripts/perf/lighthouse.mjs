@@ -8,7 +8,7 @@ import { join } from 'node:path'
 
 const base = (process.argv[2] || 'http://127.0.0.1:8001').replace(/\/$/, '')
 const runs = Number(process.argv[3] || 3)
-const paths = (process.env.YONT_IO_PERF_PATHS || '/,/santralpilot/c01,/twins/battery').split(',')
+const paths = (process.env.YONT_IO_PERF_PATHS || '/,/santralpilot/basin,/twins/battery').split(',')
 const chrome = process.env.CHROME_PATH || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 const work = mkdtempSync(join(tmpdir(), 'yont-io-lh-'))
 const median = values => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]

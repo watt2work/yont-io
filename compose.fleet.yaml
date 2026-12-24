@@ -28,7 +28,6 @@ services:
       - |
         # Same key handling as scripts/pilot-keys: create only when absent, never replace.
         import os
-        import shutil
         from pathlib import Path
         from cryptography.hazmat.primitives import serialization
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -60,15 +59,11 @@ services:
             os.chown(name, UID, GID)
         os.chmod(path, 0o600)
         os.chmod(pub, 0o644)
-        shutil.copytree("/opt/yont-io/hydro-observe", "/etc/yont-io-hydro", dirs_exist_ok=True)
-        shutil.copytree("/opt/yont-io/cfb-observe", "/etc/yont-io-cfb", dirs_exist_ok=True)
         print("yont-io-init: signing keys and data directories are in place")
     volumes:
       - yont-io-keys:/run/keys
       - yont-io-waves:/var/lib/yont-io/waves
       - yont-io-copies:/var/lib/yont-io/copy
-      - yont-io-hydro-config:/etc/yont-io-hydro
-      - yont-io-cfb-config:/etc/yont-io-cfb
     deploy:
       resources:
         limits:
@@ -142,21 +137,17 @@ services:
     ports: ["127.0.0.1:8080:8000"]
     networks:
       ingress: {}
-      data:
-        aliases: [hydro-monitor-gateway, cfb-monitor-gateway]
+      data: {}
       audit: {}
     environment:
       YONT_IO_MODE: pilot
       YONT_IO_SEED: "0"
       # Public SHA-256 verifiers only. Each bearer key remains on its enrolled machine.
       YONT_IO_EMA_MAC_VERIFIER: "${YONT_IO_EMA_MAC_VERIFIER:-}"
-      YONT_IO_C01_ADAPTER_SHA256: "${YONT_IO_C01_ADAPTER_SHA256:-}"
       YONT_IO_SP_MAC_VERIFIER: "${YONT_IO_SP_MAC_VERIFIER:-}"
       YONT_IO_SP_GPU_VERIFIER: "${YONT_IO_SP_GPU_VERIFIER:-}"
+      YONT_IO_SP_ADAPTER_SHA256: "${YONT_IO_SP_ADAPTER_SHA256:-}"
       YONT_IO_FLEET_WORK: /tmp/yont-io-fleet
-      YONT_IO_HYDRO_OBSERVE: "1"
-      YONT_IO_CFB_OBSERVE: "1"
-      YONT_IO_HYDRO_METRICS_BIND: 0.0.0.0
       # The identity API and six facility APIs share this cluster.
       YONT_IO_DB_POOL_MAX: "${YONT_IO_DB_POOL_MAX:-8}"
       YONT_IO_ENTERPRISE: "${YONT_IO_ENTERPRISE:-yont.io}"
@@ -209,109 +200,13 @@ services:
           cpus: ${YONT_IO_PORTAL_CPUS:-2}
           memory: ${YONT_IO_PORTAL_MEMORY:-1536m}
 
-  hydro-prometheus: &prometheus
-    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
-    restart: unless-stopped
-    depends_on:
-      init:
-        condition: service_completed_successfully
-    networks: [data]
-    read_only: true
-    cap_drop: [ALL]
-    security_opt: [no-new-privileges:true]
-    command:
-      - --config.file=/etc/yont-io-hydro/prometheus.yml
-      - --storage.tsdb.path=/prometheus
-    healthcheck:
-      test: [CMD, wget, -q, -O, /dev/null, "http://127.0.0.1:9090/-/healthy"]
-      interval: 15s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
-    volumes:
-      - yont-io-hydro-config:/etc/yont-io-hydro:ro
-      - yont-io-hydro-metrics:/prometheus
-    deploy:
-      resources:
-        limits: {cpus: "0.50", memory: 256m}
-    logging:
-      driver: json-file
-      options: {max-size: "5m", max-file: "2"}
-
-  hydro-grafana: &grafana
-    image: grafana/grafana:13.3.2@sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101
-    restart: unless-stopped
-    depends_on:
-      init:
-        condition: service_completed_successfully
-    networks: [data]
-    read_only: true
-    tmpfs:
-      - /tmp:size=32m,mode=1777
-    cap_drop: [ALL]
-    security_opt: [no-new-privileges:true]
-    healthcheck:
-      test: [CMD, curl, -fsS, -o, /dev/null, "http://127.0.0.1:3000/api/health"]
-      interval: 15s
-      timeout: 5s
-      retries: 5
-      start_period: 30s
-    environment: &grafana-environment
-      GF_SERVER_ROOT_URL: "${YONT_IO_PUBLIC_ORIGIN:-http://127.0.0.1:8080}/hydro-observe/"
-      GF_SERVER_SERVE_FROM_SUB_PATH: "true"
-      GF_PATHS_PROVISIONING: /etc/yont-io-hydro/grafana
-      GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: "true"
-      GF_AUTH_ANONYMOUS_ENABLED: "true"
-      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
-      GF_AUTH_BASIC_ENABLED: "false"
-      GF_AUTH_DISABLE_LOGIN_FORM: "true"
-      GF_USERS_ALLOW_SIGN_UP: "false"
-      GF_ANALYTICS_REPORTING_ENABLED: "false"
-      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
-      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
-      GF_PLUGINS_PREINSTALL_DISABLED: "true"
-      GF_SECURITY_DISABLE_GRAVATAR: "true"
-    volumes:
-      - yont-io-hydro-config:/etc/yont-io-hydro:ro
-      - yont-io-hydro-grafana:/var/lib/grafana
-    deploy:
-      resources:
-        limits: {cpus: "0.50", memory: 384m}
-    logging:
-      driver: json-file
-      options: {max-size: "5m", max-file: "2"}
-
-  cfb-prometheus:
-    <<: *prometheus
-    command:
-      - --config.file=/etc/yont-io-cfb/prometheus.yml
-      - --storage.tsdb.path=/prometheus
-    volumes:
-      - yont-io-cfb-config:/etc/yont-io-cfb:ro
-      - yont-io-cfb-metrics:/prometheus
-
-  cfb-grafana:
-    <<: *grafana
-    environment:
-      <<: *grafana-environment
-      GF_SERVER_ROOT_URL: "${YONT_IO_PUBLIC_ORIGIN:-http://127.0.0.1:8080}/cfb-observe/"
-      GF_PATHS_PROVISIONING: /etc/yont-io-cfb/grafana
-    volumes:
-      - yont-io-cfb-config:/etc/yont-io-cfb:ro
-      - yont-io-cfb-grafana:/var/lib/grafana
 
 volumes:
-  yont-io-cfb-config:
-  yont-io-cfb-metrics:
-  yont-io-cfb-grafana:
   yont-io-historian:
   yont-io-journal:
   yont-io-keys:
   yont-io-waves:
   yont-io-copies:
-  yont-io-hydro-config:
-  yont-io-hydro-metrics:
-  yont-io-hydro-grafana:
 
 networks:
   ingress: {}

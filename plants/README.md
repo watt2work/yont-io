@@ -280,7 +280,6 @@ Filo demosu (`ops/demo/serve.py`) `demo-hes` ünitesini varsayılan olarak refer
 - Dokuz referans kanal santral fiziğinden üretilir; adları ve birimleri değişmez.
 - `generator-1` üzerine 16 ek kanal yazılır: stator sıcaklığı, yatak titreşimi, rezervuar girişi, dolusavak kapakları, soğutma suyu, hava durumu vb.
 
-Bu ayar kapalı başlar, çünkü HES model izlemesinin C01 ve C02 paketleri referans üreticiyle eğitildi. Santral modelinde arızalar yine yakalanıyor, ama C01'in sağlıklı pencerelerinde yanlış alarm oranı %5,8'den %8,7'ye çıkıyor.
 
 ## yont.io'ya canlı yayın (MQTT)
 

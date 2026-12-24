@@ -6,7 +6,7 @@ import { chromium } from '@playwright/test'
 
 const base = (process.argv[2] || 'http://127.0.0.1:8001').replace(/\/$/, '')
 const runs = Number(process.argv[3] || 3)
-const publicPaths = ['/', '/santralpilot/c01', '/twins/battery']
+const publicPaths = ['/', '/santralpilot/basin', '/twins/battery']
 const modulePaths = (process.env.YONT_IO_PERF_MODULES || '/,/plants,/explorer,/trend,/events,/dataport,/reports,/vision,/artifacts,/feedback,/admin,/map').split(',')
 const median = values => [...values].sort((a, b) => a - b)[Math.floor(values.length / 2)]
 

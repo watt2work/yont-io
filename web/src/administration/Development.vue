@@ -90,7 +90,7 @@ function selectView(next: string) {
           <button type="button"
             v-for="(name, k) in {
               brief: 'YZ oturum promptu',
-              wip: 'Devam eden işler',
+              wip: 'Etkin oturumlar',
               done: 'Tamamlanan oturumlar',
               failed: 'Başarısız oturumlar',
               fde: 'Modül FDE',
@@ -169,7 +169,7 @@ function selectView(next: string) {
             data.sessions.filter((r) => r.status === ({wip: 'started', done: 'completed', failed: 'failed'} as Record<string,string>)[view])
           "
           :fields="['task', 'module', 'owner', 'status', 'started_at', 'finished_at']"
-          :title="t(view === 'wip' ? 'Devam eden işler' : view === 'done' ? 'Tamamlanan oturumlar' : 'Başarısız oturumlar')"
+          :title="t(view === 'wip' ? 'Etkin oturumlar' : view === 'done' ? 'Tamamlanan oturumlar' : 'Başarısız oturumlar')"
           ><template #action="{ row }"
             ><Button size="sm" @click="edit(row)">{{ t('Oturum ayrıntısı') }}</Button></template
           ></Grid

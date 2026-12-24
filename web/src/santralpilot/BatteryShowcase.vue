@@ -10,7 +10,7 @@ const open = ref(false)
 
 <template>
   <section class="battery-showcase" aria-labelledby="battery-title">
-    <RouterLink :to="{name:'c01-story',query:{lang:language}}">{{ t('HES vakasına dön') }}</RouterLink>
+    <RouterLink :to="{name:'dashboard',query:{lang:language}}">{{ t('Ana sayfa') }}</RouterLink>
     <header><div>
       <h1 id="battery-title">{{ t('İrem’in batarya dijital ikizleri') }}</h1>
       <p>{{ t('Bir enerji depolama sahasını üç boyutlu gezin veya bir hücrenin ısınmasının rafa ve tesise nasıl yansıdığını inceleyin. Model temsili verilerle çalışır.') }}</p>

@@ -28,11 +28,10 @@ def test_a_visitor_can_request_a_demo_without_trial_access(methods, mailbox):
     assert methods.get("/api/v1/santralpilot").status_code == 401
 
 
-def test_c01_followup_preserves_case_without_granting_trial_access(methods, mailbox):
+def test_withdrawn_case_cannot_be_requested(methods, mailbox):
     response = methods.post(DEMO, json={"email": "plant@example.test", "language": "en", "case_code": "C01"})
-    assert response.status_code == 200
-    assert "C01 hydropower bearing pad" in mailbox.to(TEAM)[0].get_content()
-    assert methods.post("/api/v1/santralpilot/runs", json={"kind": "trial"}).status_code == 401
+    assert response.status_code == 422
+    assert not mailbox.to(TEAM)
 
 
 def test_demo_delivery_failure_is_visible_and_can_be_retried(methods, monkeypatch, mailbox):

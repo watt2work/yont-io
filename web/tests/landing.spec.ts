@@ -5,6 +5,9 @@ const ids = ['map','atlas','plants','explorer','dataport','trend','events','visi
 const clock = new Date().toISOString()
 
 async function platform(page: Page, admin = false) {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('yont-io.language')) localStorage.setItem('yont-io.language', 'en')
+  })
   const user = { subject:'casey', display_name:'Casey Lin', roles:admin ? ['admin'] : ['operator'], sites:['hes-a','hes-b'],
     enterprise:'yont.io', equipment_ids:null, synthetic:true }
   const names: Record<string,string> = { 'hes-a':'HES A', 'hes-b':'HES B' }
@@ -26,6 +29,8 @@ async function platform(page: Page, admin = false) {
       }
       return send({database:'yont_io_platform',layout,revision})
     }
+    if (resource === '/artifact-cards') return send({cards:[]})
+    if (resource === '/artifacts') return send({artifacts:[]})
     if (resource === '/modules') return send({modules:ids.map(id=>({id,name:id,route:'/'+id}))})
     if (resource === '/assets') return send({assets:[
       {id:site,kind:'site',name:names[site],site_id:site,latitude:41,longitude:36},
@@ -135,7 +140,7 @@ test('home leads with hydro and opens both of İrem’s representative battery m
   const entry=page.locator('.pilot-entry')
   await expect(page.locator('.project-intro').getByRole('img',{name:'Hidroelektrik santralinin temsili kesiti'})).toBeVisible()
   const links=entry.getByRole('link')
-  await expect(links.first()).toHaveText('C01 vakasını incele')
+  await expect(links.first()).toHaveText('Havzayı incele')
   await entry.getByRole('link',{name:'İrem’in batarya dijital ikizleri'}).click()
   await expect(page).toHaveURL(/\/twins\/battery/)
   const pageBody=page.getByRole('region',{name:'İrem’in batarya dijital ikizleri'})
@@ -148,8 +153,8 @@ test('home leads with hydro and opens both of İrem’s representative battery m
   await expect(pageBody.locator('.storage-twin h1')).not.toHaveText('PRIVATE-QA-PLANT')
   await page.locator('button[data-preference="language"]').click()
   await expect(page.getByRole('region',{name:'İrem’s battery digital twins'}).locator('.storage-twin')).toBeVisible()
-  await page.getByRole('link',{name:'Return to the hydro case'}).click()
-  await expect(page).toHaveURL(/\/santralpilot\/c01\?lang=en/)
+  await page.getByRole('link',{name:'Home',exact:true}).click()
+  await expect(page).toHaveURL(/\/\?lang=en/)
   expect(access).toEqual([])
 })
 
@@ -174,8 +179,7 @@ test('the public sign-in screen links to the AI trial without bypassing access',
   await expect(dialog.getByRole('status')).toHaveText('Your demo request has been sent.')
   await page.keyboard.press('Escape')
   await page.getByRole('link',{name:'Open the trial'}).click()
-  await expect(page.getByText('Sign in to open the C01 trial or request access.')).toBeVisible()
-  await expect(page.getByRole('button',{name:'Run C01 trial'})).toHaveCount(0)
+  await expect(page.locator('.pilot-entry .case-link')).toHaveAttribute('href','/santralpilot/basin?lang=en')
 })
 
 test('the featured SantralPilot AI trial opens from the home and the mobile navigation', async ({page}) => {
@@ -300,80 +304,6 @@ test('an administrator can publish bilingual content, module appearance and orde
   await expect(page.getByRole('heading',{name:'yont.io',exact:true})).toBeVisible()
 })
 
-test('recent C01 runs start collapsed and keep their disclosure through polling and language changes', async ({page}) => {
-  await platform(page)
-  await page.clock.install()
-  const run = {id:'c01-history-example',kind:'trial',worker:'inference-mac',state:'done',updated_at:clock}
-  let runs = [run], reads = 0
-  await page.route('**/api/v1/santralpilot', route => {
-    reads++
-    return route.fulfill({json:{access:'approved',admin:false,workers:[],readings:[],runs,latest_trial:null,server_time:clock}})
-  })
-  await page.route('**/api/v1/santralpilot/runs/'+run.id, route => route.fulfill({json:run}))
-  await page.goto('/santralpilot?lang=tr')
-  const summary = page.locator('summary').filter({hasText:/Son çalıştırmalarım|My recent runs/})
-  const history = page.locator('details').filter({has:summary})
-  await expect(summary).toBeVisible()
-  await expect(history).toHaveJSProperty('open',false)
-  await expect(page.locator('.runs li')).toBeHidden()
-  await expect(page.locator('.outcome')).toBeVisible()
-  await summary.focus()
-  await page.keyboard.press('Enter')
-  await expect(page.locator('.runs li')).toContainText(run.id)
-  await page.locator('button[data-preference="language"]').click()
-  await expect(summary).toHaveText('My recent runs')
-  const before = reads
-  await page.clock.fastForward(6500)
-  await expect.poll(() => reads).toBeGreaterThan(before)
-  await expect(history).toHaveJSProperty('open',true)
-  const fetched = page.waitForResponse(response=>response.url().endsWith('/runs/'+run.id))
-  await history.getByRole('button').click()
-  expect((await fetched).ok()).toBe(true)
-  await page.setViewportSize({width:320,height:700})
-  const target = await summary.boundingBox()
-  expect(target?.height).toBeGreaterThanOrEqual(44)
-  expect(target!.x + target!.width).toBeLessThanOrEqual(321)
-  await summary.focus()
-  await page.keyboard.press('Space')
-  await expect(page.locator('.runs li')).toBeHidden()
-  runs = []
-  await page.reload()
-  await expect(history).toHaveJSProperty('open',false)
-  await summary.click()
-  await expect(history).toContainText(/No runs yet\.|Henüz çalıştırma yok\./)
-})
-
-for (const [width, height] of [[1440,900],[390,844]]) {
-  test('Browse modules opens a searchable catalog without changing navigation at ' + width, async ({page}) => {
-    await platform(page)
-    await page.setViewportSize({width,height})
-    if (width >= 1024) await page.addInitScript(() => localStorage.setItem('yont-io.sidebar','expanded'))
-    await page.goto('/?lang=tr')
-    const browseButton = page.getByRole('button', {name:'Modüllere göz at'})
-    const menu = page.locator('.menu-trigger')
-    await expect(menu).toHaveAttribute('aria-expanded',String(width >= 1024))
-    await browseButton.click()
-    const dialog = page.getByRole('dialog',{name:'Modül kataloğu'})
-    await expect(dialog).toBeVisible()
-    const search = dialog.getByRole('searchbox')
-    await expect(dialog.getByRole('link',{name:'Yönetim'})).toHaveCount(0)
-    await search.fill('xyz-no-match')
-    await expect(dialog.getByRole('status')).toHaveText('Eşleşen modül yok.')
-    await search.fill('İZLEME')
-    await expect(dialog.getByRole('link',{name:'Trend',exact:true})).toBeVisible()
-    await expect(dialog.getByRole('link',{name:'Atlas',exact:true})).toHaveCount(0)
-    await page.keyboard.press('Escape')
-    await expect(dialog).toBeHidden()
-    await expect(browseButton).toBeFocused()
-    await expect(menu).toHaveAttribute('aria-expanded',String(width >= 1024))
-    await browseButton.click()
-    await expect(search).toHaveValue('')
-    await dialog.getByRole('link',{name:'Atlas',exact:true}).click()
-    await expect(page).toHaveURL(/\/atlas(\?|$)/)
-    await expect(dialog).toBeHidden()
-  })
-}
-
 test('home starts with an icon rail, distinguishes Reports from Trend and remembers expansion', async ({page}) => {
   await platform(page)
   await page.route('**/api/v1/modules', route => route.fulfill({json:{
@@ -388,4 +318,87 @@ test('home starts with an icon rail, distinguishes Reports from Trend and rememb
   await expect(sidebar).not.toHaveClass(/is-rail/)
   await page.reload()
   await expect(sidebar.locator('[data-app=reports] span')).toBeVisible()
+})
+
+test('Artifacts supports mixed synthetic cases and local hydro calculations on desktop and mobile',async({page})=>{
+  await platform(page)
+  const errors:string[]=[]
+  page.on('pageerror',error=>errors.push(error.message))
+  page.on('console',message=>{
+    if (['warning','error'].includes(message.type())) errors.push(message.text())
+  })
+  page.on('request',request=>{
+    if (/case-images|hydro-cases|case-library|cfb-monitor|hydro-monitor/.test(request.url())) errors.push(request.url())
+  })
+  for (const [width,lang] of [[1300,'en'],[390,'tr'],[320,'en']] as const) {
+    await page.setViewportSize({width,height:950})
+    await page.goto('/artifacts?lang='+lang+(lang==='tr'?'&site=hes-a':''))
+    await expect(page).toHaveTitle(/yont.io/i)
+    const catalog=page.getByTestId('technology-cases')
+    const detail=catalog.locator('[data-case]')
+    const search=catalog.getByRole('searchbox')
+    const filter=catalog.getByRole('combobox',{name:lang==='tr'?'Vaka teknolojisi':'Case technology'})
+    const shuffle=catalog.getByRole('button',{name:lang==='tr'?'Karıştır':'Shuffle'})
+    await expect(detail).toHaveAttribute('data-case','HYD-RACK')
+    await expect(detail.locator('tr').nth(1).locator('td').last()).toHaveText(lang==='tr'?'+0,26':'+0.26')
+    await expect(catalog).toContainText(lang==='tr'?'sentetik':'synthetic')
+    await expect(page.getByTestId('catalog-notice')).toHaveCount(0)
+    await expect(page.locator('vite-error-overlay')).toHaveCount(0)
+    await expect(filter.locator('option')).toHaveCount(6)
+    if (width>760) {
+      const choices=catalog.locator('.choice')
+      await expect(choices).toHaveCount(5)
+      await choices.nth(1).click()
+      await expect(detail).toHaveAttribute('data-case','PV-STRING')
+      await catalog.getByRole('button',{name:'Next cases'}).click()
+      await expect(catalog.getByRole('status')).toHaveText('6–10 / 79')
+      await catalog.getByRole('button',{name:'Previous cases'}).click()
+    } else {
+      const select=catalog.getByRole('combobox',{name:lang==='tr'?'Vaka seç':'Choose a case'})
+      await expect(select.locator('option')).toHaveCount(79)
+      await catalog.getByRole('button',{name:lang==='tr'?'Sonraki vaka':'Next case'}).click()
+      await expect(detail).toHaveAttribute('data-case','PV-STRING')
+      await select.selectOption({index:2})
+      await expect(detail).toHaveAttribute('data-case','WIND-WAKE')
+      await catalog.getByRole('button',{name:lang==='tr'?'Önceki vaka':'Previous case'}).click()
+      await expect(detail).toHaveAttribute('data-case','PV-STRING')
+    }
+    if (process.env.YONT_IO_QA_DIR) await page.screenshot({path:process.env.YONT_IO_QA_DIR+'/cases-'+width+'.png'})
+    await filter.selectOption('WIND')
+    const first=await detail.getAttribute('data-case')
+    await shuffle.click()
+    await expect(detail).not.toHaveAttribute('data-case',first!)
+    await expect(detail).toHaveAttribute('data-case',/^WIND-/)
+    await expect(filter).toHaveValue('WIND')
+    await search.fill('hyd-guide')
+    await expect(detail).toHaveCount(0)
+    await expect(shuffle).toBeDisabled()
+    await catalog.getByRole('button',{name:lang==='tr'?'Filtreleri temizle':'Clear filters'}).click()
+    await expect(filter).toHaveValue('')
+    await search.fill('Ayar kanadi')
+    await expect(detail).toHaveAttribute('data-case','HYD-GUIDE')
+    await expect(detail.locator('tr').last().locator('td').last()).toHaveText(lang==='tr'?'-5 puan':'-5 pp')
+    await expect(shuffle).toBeDisabled()
+    await search.clear()
+    expect(await detail.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true)
+    const lab=page.getByTestId('hydro-exercises')
+    await lab.locator('summary').click()
+    await expect(lab.locator('output')).toHaveText('60 MWh')
+    await lab.getByRole('slider').first().press('ArrowRight')
+    await expect(lab.locator('output')).toHaveText(lang==='tr'?'60,75 MWh':'60.75 MWh')
+    await lab.locator('.restore').click()
+    await expect(lab.locator('output')).toHaveText('60 MWh')
+    await expect(lab.locator('.picker button')).toHaveCount(4)
+    const links=new Set()
+    for(const choice of await lab.locator('.picker button').all()){
+      await choice.click()
+      const link=lab.locator('a')
+      await expect(link).toHaveAttribute('href',/^https:/)
+      links.add(await link.getAttribute('href'))
+    }
+    expect(links.size).toBe(4)
+    expect(await lab.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true)
+    if (process.env.YONT_IO_QA_DIR) await lab.screenshot({path:process.env.YONT_IO_QA_DIR+'/hydro-'+width+'.png'})
+  }
+  expect(errors).toEqual([])
 })

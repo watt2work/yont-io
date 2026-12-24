@@ -204,7 +204,7 @@ const highlights = [
       </div>
       <figure v-if="showHydro" class="hydro-intro">
         <img :src="hydroImage" width="1200" height="800" :alt="t('Hidroelektrik santralinin temsili kesiti')"/>
-        <figcaption><strong>{{ t('Hidroelektrik santrali') }}</strong><span>C01 · {{ t('HES yatak pedi sıcaklık sapması') }}</span></figcaption>
+        <figcaption><strong>{{ t('Hidroelektrik santrali') }}</strong><span>{{ t('HES dijital ikizi') }}</span></figcaption>
       </figure>
       <div v-else class="relative grid gap-5">
         <h2 class="font-heading text-xl font-semibold leading-snug">{{ t('Tüm tesisleriniz, tek portalda') }}</h2>

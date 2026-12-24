@@ -22,7 +22,7 @@ test('administrator can find an online user and follow a module through the cata
   await expect(page.locator('.diagram-card details[open]')).toHaveCount(4)
   await expect(page.locator('.inventory').first()).toContainText('sw_asset')
   await page.getByRole('button', {name:'Collapse details'}).click()
-  await page.getByLabel('Search topology').fill('sw_mail_delivery')
+  await page.getByLabel('Find a component').fill('sw_mail_delivery')
   await page.locator('.topology-search').getByRole('button', {name:/Delivery queue and history/i}).first().click()
   await expect(page.getByRole('region', {name:'Component details'})).toContainText('sw_mail_delivery')
   await expect(page).toHaveURL(/node=mail-outbox/)
@@ -37,6 +37,18 @@ test('administrator can find an online user and follow a module through the cata
   await profiles.selectOption(original)
   await expect(page.locator('[data-topology-site]').first()).toBeVisible()
   expect(errors).toEqual([])
+})
+
+test('the cost ledger shows the period total billed for API usage', async ({ page }) => {
+  await page.route('**/api/v1/admin/costs?*', async route => {
+    const response = await route.fetch()
+    const report = await response.json()
+    report.summary.billed = '12.34'
+    await route.fulfill({ response, json: report })
+  })
+  await page.goto('/admin/costs')
+  const spend = page.locator('.cost-ledger dl > div').filter({ hasText: 'API spend' })
+  await expect(spend.locator('dd')).toHaveText('$12.34')
 })
 
 test('topology details and live facility readings remain reachable on a phone', async ({ page }) => {
