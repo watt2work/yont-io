@@ -3,6 +3,8 @@
 import json
 from pathlib import Path
 
+from site_policy import check_bytes
+
 web = Path(__file__).resolve().parents[1] / "web"
 dist = web / "dist"
 if json.loads((web / "edition.json").read_text())["demo"] is not False:
@@ -17,8 +19,5 @@ for folder in ("scenes", "plants", "videos", "case-images"):
 for path in (dist / "assets").glob("*.js"):
     if path.stem.startswith(("DecisionCase-", "TrialPage-", "BatteryShowcase-", "TechnologyCases-", "HydroExercises-")):
         raise SystemExit(f"Demo entry point in site: {path.name}")
-    script = path.read_text()
-    for marker in ("demo-hes", "demo-ges", "PV-STRING", "Yeşilırmak HES", "Gediz JES", "Ege RES"):
-        if marker in script:
-            raise SystemExit(f"Found demo marker {marker!r} in {path.name}")
+    check_bytes(path.name, path.read_bytes())
 print("Verified site bundle, license and absence of demo entry points and fleet markers.")

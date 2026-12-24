@@ -1,17 +1,15 @@
 <script setup lang="ts">
 import { message as notice, t, type Message } from '../i18n'
 import { assetName, artifactStatus as label } from '../navigation'
-import { computed, defineAsyncComponent, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { ExternalLink, FilePlus2, PackageCheck } from 'lucide-vue-next'
 import { describeError, request, session, utc } from '../api'
 import { useLoad, useScope } from '../context'
-import { demoBuild } from '../distribution'
+import { TechnologyCases, HydroExercises } from '../editionViews'
 import ArtifactGallery from '../artifacts/ArtifactGallery.vue'
 import ArtifactFrame from './ArtifactFrame.vue'
 import ArtifactJobs from './ArtifactJobs.vue'
 
-const TechnologyCases = demoBuild ? defineAsyncComponent(() => import('../artifacts/TechnologyCases.vue')) : null
-const HydroExercises = demoBuild ? defineAsyncComponent(() => import('../artifacts/HydroExercises.vue')) : null
 type Artifact = {
   id: string; title: string; description: string; version: string; status: string; digest: string
   created_at: string; author: string; equipment_ids: string[]; reviewed_by?: string; has_python?: boolean

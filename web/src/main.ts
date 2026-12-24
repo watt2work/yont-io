@@ -4,7 +4,7 @@ import './style.css'
 import './ui/theme.css'
 import './ui/controls.css'
 import App from './App.vue'
-import { demoBuild } from './distribution'
+import { trialRoutes } from './editionViews'
 import Dashboard from './components/Dashboard.vue'
 import AtlasMount from './atlas/AtlasMount.vue'
 import { adminTabs, modules } from './navigation'
@@ -32,11 +32,7 @@ const router = createRouter({
       path: module.id === 'dashboard' ? '/' : '/' + module.id,
       component: screens[module.id],
     })),
-    ...(demoBuild ? [
-    { name: 'decision-case', path: '/santralpilot/:scenario(well|basin|route)', meta: { publicDemo:true }, component: () => import('./santralpilot/DecisionCase.vue') },
-    { name: 'battery-showcase', path: '/twins/battery', meta: { publicDemo:true }, component: () => import('./santralpilot/BatteryShowcase.vue') },
-    { name: 'santralpilot', path: '/santralpilot', component: () => import('./santralpilot/TrialPage.vue') },
-    ] : []),
+    ...trialRoutes,
     { name: 'facilities', path: '/facilities', component: () => import('./components/Portfolio.vue') },
     { name: 'extension', path: '/modules/:id', component: () => import('./components/Extension.vue') },
     { name: 'admin', path: `/admin/:tab(${adminTabs.map(tab => tab.id).join('|')})?`, component: () => import('./components/AdminWorkspace.vue') },

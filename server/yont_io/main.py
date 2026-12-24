@@ -170,13 +170,19 @@ if not settings.platform_sites:
     app.include_router(artifacts.viewer)
 
 
+def trial_installed():
+    from importlib.util import find_spec
+
+    return find_spec("yont_io.santralpilot") is not None
+
+
 def require_simulation():
     if not settings.synthetic:
         raise HTTPException(404)
 
 
 # The site image does not ship the trial handlers or their example records.
-if not settings.site_only:
+if not settings.site_only and trial_installed():
     from . import santralpilot
 
     app.include_router(santralpilot.router, prefix="/api/v1", dependencies=[Depends(require_simulation)])

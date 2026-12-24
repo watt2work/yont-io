@@ -3,7 +3,7 @@
 # with the seed, Playwright, teardown.
 #   1. login-console.spec.ts with sign-in methods "email" (mail transport `file`, admin domain operator.example)
 #   2. pilot.spec.ts with YONT_IO_AUTH_METHODS empty (transition path: the password pilot login still works)
-# Usage: scripts/e2e [login|pilot]      (default: both; synthetic assets are built in the test directory)
+# Usage: scripts/e2e [login|pilot]      (default: both; site assets are built in the test directory)
 # YONT_IO_CHROME_PATH selects the browser (Chrome is found automatically on Windows).
 set -u
 cd "$(dirname "$0")/.."
@@ -52,8 +52,8 @@ if [ -x .venv/Scripts/python.exe ]; then python=.venv/Scripts/python.exe; else p
 
 # Web build and browser tooling ---------------------------------------------------------------------------
 [ -d web/node_modules ] || npm --prefix web ci || { status=6; exit 6; }
-# The synthetic portal belongs only to this throwaway server. Leave the site build untouched.
-(cd web && ./node_modules/.bin/vite build --config vite.synthetic.config.ts --outDir "$work/web") || { status=7; exit 7; }
+# Build the same site as production in an isolated directory.
+(cd web && ./node_modules/.bin/vite build --outDir "$work/web") || { status=7; exit 7; }
 if [ -z "${YONT_IO_CHROME_PATH:-}" ]; then
   for candidate in "/c/Program Files/Google/Chrome/Application/chrome.exe" \
                    "/c/Program Files (x86)/Google/Chrome/Application/chrome.exe"; do
@@ -79,7 +79,8 @@ start_server() {  # $1 = sign-in methods ("" keeps the password pilot login)
     export YONT_IO_MODEL_ROOT="$work/models" YONT_IO_WEB_DIST="$work/web"
     export YONT_IO_AUTH_METHODS="$1" YONT_IO_ADMIN_EMAIL_DOMAINS=operator.example
     export YONT_IO_MAIL_TRANSPORT=file YONT_IO_GMAIL_SENDER=e2e@yont-io.test YONT_IO_E2E_MAIL_CODE_FILE="$codes"
-    exec "$python" -m uvicorn --app-dir server yont_io.main:app --host 127.0.0.1 --port "$port" --no-access-log
+    export PYTHONPATH="$PWD/server${PYTHONPATH:+:$PYTHONPATH}"
+    exec "$python" -m uvicorn --app-dir tests/core fixture_server:app --host 127.0.0.1 --port "$port" --no-access-log
   ) > "$work/server.log" 2>&1 &
   server_pid=$!
   for _ in $(seq 1 90); do

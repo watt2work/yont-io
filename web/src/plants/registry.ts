@@ -1,13 +1,7 @@
+import { twinEntries } from './editionEntries'
 import { demoBuild } from '../distribution'
 import type { Component } from 'vue'
 import type { Asset } from '../api'
-import { geothermalEntry } from './geothermal/entry'
-import { hydroEntry } from './hydro/entry'
-import { solarEntry } from './solar/entry'
-import { storageEntry } from './storage/entry'
-import { thermalEntry } from './thermal/entry'
-import { transformerEntry } from './transformer/entry'
-import { windEntry } from './wind/entry'
 
 /** What the Plants page knows when it chooses a twin: the site, the chosen equipment and the catalogue. */
 export type PlantContext = {
@@ -37,7 +31,7 @@ export type PlantEntry = {
  * The plants of the Plants page, in the order they are asked (the first whose twin opens wins): a new plant adds
  * its entry here and nothing else in the page.
  */
-export const plantEntries: PlantEntry[] = demoBuild ? [transformerEntry, hydroEntry, thermalEntry, solarEntry, windEntry, geothermalEntry, storageEntry] : []
+export const plantEntries: PlantEntry[] = demoBuild ? twinEntries : []
 
 /** The first plant whose twin opens for the context. */
 export function openPlant(context: PlantContext, previous?: { entry: PlantEntry; open: OpenTwin }) {

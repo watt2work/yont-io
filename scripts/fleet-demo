@@ -1,7 +1,0 @@
-#!/bin/sh
-set -eu
-cd "$(dirname "$0")/.."
-[ -x .venv/bin/python ] || uv sync --locked --python 3.12
-scripts/pilot-db
-. .local/pilot.env
-exec .venv/bin/python ops/demo/serve.py "$@"

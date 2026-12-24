@@ -4,20 +4,15 @@
 //   YONT_IO_AUTH_METHODS=email  YONT_IO_DEV_LOGIN=1  YONT_IO_ADMIN_EMAIL_DOMAINS=operator.example
 //   YONT_IO_E2E_MAIL_CODE_FILE=<path the fake mail sender appends "<email> <code>" lines to>
 //   npm --prefix web run test:e2e -- login-console.spec.ts
-// Against the dev mock (no backend): npx vite --config vite.mock.config.ts --port 5391, then
-//   YONT_IO_E2E_URL=http://127.0.0.1:5391 YONT_IO_E2E_MOCK=1 npm --prefix web run test:e2e -- login-console.spec.ts
-// (the mock accepts the fixed code 123456 for every address).
 import { readFile } from 'node:fs/promises'
 import { expect, type Page, test } from '@playwright/test'
 import { useTurkish } from './shared-facilities'
 
-const mock = process.env.YONT_IO_E2E_MOCK === '1'
 const codeFile = process.env.YONT_IO_E2E_MAIL_CODE_FILE
 const adminEmail = process.env.YONT_IO_E2E_ADMIN_EMAIL || 'e2e-admin@operator.example'
 const userEmail = process.env.YONT_IO_E2E_USER_EMAIL || 'e2e-user@example.com'
 
 async function codeFor(email: string) {
-  if (mock) return '123456'
   if (!codeFile) throw new Error('Set YONT_IO_E2E_MAIL_CODE_FILE to the fake mail sender output')
   for (let attempt = 0; attempt < 20; attempt++) {
     const lines = (await readFile(codeFile, 'utf8').catch(() => '')).trim().split('\n').reverse()

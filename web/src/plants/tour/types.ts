@@ -6,7 +6,7 @@ import type { Coordinates } from '../../fleetMap'
  * The plant tour (Plants → "Santrali gez") is one shell for every modelled plant: PlantTour.vue draws the bar,
  * scenes, viewpoints, live tags, walk mode, inspection card, part card, the ways between scenes and the Atlas
  * time bar. A plant only supplies its scenes (what is built, where one can walk, what can be picked) through
- * these contracts, so Yeşilırmak HES and Ege RES look and behave alike.
+ * these contracts, so the hydro facility and the wind farm look and behave alike.
  */
 export type XYZ = [number, number, number]
 /** Sun direction as Atlas gives it for the place and minute (unit vector: east, north, up). */

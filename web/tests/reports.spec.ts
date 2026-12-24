@@ -10,7 +10,7 @@ const tags = [tag('00000000-0000-0000-0000-000000000001', 'active_power', 'gener
   tag('00000000-0000-0000-0000-000000000003', 'active_power', 'generator-2', 'MW')]
 
 test('a report opened from a facility link waits for that facility before querying or speaking', async ({ page }) => {
-  const catalog = { 'demo-ges': 'Konya GES', 'demo-hes': 'Yeşilırmak HES' }
+  const catalog = { 'test-2': 'Test Solar', 'test-1': 'Test Hydro' }
   const user = { subject: 'operator', roles: ['operator'], sites: Object.keys(catalog), equipment_ids: null, synthetic: true }
   const requests: string[] = []
   let releaseDirectory!: () => void
@@ -24,7 +24,7 @@ test('a report opened from a facility link waits for that facility before queryi
     if (resource === '/session/portal') return send({ database: 'yont-io', layout: {}, revision: 1 })
     if (resource === '/session') return send(site ? { ...user, site_id: site } : { ...user, site_catalog: catalog })
     if (resource === '/modules') {
-      if (site === 'demo-ges') await directory
+      if (site === 'test-2') await directory
       return send({ modules: [{ id: 'reports', name: 'Reports', route: '/reports' }] })
     }
     if (resource === '/assets') return send({ assets: [{ id: site, kind: 'site', site_id: site, name: site }] })
@@ -39,14 +39,14 @@ test('a report opened from a facility link waits for that facility before queryi
     }
     return send({})
   })
-  await page.goto('/reports?site=demo-hes&lang=tr')
+  await page.goto('/reports?site=test-1&lang=tr')
   try {
     await expect(page.getByRole('heading', { name: 'Ölçüm raporu' })).toBeVisible({ timeout: 20000 })
   } finally { releaseDirectory() }
-  await expect(page.getByRole('region', { name: 'Rapor dilimleyicileri' }).getByRole('combobox', { name: 'Tesis' })).toHaveValue('demo-hes')
+  await expect(page.getByRole('region', { name: 'Rapor dilimleyicileri' }).getByRole('combobox', { name: 'Tesis' })).toHaveValue('test-1')
   await page.getByRole('button', { name: 'En yüksek değer', exact: true }).click()
-  await expect(page.locator('.report-answer')).toContainText('Yeşilırmak HES')
-  await expect.poll(() => requests).toEqual(['dataport/tags', 'dataport/query', 'reports/speech'].map(path => '/sites/demo-hes/api/v1/' + path))
+  await expect(page.locator('.report-answer')).toContainText('Test Hydro')
+  await expect.poll(() => requests).toEqual(['dataport/tags', 'dataport/query', 'reports/speech'].map(path => '/sites/test-1/api/v1/' + path))
 })
 
 test('report slicers update charts, detail rows, and grounded answers', async ({ page }) => {
@@ -71,9 +71,9 @@ test('report slicers update charts, detail rows, and grounded answers', async ({
     if (path.endsWith('/session/providers')) return send({ mode: 'pilot' })
     if (path.endsWith('/session/portal')) return send({ database: 'yont-io', layout: {}, revision: 1 })
     if (path.endsWith('/session')) return send({ subject: 'operator', display_name: 'Operator', roles: ['operator'],
-      sites: ['demo-hes'], site_id: 'demo-hes', enterprise: 'yont.io', equipment_ids: null, synthetic: true })
+      sites: ['test-1'], site_id: 'test-1', enterprise: 'yont.io', equipment_ids: null, synthetic: true })
     if (path.endsWith('/modules')) return send({ modules: [{ id: 'reports', name: 'Reports', route: '/reports' }] })
-    if (path.endsWith('/assets')) return send({ assets: [{ id: 'demo-hes', kind: 'site', name: 'Demo HES', site_id: 'demo-hes' }] })
+    if (path.endsWith('/assets')) return send({ assets: [{ id: 'test-1', kind: 'site', name: 'Demo HES', site_id: 'test-1' }] })
     if (path.endsWith('/dataport/tags')) return send({ database: 'demo', tags, more: false })
     if (path.endsWith('/reports/speech')) {
       speechRequests.push(route.request().postDataJSON().text)
@@ -91,7 +91,7 @@ test('report slicers update charts, detail rows, and grounded answers', async ({
     }
     return send({})
   })
-  await page.goto('/reports?site=demo-hes')
+  await page.goto('/reports?site=test-1')
   await expect(page.getByRole('heading', { name: 'Measurement report' })).toBeVisible({ timeout: 30_000 })
   await expect(page.locator('.report-chart canvas')).toBeVisible()
   await expect(page.locator('.report-detail tbody tr')).toHaveCount(6)

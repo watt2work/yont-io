@@ -73,7 +73,7 @@ cargo test --locked --manifest-path edge/Cargo.toml
 ./scripts/e2e
 ```
 
-The browser suite builds synthetic fixtures under its temporary directory and removes them on exit. The developer-only `scripts/fleet-demo` command uses a separate Vite configuration. Neither writes to the site bundle.
+The browser and database tests generate temporary measurements in disposable databases. Only the test harness loads the generator. The site distribution contains no hosted fleet, recorded traces or trial samples.
 
 The database suite provisions and removes its own test containers. Optional tests require additional model services, a release-signing fixture or recorded weather data. Browser tests for writes, external workers and multi-site access use separate opt-in flags. Run them only on isolated synthetic installations. Review the topology catalog after changing a deployment input. Run `npm --prefix web run topology:review` to update its recorded fingerprints once the diagram matches the change.
 
@@ -83,4 +83,4 @@ Use the [hosted trial](https://yont.io/santralpilot/basin?lang=en) to explore sy
 
 ## Artifacts
 
-A new site has no imported example catalog. Development scenarios and test fixtures remain in the source tree for contributors. The site build excludes the synthetic exercises and demo scene files. Review any assets you add for licensing and protect the artifact origin separately. For shared releases, follow the [core checks](../CONTRIBUTING.md#shared-core-releases).
+A new site has no imported example catalog. Hosted exercises, trial records and demo scenes are maintained separately. Public research references are documented with their sources. Review any assets you add for licensing and protect the artifact origin separately. For shared releases, follow the [core checks](../CONTRIBUTING.md#shared-core-releases).

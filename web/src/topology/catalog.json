@@ -54,150 +54,6 @@
         "en": "The uploader owns the staged file in its facility until submission. Expired, unsubmitted attachments are cleaned up."
       }
     },
-    "demo-source": {
-      "icon": "radio",
-      "name": {
-        "tr": "Filo simülatörü",
-        "en": "Fleet simulator"
-      },
-      "caption": "15 s",
-      "description": {
-        "tr": "Altı santral için üretim, batarya, trafo ve diğer ekipman ölçümleri üretilir. Varsayılan adım 15 saniyedir. Her kayıt ilgili tesis API’sine gider.",
-        "en": "Generates readings for six sites, including generation, batteries and transformers. Each record goes to the corresponding site API. The default interval is 15 seconds."
-      },
-      "interface": "POST /api/v1/ingest/measurements · HTTP",
-      "records": "site_id, equipment_id, source, signal, source_time, value, unit, quality, live_demo_tick",
-      "boundary": {
-        "tr": "Bir tesisin güncel üretimini, geçmiş örneklerin geri dolumunu ve batarya doluluğunu aynı simülasyon saati belirler.",
-        "en": "The same simulation clock determines current generation, historical backfill and battery charge for a facility."
-      }
-    },
-    "demo-feedback-model": {
-      "icon": "cpu",
-      "name": {
-        "tr": "Yerel FDE kod modeli",
-        "en": "Local FDE code model"
-      },
-      "caption": "llama.cpp",
-      "description": {
-        "tr": "Yerel filo, dosya özeti doğrulanan pilot kod modelini döngüsel ağ arayüzünde çalıştırabilir. Her tesis kendi geri bildiriminden üretilen promptu gönderir ve bildirilen tokenları kendi kaydına işler.",
-        "en": "The local fleet can serve its checksum-verified pilot code model on loopback. Each facility sends its own feedback brief and records the reported tokens against that request."
-      },
-      "interface": "llama.cpp · loopback HTTP · OpenAI-compatible API",
-      "records": "model_id, prompt, completion, prompt_tokens, completion_tokens, SHA-256",
-      "boundary": {
-        "tr": "Model çalıştırıcısının yanıtı ve bildirdiği kullanım tesisin FDE çalışmasına yazılır. Çalıştırıcı kapalıysa hata çalışma kaydında görünür.",
-        "en": "The facility records the model response and reported usage against the FDE run. A runner failure is visible in the run record."
-      }
-    },
-    "demo-web": {
-      "icon": "monitor",
-      "name": {
-        "tr": "Filo portalı",
-        "en": "Fleet portal"
-      },
-      "caption": "Vue",
-      "description": {
-        "tr": "Vue arayüzünde Map, Atlas ve Plants aynı yetkili tesis dizinini kullanır. Seçilen ekipman ve zaman 3B görünümlere taşınır. Tarayıcıdaki senaryolar tesise komut göndermez.",
-        "en": "Map, Atlas and Plants use the same authorized facility directory. The selected equipment and time carry over to the 3D views. Browser scenarios send no plant commands."
-      },
-      "interface": "Vue · /api/v1/session · /sites/{site}/api/v1/",
-      "records": "site_id, equipment_id, module, IndexedDB, localStorage",
-      "boundary": {
-        "tr": "Merkezi oturum tesis listesini belirler. Her tesis API’si istenen ekipmanın yetkisini yeniden denetler.",
-        "en": "The central session determines which facilities appear. Each facility API checks access to the requested equipment."
-      }
-    },
-    "demo-gateway": {
-      "icon": "network",
-      "name": {
-        "tr": "Filo ağ geçidi",
-        "en": "Fleet gateway"
-      },
-      "caption": "Caddy / Vite",
-      "description": {
-        "tr": "Yerel geliştirmede Vite, Compose kurulumunda Caddy ortak oturum ve tesis API’lerine gelen istekleri yönlendirir.",
-        "en": "Vite in development and Caddy in the Compose installation route requests to the shared session and facility APIs."
-      },
-      "interface": "HTTP · /api/v1/ · /sites/{site}/api/v1/ · /sites/{site}/scenes/",
-      "records": "Host, site_id, session cookie",
-      "boundary": {
-        "tr": "Tesis API’leri geri döngü adresinde dinler.",
-        "en": "Facility APIs listen on loopback."
-      }
-    },
-    "demo-session": {
-      "icon": "key",
-      "name": {
-        "tr": "Demo oturumu",
-        "en": "Demo session"
-      },
-      "caption": "FastAPI",
-      "description": {
-        "tr": "Merkezi oturum hizmeti kullanıcıyı doğrular ve erişebileceği tesisleri listeler. Pilot kullanıcılar için parolalar kurulum sırasında üretilir.",
-        "en": "The session service authenticates users and lists accessible facilities. Pilot credentials are generated at installation."
-      },
-      "interface": "FastAPI · HTTP session cookie · PostgreSQL",
-      "records": "sw_user, sw_session, sw_visit, sw_dataport_search, sw_rate_hit, sw_audit",
-      "boundary": {
-        "tr": "Oturum geçerli olduğu sürece ortak portal, giriş yapan kişinin yetkili tesislerini ve tercihlerini okuyabilir. Deep Console’da bir e-posta adresine önceden verilen platform yöneticiliği, ilk doğrulanmış girişte kullanılabilir. Kota değişikliği platform yöneticisine açıktır ve geçmiş kullanım silinmez.",
-        "en": "While the session is valid, the common portal can read the signed-in user’s facilities and preferences. Platform access granted to an email address in Deep Console can be used on its first verified sign-in. Only platform administrators may change the quota; existing usage is kept."
-      }
-    },
-    "demo-api": {
-      "icon": "server",
-      "name": {
-        "tr": "Tesis veri hizmeti",
-        "en": "Facility data service"
-      },
-      "caption": "HTTP · loopback",
-      "description": {
-        "tr": "Kurulumun kaynak ve ekipman yetkilerini denetler. Simülatör bu tesise tanımlı kaynaktan veri gönderir.",
-        "en": "Checks facility, source and equipment grants. The simulator submits records using the source registered for this facility."
-      },
-      "interface": "/sites/{site}/api/v1/",
-      "records": "facility · equipment · source",
-      "boundary": {
-        "tr": "Üretim ile geçmiş geri dolumunun bildirim etkileri farklıdır. Okuma isteği için oturumun tesis ve ekipman izni gerekir.",
-        "en": "Live ingestion and backfill have different notification effects. Reading requires facility and equipment permission."
-      }
-    },
-    "demo-identity-db": {
-      "icon": "database",
-      "name": {
-        "tr": "Ortak demo oturum deposu",
-        "en": "Shared demo identity database"
-      },
-      "caption": "PostgreSQL",
-      "description": {
-        "tr": "Ortak kullanıcıları, oturumları ve tesis üyeliklerini tutar. Rapor işçileri gönderimden önce rapor sahibinin güncel üyeliğini bu veritabanından okur. Uygulama analitiği için modül, tesis, oturum ve dikkat aralıkları sw_visit tablosunda tutulur.",
-        "en": "Stores shared users, sessions and facility memberships. Report workers read their owner’s current membership before delivery. Module, facility, session and attention intervals for application analytics are stored in sw_visit."
-      },
-      "interface": "PostgreSQL · shared identity database",
-      "records": "sw_user.subject, sw_user.sites, sw_session.expires_at, sw_visit.site_id",
-      "boundary": {
-        "tr": "Merkezi oturumun kapatılması veya süresinin dolması tesis erişimini de sonlandırır.",
-        "en": "Signing out or reaching the session expiry also ends access to the facilities."
-      }
-    },
-    "demo-db": {
-      "icon": "database",
-      "name": {
-        "tr": "Tesis ölçüm geçmişi",
-        "en": "Facility historian"
-      },
-      "caption": "PostgreSQL",
-      "description": {
-        "tr": "Her tesisin ayrı geçmiş ve günlük veritabanı vardır. Ekipman, zaman damgalı ölçümler, olaylar ve kullanıcı görünümleri tesis kapsamında kalır.",
-        "en": "Each facility has a separate historian and journal database. Equipment, time-stamped measurements, events and views remain scoped to the site."
-      },
-      "interface": "PostgreSQL · facility application and journal databases",
-      "records": "sw_asset, sw_trend_item, sw_feedback, sw_ai_session, sw_subscription, sw_audit",
-      "boundary": {
-        "tr": "Tesis verisi tesis kimliğiyle sorgulanır. İşlem günlüğünün bağlantısı tesisin birincil veritabanından bağımsızdır.",
-        "en": "Facility queries use a facility identifier. The journal connects independently of the primary facility database."
-      }
-    },
     "workstation": {
       "icon": "monitor",
       "name": {
@@ -1461,42 +1317,6 @@
         "en": "Use the normalized unit and time when comparing the same signal across sources."
       }
     },
-    "case-rehearsal": {
-      "icon": "cpu",
-      "name": {
-        "tr": "Yerel vaka provası",
-        "en": "Local case rehearsal"
-      },
-      "caption": "CUDA · SHA-256 · Qwen3-8B · EMA Lightning",
-      "description": {
-        "tr": "Linux GPU, seçilen vakaya ait sentetik örneklerle GPU üzerinde sınıflandırıcı eğitir. Yerel önizleme yalnızca ağırlık paketini ve seçilen girdileri inference-mac’e gönderir. inference-mac SHA-256 değerini doğrular ve modeli bellekte çalıştırır. Ayrı Qwen incelemesi doğrulanınca EMA karar notunu seslendirir.",
-        "en": "Linux GPU fits a GPU classifier on synthetic examples for one case. The loopback preview sends its weights and selected inputs to inference-mac for SHA-256 verification and in-memory inference. A separate verified Qwen review enables EMA narration."
-      },
-      "interface": "127.0.0.1 · HTTP POST · SSH",
-      "records": "RAM · CPU · GPU · VRAM · SHA-256 · WAV",
-      "boundary": {
-        "tr": "İki makinenin kaynakları SSH üzerinden birlikte okunur. Yerel önizleme sentetik örnekleri ve model ağırlıklarını bir saatlik süreyle bellekte tutar. Tarayıcı yalnızca sabit vaka ve etiket seçer. Serbest metin, gerçek tesis kaydı ve OT komutu kabul edilmez.",
-        "en": "Both machines report aggregate counters over SSH. The local preview holds synthetic examples and weights in a one-hour in-memory cache. The browser can select only fixed packets and labels. No free text, real facility data or OT commands are accepted."
-      }
-    },
-    "santralpilot-lab": {
-      "icon": "activity",
-      "name": {
-        "tr": "SantralPilot AI Denemesi",
-        "en": "SantralPilot AI Trial"
-      },
-      "caption": "SantralPilot AI",
-      "description": {
-        "tr": "Yönetici, kuyu, güzergâh ve havza çalışmalarında sabit sentetik girdilerle modelleri karşılaştırır.",
-        "en": "Administrators compare models on fixed synthetic inputs for well, route and basin studies."
-      },
-      "interface": "/api/v1/santralpilot/cases",
-      "records": "sw_sp_access · sw_sp_worker · sw_sp_resource",
-      "boundary": {
-        "tr": "Her makine kendi kimliğiyle dışa doğru bağlanır. Makine işi alırken ve sonucu yazarken izin denetlenir. Mac modeli yerel adreste dinler. Herkese açık örnekler kurallı çalışır. Portalda üç sentetik vakanın canlı eğitimi ve çıkarımı yönetici oturumu gerektirir. Eğitim örnekleri ve doğrulanan model, yöneticiye özel olarak bir saat bellekte kullanılabilir.",
-        "en": "Each worker connects outbound using its own identity. Access is checked at lease and completion. The Mac model listens on loopback. Public examples run rule-based comparisons. Live training and inference for the three synthetic cases require a portal administrator. Verified weights and examples are scoped to that administrator and available in memory for one hour."
-      }
-    },
     "artifact-cards": {
       "icon": "package",
       "name": {
@@ -1571,492 +1391,6 @@
     }
   },
   "views": [
-    {
-      "id": "demo",
-      "name": {
-        "tr": "Sentetik filo",
-        "en": "Synthetic fleet"
-      },
-      "description": {
-        "tr": "Geliştirme için referans mimari. Altı sentetik tesis ayrı bir demo ortamında çalışır. Bu servisler yerel tesis kurulumuna dahil değildir.",
-        "en": "Development reference. Six simulated facilities run in the separate demo environment. The local site installation omits these services."
-      },
-      "direction": {
-        "tr": "Veri ve istek yönü",
-        "en": "Data and request direction"
-      },
-      "initial": "demo-source",
-      "facilityNodes": [
-        "demo-api",
-        "demo-db",
-        "attachment-check",
-        "study-scanner"
-      ],
-      "layers": [
-        {
-          "name": {
-            "tr": "İstemciler",
-            "en": "Clients"
-          },
-          "nodes": [
-            "demo-source",
-            "demo-web"
-          ]
-        },
-        {
-          "name": {
-            "tr": "Portal erişimi",
-            "en": "Portal access"
-          },
-          "nodes": [
-            "demo-gateway"
-          ]
-        },
-        {
-          "name": {
-            "tr": "Hizmetler",
-            "en": "Services"
-          },
-          "nodes": [
-            "demo-session",
-            "demo-api",
-            "approval-mail"
-          ]
-        },
-        {
-          "name": {
-            "tr": "Yerel çıkarım",
-            "en": "Local inference"
-          },
-          "nodes": [
-            "demo-feedback-model",
-            "ema-voice"
-          ]
-        },
-        {
-          "name": {
-            "tr": "Compose · Raporlar",
-            "en": "Compose · Reports"
-          },
-          "nodes": [
-            "ema-link"
-          ]
-        },
-        {
-          "name": {
-            "tr": "Dosya doğrulaması",
-            "en": "File validation"
-          },
-          "nodes": [
-            "attachment-check"
-          ]
-        },
-        {
-          "name": {
-            "tr": "Tesis işçisi",
-            "en": "Facility worker"
-          },
-          "nodes": [
-            "study-scanner"
-          ]
-        },
-        {
-          "name": {
-            "tr": "Kayıtlar",
-            "en": "Records"
-          },
-          "nodes": [
-            "demo-db",
-            "demo-identity-db"
-          ]
-        },
-        {
-          "name": {
-            "tr": "Dış hizmetler",
-            "en": "External services"
-          },
-          "nodes": [
-            "gmail-api",
-            "google-oauth"
-          ]
-        }
-      ],
-      "links": [
-        {
-          "from": "demo-source",
-          "to": "demo-api",
-          "label": {
-            "tr": "Yetkili HTTP ölçüm alımı",
-            "en": "Authorized HTTP ingestion"
-          }
-        },
-        {
-          "from": "demo-web",
-          "to": "demo-gateway",
-          "label": {
-            "tr": "Portal, ortak oturum ve tesis istekleri",
-            "en": "Portal, session and facility requests"
-          }
-        },
-        {
-          "from": "demo-gateway",
-          "to": "demo-session",
-          "label": {
-            "tr": "Oturum, etkinlik, filo kolonları ve kayıtlı aramalar",
-            "en": "Session, presence, fleet columns and saved searches"
-          }
-        },
-        {
-          "from": "demo-gateway",
-          "to": "demo-api",
-          "label": {
-            "tr": "Katalog, dış ortam modeli, RES sensör okumaları, ölçüm sorguları ve tesis kartları",
-            "en": "Catalogue, exterior model, wind sensor readings, measurement queries and Plants cards"
-          }
-        },
-        {
-          "from": "demo-api",
-          "to": "demo-db",
-          "label": {
-            "tr": "Katalog, zaman serileri ve tesis kartları · Geri bildirim, BLOB ekleri ve FDE maliyeti",
-            "en": "Catalogue, time series and Plants cards · Feedback, binary attachments and FDE costs"
-          }
-        },
-        {
-          "from": "approval-mail",
-          "to": "demo-identity-db",
-          "label": {
-            "tr": "Ortak oturum veritabanında rapor sahibinin yetkileri",
-            "en": "Report owner grants in the shared identity database"
-          }
-        },
-        {
-          "from": "approval-mail",
-          "to": "demo-db",
-          "label": {
-            "tr": "Zamanlanmış rapor, filtrelenmiş CSV ve teslim kaydı",
-            "en": "Scheduled report, filtered CSV and delivery record"
-          }
-        },
-        {
-          "from": "demo-session",
-          "to": "demo-identity-db",
-          "label": {
-            "tr": "Oturum ve üyelik kaydı",
-            "en": "Sessions and facility memberships"
-          }
-        },
-        {
-          "from": "demo-api",
-          "to": "demo-identity-db",
-          "label": {
-            "tr": "Tesis erişimi için oturum denetimi",
-            "en": "Session checks for facility access"
-          }
-        },
-        {
-          "from": "demo-api",
-          "to": "attachment-check",
-          "label": {
-            "tr": "Dosya türü, boyut ve ad kontrolü",
-            "en": "Check file type, size and name"
-          }
-        },
-        {
-          "from": "attachment-check",
-          "to": "demo-db",
-          "label": {
-            "tr": "Dosya içeriği, tür ve SHA-256 özeti",
-            "en": "Store file content, type and SHA-256 digest"
-          }
-        },
-        {
-          "from": "demo-api",
-          "to": "demo-feedback-model",
-          "label": {
-            "tr": "Yapılandırıldığında FDE planı, kod ve token ölçümü",
-            "en": "FDE planning, code and token metering when configured"
-          }
-        },
-        {
-          "from": "demo-api",
-          "to": "ema-voice",
-          "label": {
-            "tr": "Tesis izniyle Türkçe metin ve WAV yanıtı",
-            "en": "Site-authorized Turkish text and WAV response"
-          }
-        },
-        {
-          "from": "demo-api",
-          "to": "ema-link",
-          "label": {
-            "tr": "Yetkili rapor metni ve WAV yanıtı · özel soket",
-            "en": "Authorized report text and WAV response · private socket"
-          }
-        },
-        {
-          "from": "ema-voice",
-          "to": "ema-link",
-          "label": {
-            "tr": "Compose · HTTPS üzerinden ses işini alır ve WAV döndürür",
-            "en": "Compose · claims speech over HTTPS and returns WAV"
-          }
-        },
-        {
-          "from": "attachment-check",
-          "to": "study-scanner",
-          "label": {
-            "tr": "Artifacts kategorisindeki bağlı ZIP",
-            "en": "Attached ZIP in the Artifacts category"
-          }
-        },
-        {
-          "from": "study-scanner",
-          "to": "demo-db",
-          "label": {
-            "tr": "Tarama sonucu ve çalışma kartı",
-            "en": "Scan verdict and study card"
-          }
-        },
-        {
-          "from": "demo-web",
-          "to": "google-oauth",
-          "label": {
-            "tr": "Giriş yönlendirmesi ve onay",
-            "en": "Sign-in redirect and consent"
-          }
-        },
-        {
-          "from": "demo-session",
-          "to": "google-oauth",
-          "label": {
-            "tr": "Yetkilendirme kodu değişimi",
-            "en": "Authorization code exchange"
-          }
-        },
-        {
-          "from": "demo-session",
-          "to": "gmail-api",
-          "label": {
-            "tr": "Giriş kodu postası (HTTPS)",
-            "en": "Sign-in code mail (HTTPS)"
-          }
-        }
-      ],
-      "inputs": [
-        "compose.yaml",
-        "Dockerfile",
-        "ops/db/extensions.sql",
-        "ops/demo/hosted.py",
-        "scripts/yont-io-smoke.sh",
-        "ops/demo/thermal.py",
-        "web/src/plants/thermal/profile.json",
-        "web/src/plants/thermal/model.ts",
-        "web/src/plants/thermal/telemetry.ts",
-        "web/src/plants/thermal/geometry.ts",
-        "web/src/plants/thermal/inspection.ts",
-        "web/src/plants/thermal/machineryKit.ts",
-        "web/src/plants/thermal/machinedDetails.ts",
-        "web/src/plants/thermal/workshop.ts",
-        "web/src/plants/thermal/media/machine-shop.hdr",
-        "web/src/plants/thermal/media/workshop-floor.webp",
-        "web/src/plants/thermal/media/workshop-floor-normal.webp",
-        "web/src/plants/thermal/machinery.ts",
-        "web/src/plants/thermal/ThermalTwin.vue",
-        "ops/demo/hydro.py",
-        "ops/demo/yesilirmak.py",
-        "web/src/plants/hydro/reference.json",
-        "web/src/plants/hydro/telemetry.ts",
-        "web/src/plants/hydro/model.ts",
-        "scripts/fleet-demo",
-        "ops/demo/serve.py",
-        "ops/demo/wind.py",
-        "ops/demo/solar.py",
-        "ops/demo/storage.py",
-        "ops/demo/storage_traces.json",
-        "ops/demo/transformer.py",
-        "ops/demo/transformer_traces.json",
-        "ops/demo/bess_transformer_traces.json",
-        "web/src/components/Plants.vue",
-        "web/src/plants/solar/reference.json",
-        "web/src/plants/solar/sensors.ts",
-        "web/src/plants/solar/model.ts",
-        "web/src/plants/solar/yard.ts",
-        "web/src/plants/solar/SolarTwin.vue",
-        "web/src/plants/solar/SolarLab.vue",
-        "web/src/plants/solar/SolarScene.vue",
-        "web/src/plants/solar/SolarOrbit.vue",
-        "web/src/plants/solar/SolarAssembly.vue",
-        "web/src/plants/solar/assemblies.ts",
-        "web/scripts/build-solar-equipment.mjs",
-        "web/scripts/solar-section-geometry.mjs",
-        "web/src/plants/solar/equipmentMaterials.ts",
-        "web/src/plants/solar/media/inspection-light.hdr",
-        "web/src/plants/solar/media/models/array.glb",
-        "web/src/plants/solar/media/models/grid.glb",
-        "web/src/plants/solar/media/models/inverter.glb",
-        "web/src/plants/solar/media/models/storage.glb",
-        "web/src/plants/solar/media/models/weather.glb",
-        "web/src/plants/solar/inspection.ts",
-        "web/src/plants/solar/history.ts",
-        "web/src/plants/solar/SolarTrace.vue",
-        "web/src/plants/solar/SolarFlow.vue",
-        "web/src/plants/transformer/model.ts",
-        "web/src/plants/transformer/scene.ts",
-        "web/src/plants/transformer/model3d.ts",
-        "web/src/plants/transformer/live.ts",
-        "web/src/plants/transformer/TransformerTwin.vue",
-        "web/src/plants/transformer/TransformerModel.vue",
-        "web/src/plants/transformer/stations.ts",
-        "web/src/plants/storage/exterior.ts",
-        "web/src/plants/storage/layers/4-scene/ground.ts",
-        "web/src/plants/storage/layers/4-scene/yard.ts",
-        "web/src/plants/storage/StorageTwin.vue",
-        "web/src/plants/storage/app/App.vue",
-        "web/src/plants/solar/GesTwin.vue",
-        "web/src/plants/solar/twin/SolarPlantTwin.vue",
-        "web/src/plants/solar/twin/app/App.vue",
-        "ops/demo/event_rules.py",
-        "ops/demo/fleet.json",
-        "web/vite.config.ts",
-        "web/vite.synthetic.config.ts",
-        "server/yont_io/config.py",
-        "server/yont_io/auth.py",
-        "server/yont_io/install.py",
-        "server/yont_io/migrations/core/0001_baseline.sql",
-        "server/yont_io/plant_cards.py",
-        "web/src/plants/cards.ts",
-        "server/yont_io/workspace.py",
-        "server/yont_io/vision.py",
-        "web/src/vision/DisplayViewer.vue",
-        "server/yont_io/landing.py",
-        "web/src/plants/wind/asset.ts",
-        "web/src/plants/wind/reference.json",
-        "web/src/plants/wind/telemetry.ts",
-        "web/src/plants/wind/simulation.ts",
-        "web/src/plants/wind/WindLab.vue",
-        "web/src/plants/wind/WindTwin.vue",
-        "web/src/plants/wind/exterior.ts",
-        "web/src/plants/wind/turbine.ts",
-        "web/src/plants/wind/assemblies.ts",
-        "web/src/plants/wind/drivetrain.ts",
-        "web/src/plants/wind/gearing.ts",
-        "web/src/plants/wind/bladeData.ts",
-        "web/src/plants/wind/bladeProfile.ts",
-        "web/src/plants/wind/bladeCutaway.ts",
-        "web/src/plants/wind/machining.ts",
-        "web/src/plants/wind/history.ts",
-        "web/src/plants/wind/milestones.ts",
-        "web/src/plants/wind/WindHistory.vue",
-        "web/src/plants/wind/WindOrbit.vue",
-        "web/src/plants/wind/WindScene.vue",
-        "web/src/plants/wind/media/drivetrain-assemblies.webp",
-        "web/src/fleetMap.ts",
-        "web/src/components/PlantsDirectory.vue",
-        "web/src/components/FacilityTwin.vue",
-        "server/yont_io/explorer.py",
-        "server/yont_io/migrations/domain/0002_explorer.sql",
-        "web/src/components/Explorer.vue",
-        "server/yont_io/dataport.py",
-        "server/yont_io/report_voice.py",
-        "server/yont_io/report_audio.py",
-        "server/yont_io/ema_native.py",
-        "server/yont_io/ema_link.py",
-        "deploy/compose.ema.yaml",
-        "pyproject.toml",
-        "server/yont_io/domain/dataport.py",
-        "web/src/dataport/DataportPage.vue",
-        "server/yont_io/trend.py",
-        "web/src/trend/workspace.ts",
-        "server/yont_io/domain/api.py",
-        "server/yont_io/event_console.py",
-        "server/yont_io/migrations/notify/0002_event_console.sql",
-        "server/yont_io/event_reports.py",
-        "server/yont_io/domain/actions.py",
-        "web/src/events/Console.vue",
-        "web/src/events/sound.ts",
-        "web/src/presence.ts",
-        "web/src/components/Geography.vue",
-        "web/src/atlas/AtlasGlobe.vue",
-        "web/src/atlas/AtlasMount.vue",
-        "web/src/atlas/AtlasPreview.vue",
-        "web/src/atlas/preview.ts",
-        "web/src/facilityPower.ts",
-        "web/src/atlas/solar.ts",
-        "web/src/atlas/exterior.ts",
-        "web/src/atlas/sites.ts",
-        "web/src/atlas/modelLayer.ts",
-        "ops/utility/compose.yaml",
-        "server/yont_io/notifications.py",
-        "server/yont_io/migrations/site/0001_feedback.sql",
-        "server/yont_io/feedback.py",
-        "server/yont_io/feedback_fde.py",
-        "server/yont_io/ai.py",
-        "web/src/components/Feedback.vue",
-        "web/src/feedback/metrics.ts",
-        "server/yont_io/main.py",
-        "server/yont_io/model_runtime.py",
-        "web/src/feedback/drafts.ts",
-        "releases/continuity-pilot.json",
-        "server/yont_io/admin_operations.py",
-        "server/yont_io/admin_analytics.py",
-        "server/yont_io/migrations/core/0002_analytics.sql",
-        "server/yont_io/migrations/site/0003_administration.sql",
-        "server/yont_io/study_archives.py",
-        "server/yont_io/study_worker.py",
-        "server/yont_io/migrations/site/0002_studies.sql",
-        "server/yont_io/studies.py",
-        "server/yont_io/study_preview.py",
-        "web/src/artifacts/StudyWorkspace.vue",
-        "web/src/artifacts/ArtifactGallery.vue",
-        "server/yont_io/login.py",
-        "server/yont_io/admin_users.py",
-        "server/yont_io/mailer.py",
-        "server/yont_io/ratelimit.py",
-        "server/yont_io/migrations/core/0007_ai_quota.sql",
-        "server/yont_io/migrate.py",
-        "server/yont_io/migrations/core/0003_identity.sql",
-        "server/yont_io/observability.py",
-        "server/yont_io/db.py",
-        "scripts/fleet-stack",
-        "scripts/pilot-db",
-        "ops/demo/geothermal.py",
-        "ops/demo/ege_res.py",
-        "web/src/login/ProjectIntro.vue"
-      ],
-      "guide": [
-        {
-          "title": {
-            "tr": "Portala gir",
-            "en": "Open the portal"
-          },
-          "detail": {
-            "tr": "Tarayıcı ortak demo kimliğini kullanır. Yetkilendirilen tesisler kendi API’lerine sahiptir.",
-            "en": "The browser uses shared demo identity. Each authorized facility has its own API."
-          }
-        },
-        {
-          "title": {
-            "tr": "Bir ölçümü takip et",
-            "en": "Follow a reading"
-          },
-          "detail": {
-            "tr": "Simülatör veriyi kaynak kimliğiyle tesis API’sine gönderir. Geçmiş ve canlı işaretleri kaynağın zamanını korur.",
-            "en": "The simulator submits readings with a source identity. History and live flags preserve source time."
-          }
-        },
-        {
-          "title": {
-            "tr": "Kayıt yerini bul",
-            "en": "Locate the record"
-          },
-          "detail": {
-            "tr": "Ortak oturum ve tesis verisi farklı veritabanlarına yazılır. Çizimdeki tesis adları oturumunuzdan gelir.",
-            "en": "Sessions and facility data go to different databases. Facility names on the diagram come from your session."
-          }
-        }
-      ]
-    },
     {
       "id": "deployment",
       "name": {
@@ -2365,7 +1699,6 @@
         "web/src/plants/wind/telemetry.ts",
         "web/src/plants/wind/simulation.ts",
         "web/src/plants/wind/WindLab.vue",
-        "web/src/plants/wind/WindTwin.vue",
         "web/src/plants/wind/exterior.ts",
         "web/src/plants/wind/turbine.ts",
         "web/src/plants/wind/assemblies.ts",
@@ -2379,7 +1712,6 @@
         "web/src/plants/wind/milestones.ts",
         "web/src/plants/wind/WindHistory.vue",
         "web/src/plants/wind/WindOrbit.vue",
-        "web/src/plants/wind/WindScene.vue",
         "web/src/plants/wind/media/drivetrain-assemblies.webp",
         "web/src/fleetMap.ts",
         "web/src/platform.ts",
@@ -4172,7 +3504,6 @@
         "web/src/plants/wind/reference.json",
         "web/src/plants/wind/simulation.ts",
         "web/src/plants/wind/telemetry.ts",
-        "web/src/plants/wind/WindTwin.vue",
         "web/src/plants/wind/WindLab.vue",
         "web/src/plants/wind/turbine.ts",
         "web/src/plants/wind/exterior.ts",
@@ -4187,15 +3518,11 @@
         "web/src/plants/wind/milestones.ts",
         "web/src/plants/wind/WindHistory.vue",
         "web/src/plants/wind/WindOrbit.vue",
-        "web/src/plants/wind/WindScene.vue",
         "web/src/plants/wind/media/drivetrain-assemblies.webp",
         "web/src/plants/hydro/reference.json",
         "web/src/plants/hydro/exterior.ts",
         "web/src/plants/hydro/valley.ts",
         "web/src/plants/hydro/stationWater.ts",
-        "web/src/plants/hydro/yesilirmak/exterior.ts",
-        "web/src/plants/hydro/yesilirmak/terrainData.ts",
-        "web/src/plants/hydro/yesilirmak/stage.ts",
         "web/src/plants/twin/MachinePick.vue",
         "web/src/plants/twin/MachineTools.vue",
         "web/src/plants/twin/MachineView.vue",
@@ -4224,7 +3551,6 @@
         "web/src/plants/twin/twin.css",
         "web/src/plants/twin/types.ts",
         "web/src/plants/twin/view.ts",
-        "web/src/plants/hydro/partThumbnails.ts",
         "web/src/atlas/terrainDress.ts",
         "web/src/plants/hydro/exteriorWaterMotion.ts",
         "web/src/plants/hydro/media/valley-ground.webp",
@@ -4233,8 +3559,6 @@
         "web/src/plants/hydro/geometry.ts",
         "web/src/plants/hydro/telemetry.ts",
         "web/src/plants/hydro/model.ts",
-        "web/src/plants/hydro/HydroTwin.vue",
-        "web/src/plants/hydro/HydroScene.vue",
         "web/src/plants/hydro/francis.ts",
         "web/src/plants/hydro/flowMotion.ts",
         "web/src/plants/hydro/waterwayPath.ts",
@@ -4260,7 +3584,6 @@
         "web/public/licenses/hydro-surfaces.txt",
         "web/src/plants/hydro/HydroSimulation.vue",
         "web/src/plants/hydro/parts.ts",
-        "web/src/plants/hydro/HydroInspection.vue",
         "web/src/plants/hydro/HydroHistory.vue",
         "web/src/plants/hydro/HydroBalance.vue",
         "web/src/plants/hydro/media/parts/bearing.webp",
@@ -4276,7 +3599,6 @@
         "web/src/plants/hydro/media/waterway.webp",
         "web/src/plants/hydro/media/francis.webp",
         "web/src/plants/hydro/media/spillway-closed.webp",
-        "web/src/plants/hydro/messages.ts",
         "web/src/plants/thermal/equipment.ts",
         "web/src/plants/thermal/balance.ts",
         "web/src/plants/thermal/ThermalBalance.vue",
@@ -4318,7 +3640,6 @@
         "web/src/plants/solar/sensors.ts",
         "web/src/plants/solar/model.ts",
         "web/src/plants/solar/yard.ts",
-        "web/src/plants/solar/SolarTwin.vue",
         "web/src/plants/solar/SolarLab.vue",
         "web/src/plants/solar/SolarScene.vue",
         "web/src/plants/solar/SolarOrbit.vue",
@@ -4347,8 +3668,6 @@
         "web/src/plants/storage/exterior.ts",
         "web/src/plants/storage/layers/4-scene/ground.ts",
         "web/src/plants/storage/layers/4-scene/yard.ts",
-        "web/src/plants/storage/StorageTwin.vue",
-        "web/src/plants/storage/app/App.vue",
         "web/src/plants/solar/GesTwin.vue",
         "web/src/plants/solar/twin/SolarPlantTwin.vue",
         "web/src/plants/solar/twin/app/App.vue",
@@ -4358,7 +3677,9 @@
         "web/src/atlas/preview.ts",
         "web/src/facilityPower.ts",
         "web/src/atlas/modelLayer.ts",
-        "web/src/atlas/sites.ts"
+        "web/src/atlas/sites.ts",
+        "web/src/plants/editionEntries.ts",
+        "web/src/atlas/editionSites.ts"
       ]
     },
     {
@@ -4407,38 +3728,11 @@
         },
         {
           "name": {
-            "tr": "Model değerlendirmesi",
-            "en": "Model evaluation"
-          },
-          "nodes": [
-            "case-rehearsal"
-          ]
-        },
-        {
-          "name": {
-            "tr": "Yerel model ve eğitim",
-            "en": "Local inference and training"
-          },
-          "nodes": [
-            "santralpilot-lab"
-          ]
-        },
-        {
-          "name": {
             "tr": "Rapor seslendirmesi",
             "en": "Report narration"
           },
           "nodes": [
             "ema-voice"
-          ]
-        },
-        {
-          "name": {
-            "tr": "Demo iletişimi",
-            "en": "Demo enquiries"
-          },
-          "nodes": [
-            "gmail-api"
           ]
         },
         {
@@ -4454,54 +3748,6 @@
       ],
       "links": [
         {
-          "from": "browser",
-          "to": "case-rehearsal",
-          "label": {
-            "tr": "Yerel önizleme · vaka, uzman etiketi ve model kimliği",
-            "en": "Loopback preview · case, expert label and model ID"
-          }
-        },
-        {
-          "from": "case-rehearsal",
-          "to": "santralpilot-lab",
-          "label": {
-            "tr": "SSH · Linux GPU eğitimi, inference-mac çıkarımı ve iki makinenin kaynakları",
-            "en": "SSH · Linux GPU training, inference-mac inference and both machines’ counters"
-          }
-        },
-        {
-          "from": "case-rehearsal",
-          "to": "ema-voice",
-          "label": {
-            "tr": "SSH · doğrulanmış sentetik Türkçe karar notu",
-            "en": "SSH · validated synthetic Turkish decision note"
-          }
-        },
-        {
-          "from": "browser",
-          "to": "santralpilot-lab",
-          "label": {
-            "tr": "Demo talebi, kaynak izleme başvurusu ve yöneticiye özel model karşılaştırması",
-            "en": "Demo enquiry, resource monitoring request and administrator-only model comparison"
-          }
-        },
-        {
-          "from": "santralpilot-lab",
-          "to": "gmail-api",
-          "label": {
-            "tr": "Demo talebi ve yanıt adresi yalnızca Watt2Work ekibine",
-            "en": "Demo request and reply address to the Watt2Work team"
-          }
-        },
-        {
-          "from": "santralpilot-lab",
-          "to": "identity-db",
-          "label": {
-            "tr": "İzleme erişimi, işçi durumu ve kaynak kullanım geçmişi",
-            "en": "Monitoring access, worker status and resource usage history"
-          }
-        },
-        {
           "from": "measured-values",
           "to": "dataport-ui",
           "label": {
@@ -4515,14 +3761,6 @@
           "label": {
             "tr": "Yetkili ölçüm ve kaynak zamanı",
             "en": "Authorized readings and source times"
-          }
-        },
-        {
-          "from": "santralpilot-lab",
-          "to": "ema-voice",
-          "label": {
-            "tr": "Yetkili çalıştırmanın ölçümleri ve doğrulanmış karar notu",
-            "en": "Evidence and verified decision note from the authorized run"
           }
         },
         {
@@ -4688,41 +3926,11 @@
         "server/yont_io/vision.py",
         "server/yont_io/main.py",
         "server/yont_io/admin_operations.py",
-        "ops/demo/fleet.json",
         "web/src/App.vue",
-        "scripts/santralpilot/hosted_worker.py",
-        "scripts/santralpilot/host_metrics.py",
-        "server/yont_io/santralpilot.py",
-        "server/yont_io/decision_cases.py",
-        "server/yont_io/decision_relay.py",
-        "web/src/santralpilot/caseTransport.ts",
         "web/src/components/PortalHeader.vue",
-        "web/src/santralpilot/PilotEntry.vue",
-        "web/src/santralpilot/DemoRequestDialog.vue",
         "server/yont_io/migrations/core/0004_santralpilot.sql",
         "server/yont_io/migrations/core/0005_santralpilot_metrics.sql",
         "server/yont_io/migrations/core/0006_santralpilot_journey.sql",
-        "web/src/santralpilot/TrialPage.vue",
-        "web/src/santralpilot/DecisionCase.vue",
-        "scripts/santralpilot/rehearsal.py",
-        "scripts/santralpilot/rehearsal_metrics.py",
-        "scripts/santralpilot/rehearsal_classifier.py",
-        "web/src/santralpilot/CaseMap.vue",
-        "web/src/santralpilot/SiteTwin.vue",
-        "web/src/santralpilot/siteScene.ts",
-        "web/src/santralpilot/caseSites.ts",
-        "web/src/santralpilot/LocalReview.vue",
-        "web/src/santralpilot/LiveReview.vue",
-        "web/src/santralpilot/MachineUsage.vue",
-        "web/src/santralpilot/reviewExamples.ts",
-        "web/src/santralpilot/reviewSamples.json",
-        "web/src/santralpilot/WellEvidence.vue",
-        "web/src/santralpilot/BasinEvidence.vue",
-        "web/src/santralpilot/RouteEvidence.vue",
-        "web/src/santralpilot/BatteryShowcase.vue",
-        "web/src/santralpilot/ResourceMonitor.vue",
-        "web/src/santralpilot/ResourceChart.vue",
-        "web/src/santralpilot/metrics.ts",
         "web/src/components/PlatformModule.vue",
         "web/src/events/Console.vue",
         "web/src/events/tabs.ts",
@@ -4740,16 +3948,6 @@
         "web/src/components/Artifacts.vue",
         "web/src/components/Feedback.vue",
         "web/src/artifacts/CatalogNotice.vue",
-        "web/src/artifacts/TechnologyCases.vue",
-        "web/src/artifacts/scenarios/catalog.ts",
-        "web/src/artifacts/scenarios/definition.ts",
-        "web/src/artifacts/scenarios/hydro.ts",
-        "web/src/artifacts/scenarios/solar.ts",
-        "web/src/artifacts/scenarios/wind.ts",
-        "web/src/artifacts/scenarios/combined-cycle.ts",
-        "web/src/artifacts/scenarios/fluidized-bed.ts",
-        "web/src/artifacts/HydroExercises.vue",
-        "web/src/artifacts/hydro-exercises.ts",
         "web/src/events/sound.ts",
         "web/src/events/SoundMenu.vue",
         "web/src/events/EventsFilters.vue",
@@ -4901,14 +4099,20 @@
         "web/src/distribution.ts",
         "web/src/components/SiteAccess.vue",
         "web/vite.config.ts",
-        "server/yont_io/demo_seed.py",
         "server/yont_io/release_domains.py",
         "deploy/quadlet/render.py",
         "compose.yaml",
         "scripts/site-stack",
         "Dockerfile",
         ".dockerignore",
-        "scripts/fleet-stack"
+        "scripts/fleet-stack",
+        "scripts/core-sync",
+        "scripts/site_policy.py",
+        "scripts/edition-paths.txt",
+        "scripts/site-assets.sha256",
+        "scripts/verify-site-push",
+        "web/src/editionViews.ts",
+        "web/src/i18n/editionMessages.ts"
       ]
     }
   ],

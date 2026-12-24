@@ -251,7 +251,7 @@ test('administration sections: nested list, rail flyout and drawer', async ({ pa
 // The account, sites and modules are mocked, so this runs against any server that serves web/dist.
 test('administration header has one site picker aligned with the title in multi-site mode', async ({ page, context }) => {
   await context.addInitScript(() => localStorage.setItem('yont-io.language', 'tr'))
-  const names: Record<string, string> = { 'demo-ges': 'Konya GES', 'demo-hes': 'Yeşilırmak HES', 'demo-res': 'Ege RES', 'demo-termik': 'Trakya Termik' }
+  const names: Record<string, string> = { 'test-2': 'Test Solar', 'test-1': 'Test Hydro', 'test-3': 'Test Wind', 'test-4': 'Test Thermal' }
   const user = { subject: 'casey', display_name: 'Casey Lin', roles: ['admin'], sites: Object.keys(names), enterprise: 'yont.io', equipment_ids: null, synthetic: true }
   await page.route('**/api/v1/**', async route => {
     const path = new URL(route.request().url()).pathname
@@ -284,6 +284,6 @@ test('administration header has one site picker aligned with the title in multi-
     // Overview may show every facility; a section that works on one facility at a time names it.
     const options = await picker.locator('option').allTextContents()
     expect(options.includes('Tüm tesisler'), route).toBe(route === '/admin')
-    expect(options).toContain('Konya GES')
+    expect(options).toContain('Test Solar')
   }
 })

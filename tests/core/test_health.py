@@ -70,7 +70,7 @@ def test_hosted_fleet_requires_fresh_receipts_from_every_site(monkeypatch, tmp_p
     monkeypatch.setattr(settings, "fleet_progress_file", str(path))
     assert client.get("/health/fleet").status_code == 404
     monkeypatch.setattr(settings, "fleet_demo", True)
-    monkeypatch.setattr(settings, "platform_sites", {"demo-hes": "HES"})
+    monkeypatch.setattr(settings, "platform_sites", {"test-1": "HES"})
     assert client.get("/health/fleet").status_code == 503
     now = int(time.time())
     path.write_text(str(now - 120))

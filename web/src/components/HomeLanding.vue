@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, defineAsyncComponent, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, inject, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { ArrowUpRight, ChevronLeft, ChevronRight, LayoutGrid } from 'lucide-vue-next'
 import AtlasMount from '../atlas/AtlasMount.vue'
 import { t } from '../i18n'
@@ -7,8 +7,7 @@ import { local, settingsKey } from '../landing'
 import type { AppLink } from '../platform'
 import NetworkBackdrop from './NetworkBackdrop.vue'
 import SiteAccess from './SiteAccess.vue'
-import { demoBuild } from '../distribution'
-const PilotEntry = demoBuild ? defineAsyncComponent(() => import('../santralpilot/PilotEntry.vue')) : null
+import { PilotEntry } from '../editionViews'
 
 const props = defineProps<{ apps: AppLink[] }>()
 defineEmits<{ browse: [] }>()

@@ -15,6 +15,8 @@ from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import urlopen
 
+from site_policy import check_bytes, check_files, check_path, edition_paths, private_paths
+
 ROOT = Path(__file__).resolve().parents[1]
 LOCK = "core-release.json"
 # Only source code is eligible for promotion. Runtime data, binaries, snapshots, deployment
@@ -22,7 +24,8 @@ LOCK = "core-release.json"
 TREES = ("server/yont_io/", "web/src/", "analytics/src/", "edge/src/")
 SUFFIXES = {".py", ".sql", ".rs", ".vue", ".ts", ".css"}
 SHARED = {
-    "pyproject.toml", "scripts/core-sync", "ops/relay.py", "ops/db/Dockerfile", "ops/db/extensions.sql",
+    "pyproject.toml", "scripts/core-sync", "scripts/site_policy.py",
+    "scripts/edition-paths.txt", "scripts/site-assets.sha256", "scripts/verify-site-push", "ops/relay.py", "ops/db/Dockerfile", "ops/db/extensions.sql",
     "analytics/Cargo.toml", "analytics/Cargo.lock", "edge/Cargo.toml", "edge/Cargo.lock",
     "web/vite.config.ts", "web/package.json", "web/package-lock.json", "uv.lock",
 }
@@ -36,6 +39,8 @@ LOCAL = {
     "server/yont_io/migrations/notify/0004_yont_io_brand.sql",
     "web/src/login/SantralPilotFilm.vue",
 }
+PRIVATE = private_paths()
+LOCAL.update(edition_paths())
 FIXTURES = ("web/src/santralpilot/", "web/src/artifacts/scenarios/")
 
 
@@ -46,14 +51,24 @@ def shared(path):
     )
 
 
+def tracked(root):
+    return subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0")[:-1]
+
+
 def files(root):
-    names = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0")
+    names = tracked(root)
+    if not is_demo(root) or "scripts/check-site-bundle" in names:
+        check_files(root, names, PRIVATE)
     result = {}
     for name in sorted(filter(shared, names)):
         path = root / name
         if path.resolve() != path or not path.is_file():
             sys.exit(f"Missing or linked core file: {name}")
+        if path.stat().st_nlink > 1:
+            sys.exit(f"Refusing hard-linked core file: {name}")
         result[name] = path.read_bytes().replace(b"\r\n", b"\n")
+        check_path(name, PRIVATE)
+        check_bytes(name, result[name])
     return result
 
 
@@ -101,6 +116,7 @@ def main():
     parser.add_argument("action", choices=("check", "record", "promote"))
     parser.add_argument("peer", type=Path, nargs="?")
     parser.add_argument("--write", action="store_true", help="Apply a reviewed promotion to the peer")
+    parser.add_argument("--reviewed", help="Exact digest from the reviewed dry run")
     args = parser.parse_args()
     if args.write and args.action != "promote":
         parser.error("--write requires promote")
@@ -112,12 +128,14 @@ def main():
             public_release(current)
     elif not args.peer:
         parser.error("A second local checkout is required")
-    if (ROOT / LOCK).is_symlink():
+    if (ROOT / LOCK).is_symlink() or ((ROOT / LOCK).exists() and (ROOT / LOCK).stat().st_nlink > 1):
         sys.exit("Refusing a linked lock file.")
     if args.peer:
         peer = args.peer.resolve()
         if peer == ROOT or not (peer / ".git").exists() or (peer / LOCK).is_symlink():
             parser.error("Use a separate Git checkout")
+        if (peer / LOCK).exists() and (peer / LOCK).stat().st_nlink > 1:
+            sys.exit("Refusing hard-linked peer manifest.")
         if is_demo(peer) == is_demo(ROOT):
             sys.exit("Expected one site checkout and one demo checkout.")
         there = files(peer)
@@ -128,9 +146,14 @@ def main():
             if here.keys() != there.keys():
                 sys.exit("Review new or removed paths separately. No files copied.")
             verify(peer, release(there))
+            # Bind the review to both versions. A subsequent edit requires a new review.
+            review = hashlib.sha256((release(there)["sha256"] + current["sha256"]).encode()).hexdigest()
             if not args.write:
+                print(f"Review digest: {review}")
                 print(f"Dry run: {len(changed)} paths. Review the diff before using --write.")
                 return
+            if args.reviewed != review:
+                sys.exit("Run promote without --write, inspect the diff and pass --reviewed DIGEST.")
             for name in changed:
                 (peer / name).write_bytes(here[name])
             there = files(peer)

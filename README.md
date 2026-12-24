@@ -40,7 +40,7 @@ To discuss running SantralPilot AI on your own installation, choose the SantralP
 
 - The [Vue portal](web/) and [FastAPI services](server/yont_io/) provide the workspace, access controls and audit records.
 - The [site stack](compose.yaml) separates the PostgreSQL historian and journal. Only the portal listens on host loopback. The simulator, demonstration scenes and SantralPilot trial handlers are excluded from the site image.
-- The [shared core release](core-release.json) ties the site and hosted demo to the same reviewed code. Development fixtures in the source tree stay separate from the installed data. See [contributing](CONTRIBUTING.md) and the [installation guide](docs/installation.md).
+- The [shared core release](core-release.json) ties the site and hosted demo to the same reviewed code. Hosted demo records are kept out of the site sources. Tests generate their own temporary inputs. See [contributing](CONTRIBUTING.md) and the [installation guide](docs/installation.md).
 
 ## License
 
