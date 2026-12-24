@@ -1,4 +1,5 @@
-import { assetList, chartSeries, describeError, lastObservation, type Asset, type ChartSample } from './api'
+import { onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
+import { assetList, chartSeries, describeError, lastObservation, requestFailure, type Asset, type ChartSample } from './api'
 import { t } from './i18n'
 import { isWindUnit } from './plants/wind/asset'
 
@@ -41,9 +42,67 @@ function position(a?: Asset): Coordinates | undefined {
 function hasSignal(a: Asset, id: string) {
   return Boolean(a.signals?.some(s => (typeof s === 'string' ? s : s.id ?? s.signal) === id))
 }
-export async function readCatalog(id: string, signal: AbortSignal) {
-  try { return { id, assets: (await assetList(id,signal)).assets, error: '' } }
-  catch (error) { return { id, assets: [] as Asset[], error: describeError(error) } }
+type Catalog = { id: string; assets: Asset[]; error: string }
+
+export async function readCatalog(id: string, signal: AbortSignal, prior?: Catalog): Promise<Catalog> {
+  try {
+    const { assets } = await assetList(id, signal)
+    return { id, assets, error: '' }
+  } catch (cause) {
+    const status = requestFailure(cause).status
+    // Keep a known rating through a transient outage, never through revoked access.
+    const retry = !status || status >= 500 || status === 408 || status === 429
+    return { id, assets: retry && prior ? prior.assets : [], error: describeError(cause) }
+  }
+}
+
+// Inventory changes independently of telemetry, including while reading a historical time.
+export function useFleetCatalog(ids: () => string[]) {
+  const data = shallowRef<Catalog[]>()
+  const loading = ref(true)
+  const checkedAt = ref<number>()
+  let pending: AbortController | undefined
+  async function refresh() {
+    if (pending || document.hidden) return
+    const controller = new AbortController()
+    pending = controller
+    const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(12000)])
+    try {
+      const previous = data.value
+      const rows = await Promise.all(ids().map(id =>
+        readCatalog(id, signal, previous?.find(row => row.id === id))))
+      if (controller.signal.aborted) return
+      // Preserve the current series request, selection and map when the inventory is identical.
+      if (JSON.stringify(previous) !== JSON.stringify(rows)) data.value = rows
+      if (!rows.some(row => row.error)) checkedAt.value = Date.now()
+      loading.value = false
+    } finally {
+      if (pending === controller) pending = undefined
+    }
+  }
+  watch(() => JSON.stringify(ids()), () => {
+    pending?.abort()
+    pending = undefined
+    data.value = undefined
+    checkedAt.value = undefined
+    loading.value = true
+    void refresh()
+  }, { immediate:true })
+  let timer: number
+  onMounted(() => {
+    timer = window.setInterval(refresh, 15000)
+    document.addEventListener('visibilitychange', refresh)
+    window.addEventListener('pageshow', refresh)
+    window.addEventListener('online', refresh)
+  })
+  onBeforeUnmount(() => {
+    pending?.abort()
+    clearInterval(timer)
+    document.removeEventListener('visibilitychange', refresh)
+    window.removeEventListener('pageshow', refresh)
+    window.removeEventListener('online', refresh)
+  })
+  return { data, loading, checkedAt }
 }
 export function generationUnits(id: string, name: string, assets: Asset[]): MapUnit[] {
   const site = assets.find(a => a.kind === 'site' || a.id === id)

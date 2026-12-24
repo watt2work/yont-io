@@ -4,7 +4,7 @@ import { Activity, ArrowRight, ChevronDown, ChevronLeft, ChevronRight, Clock3, E
 import { useRoute } from 'vue-router'
 import { identity, number, utc } from '../api'
 import { useLoad, useScope } from '../context'
-import { capacityByTechnology, generationUnits, isStorage, usable, readCatalog, readUnitPower, states, technologyColor, technologyName, unitState, type MapUnit } from '../fleetMap'
+import { capacityByTechnology, generationUnits, isStorage, usable, useFleetCatalog, readUnitPower, states, technologyColor, technologyName, unitState, type MapUnit } from '../fleetMap'
 import { t } from '../i18n'
 import { settingsKey } from '../landing'
 import { assetName, qualityLabel, sourceLabel } from '../navigation'
@@ -16,11 +16,7 @@ import '../fleet-map.css'
 const props = defineProps<{ facilityIds?: string[] }>()
 const portal = inject(settingsKey)!
 const { siteId } = useScope(), route = useRoute()
-const scopeIds = computed<string[]>((previous) => {
-  const ids = props.facilityIds ?? (siteId.value ? [siteId.value] : [])
-  return previous?.length === ids.length && ids.every((id,index) => id === previous[index]) ? previous : [...ids]
-})
-const catalogs = useLoad(signal => Promise.all(scopeIds.value.map(id => readCatalog(id,signal))))
+const catalogs = useFleetCatalog(() => props.facilityIds ?? (siteId.value ? [siteId.value] : []))
 const sites = computed(() => (catalogs.data.value || []).map(row => {
   const name = row.assets.find(a => a.kind === 'site' || a.id === row.id)?.name || identity.value?.site_catalog?.[row.id] || row.id
   const units = generationUnits(row.id,name,row.assets)
@@ -91,7 +87,7 @@ const statusNote = computed(() => {
   if (!sample.value) return 'Bu an için ölçüm yok.'
   return referenceTime.value - Date.parse(sample.value.source_time) > 60000 ? 'Son ölçüm güncel değil.' : 'Ölçüm üretim durumunu belirlemeye uygun değil.'
 })
-watch([units,() => route.query.equipment],() => {
+watch([() => JSON.stringify(units.value.map(u => u.key)),() => route.query.equipment],() => {
   const match = units.value.find(u => u.site === siteId.value && u.asset.id === route.query.equipment)
   if (match) { selectedSite.value = match.site; selectedKey.value = match.key }
 },{ immediate:true })
@@ -217,7 +213,7 @@ onBeforeUnmount(() => {
       <aside class="fleet-card fleet-legend">
         <button class="fleet-card-toggle" type="button" :aria-expanded="legendOpen" aria-controls="fleet-legend-detail" @click="legendOpen = !legendOpen"><Layers3 :size="16"/><span>{{ t('Lejant') }}</span><ChevronDown :size="13"/></button>
         <div v-show="legendOpen" id="fleet-legend-detail">
-          <div class="fleet-legend-total"><span>{{ t('Toplam kurulu kapasite') }}</span><strong>{{ number(legend.total) }} <small>MW</small></strong></div>
+          <div class="fleet-legend-total" :title="catalogs.checkedAt.value ? t('Güncelleme')+' · '+utc(new Date(catalogs.checkedAt.value).toISOString())+' UTC' : undefined"><span>{{ t('Toplam kurulu kapasite') }}</span><strong>{{ number(legend.total) }} <small>MW</small></strong></div>
           <div v-if="legend.storageCount" class="fleet-capacity-split">{{ t('Üretim') }} {{ number(legend.generationMW) }} MW · {{ t('Depolama') }} {{ number(legend.storageMW) }} MW</div>
           <div class="fleet-tech-list"><div v-for="[key,mw] in legend.groups" :key="key" class="fleet-tech-row"><span class="fleet-dot" :style="{background:technologyColor(key,portal.mapColors.value)}"/><span>{{ technologyName(key) }}</span><b>{{ number(mw) }} MW</b><span>{{ legend.total ? percent.format(mw/legend.total) : '—' }}</span></div></div>
           <small v-if="legend.missing">{{ t('Kapasitesi bilinmeyen ünite') }} · {{ legend.missing }}</small>

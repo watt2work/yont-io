@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 
 const historic = Date.UTC(2025,10,11,9,5)
 async function fleet(page: Page, admin = false, authMode = 'pilot', initial: { columns?: unknown[]; bare?: boolean } = {}) {
+  await page.addInitScript(()=>localStorage.setItem('yont-io.language','en'))
   const names: Record<string,string> = { north:'North station',south:'South station' }
   const user = { subject:'casey',display_name:'Casey',roles:[admin ? 'admin' : 'operator'],
     sites:Object.keys(names),enterprise:'Fleet',equipment_ids:null,synthetic:true,auth_mode:authMode }
@@ -54,9 +55,55 @@ async function fleet(page: Page, admin = false, authMode = 'pilot', initial: { c
     }
     return send({})
   })
-  return {requests, changeOtherSession:()=>{revision++;colors={...colors,hydro:'#123456'}},
+  return {requests, catalog, changeOtherSession:()=>{revision++;colors={...colors,hydro:'#123456'}},
     hold:(promise?:Promise<void>)=>{held=promise}}
 }
+
+test('open fleet updates capacity without navigating or resetting the historical selection',async({page})=>{
+  const mock=await fleet(page)
+  await page.clock.install()
+  await page.goto('/map')
+  const total=page.locator('.fleet-legend-total')
+  await expect(total).toContainText('200 MW')
+  const start=await page.evaluate(()=>performance.timeOrigin)
+  const pin=page.locator('.fleet-pin[data-site=north][data-unit=g1]')
+  await expect(pin).toHaveAttribute('data-state','running')
+  mock.catalog.north[1].capacity_mw=156.3
+  await page.clock.fastForward(16000)
+  await expect(total).toContainText('256.3 MW')
+  await expect(pin).toHaveAttribute('aria-label',/156.3 MW/)
+  const field=page.getByLabel('Map time (UTC)')
+  await field.fill('2025-11-11T09:05:00'); await field.press('Tab')
+  await expect(pin).toHaveAttribute('data-state','stopped')
+  mock.catalog.north[1].capacity_mw=101
+  await page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
+  await expect(total).toContainText('201 MW')
+  await expect(field).toHaveValue(/^2025-11-11T09:05/)
+  await expect(pin).toHaveAttribute('data-state','stopped')
+  expect(await page.evaluate(()=>performance.timeOrigin)).toBe(start)
+})
+
+test('open fleet keeps last known ratings on temporary failure and drops revoked access',async({page})=>{
+  const mock=await fleet(page)
+  await page.goto('/map')
+  const total=page.locator('.fleet-legend-total')
+  await expect(total).toContainText('200 MW')
+  const resume=()=>page.evaluate(()=>document.dispatchEvent(new Event('visibilitychange')))
+  let status=503
+  await page.route('**/sites/north/api/v1/assets?*',route=>route.fulfill({status,json:{}}))
+  await resume()
+  await expect(page.locator('.fleet-map-notice')).toBeVisible()
+  await expect(total).toContainText('200 MW')
+  status=403
+  await resume()
+  await expect(total).toContainText('75 MW')
+  await expect(page.locator('.fleet-pin[data-site=north]')).toHaveCount(0)
+  await page.unroute('**/sites/north/api/v1/assets?*')
+  mock.catalog.north[1].capacity_mw=156.3
+  await resume()
+  await expect(total).toContainText('256.3 MW')
+  await expect(page.locator('.fleet-map-notice')).toHaveCount(0)
+})
 
 test('unit disks encode state and proportional area, share capacity and highlight each site',async({page})=>{
   await fleet(page); await page.goto('/map')
