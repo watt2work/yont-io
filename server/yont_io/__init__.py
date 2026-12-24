@@ -1,3 +1,3 @@
 """Shared yont.io application core."""
 
-CORE_VERSION = "0.1.2"
+CORE_VERSION = "0.1.3"

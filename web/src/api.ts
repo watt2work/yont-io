@@ -114,6 +114,7 @@ export async function request<T>(path: string, method = 'GET', data?: unknown, s
   if (!account && moduleId) headers['X-YONT-IO-Module']=moduleId
   const response = await fetch(url, {
     method, signal, credentials: 'same-origin',
+    cache: path.startsWith('/assets?') ? 'no-store' : 'default',
     headers,
     body: data === undefined ? undefined : JSON.stringify(data),
   })

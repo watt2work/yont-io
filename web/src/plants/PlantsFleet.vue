@@ -4,7 +4,7 @@ import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue'
 import { ArrowUpRight, Box, Layers3, X } from 'lucide-vue-next'
 import { number } from '../api'
 import { useLoad } from '../context'
-import { generationUnits, isStorage, readCatalog, readUnitPower, technologyColor, technologyName, usable } from '../fleetMap'
+import { generationUnits, isStorage, useFleetCatalog, readUnitPower, technologyColor, technologyName, usable } from '../fleetMap'
 import { t } from '../i18n'
 import { local, settingsKey } from '../landing'
 import type { FleetColumn } from '../fleetColumns'
@@ -19,7 +19,7 @@ const clock = ref(Date.now())
 const settings = inject(settingsKey)!
 const columns = computed(() => settings.fleetColumns.value.filter(column => column.visible))
 const showPower = computed(() => columns.value.some(column => column.field === 'now'))
-const catalogs = useLoad(signal => Promise.all(props.sites.map(site => readCatalog(site.id, signal))))
+const catalogs = useFleetCatalog(() => props.sites.map(site => site.id))
 const inventory = computed(() => props.sites.map(site => {
   const catalog = catalogs.data.value?.find(entry => entry.id === site.id)
   const assets = catalog?.assets || []
