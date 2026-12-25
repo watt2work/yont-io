@@ -131,6 +131,12 @@ def site_principal(central,request=None):
                  None if central.equipment_ids is None else sorted(central.equipment_ids)),
             )
             row = db.execute("SELECT * FROM sw_user WHERE subject=%s", (central.subject,)).fetchone()
+        elif not row["local_override"] and set(row["roles"]) != central.roles:
+            # The copy follows the central grants until a site administrator edits it.
+            row = db.execute(
+                "UPDATE sw_user SET roles=%s WHERE subject=%s AND NOT local_override RETURNING *",
+                (sorted(central.roles), central.subject),
+            ).fetchone() or row
         from .admin_access import site_roles
         row = site_roles(db, row, site)
         principal=intersect_site(central,row)
@@ -176,7 +182,7 @@ def get_source_principal(request: Request):
     if not settings.proxy_token or not secrets.compare_digest(guard.encode(), settings.proxy_token.encode()):
         raise HTTPException(401, "Doğrulanmış kaynak bağlantısı gerekli.")
     cn = request.headers.get("X-YONT-IO-Client-CN", "")
-    with connect() as db:
+    with connect(lane="ingest") as db:
         row = db.execute("SELECT site_id,source_id FROM sw_source WHERE cn=%s AND active", (cn,)).fetchone()
     if not row:
         raise HTTPException(403, "Kaynak izni gerekli.")

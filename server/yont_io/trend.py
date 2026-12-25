@@ -20,6 +20,7 @@ from pydantic import (
 from .artifacts import checked
 from .auth import Principal, get_principal
 from .db import connect
+from .ratelimit import write_limit
 from .workspace import allowed_asset, at_site
 
 router = APIRouter(prefix="/trend")
@@ -224,12 +225,15 @@ def visible_item(db, row, site, equipment, user):
     return row
 
 
+MAX_ITEMS = 200
+
+
 @router.get("/items")
 def items(site_id: str, equipment_id: str, user: User):
     with connect() as db:
         allowed_asset(db, user, at_site(user, site_id), equipment_id)
         rows = db.execute(
-            f"SELECT {RETURN} FROM sw_trend_item WHERE {SCOPE} AND (owner=%s OR shared) ORDER BY updated_at DESC,id",
+            f"SELECT {RETURN} FROM sw_trend_item WHERE {SCOPE} AND (owner=%s OR shared) ORDER BY updated_at DESC,id LIMIT 500",
             (site_id, equipment_id, user.subject),
         ).fetchall()
         return {
@@ -239,8 +243,15 @@ def items(site_id: str, equipment_id: str, user: User):
 
 @router.post("/items", status_code=201)
 def create(item: WorkItem, site_id: str, equipment_id: str, user: User):
+    write_limit(user)
     with connect() as db:
         allowed_asset(db, user, at_site(user, site_id), equipment_id)
+        kept = db.execute(
+            f"SELECT count(*) AS n FROM sw_trend_item WHERE {SCOPE} AND owner=%s",
+            (site_id, equipment_id, user.subject),
+        ).fetchone()["n"]
+        if kept >= MAX_ITEMS:
+            raise HTTPException(409, "Bu ekipmanda en fazla 200 kayıt saklayabilirsiniz.")
         row = db.execute(
             f"""INSERT INTO sw_trend_item(site_id,equipment_id,owner,name,shared,payload)
             VALUES(%s,%s,%s,%s,%s,%s) RETURNING {RETURN}""",

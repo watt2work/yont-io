@@ -5,6 +5,7 @@ import psycopg
 from psycopg.rows import dict_row
 from yont_io import login
 from yont_io.config import settings
+from yont_io.ratelimit import network
 
 START = "/api/v1/session/email/start"
 VERIFY = "/api/v1/session/email/verify"
@@ -155,6 +156,21 @@ def test_thirty_requests_an_hour_per_address_of_the_client(methods):
         assert c.post(START, json={"email": f"u{n}@example.test"}).status_code == 202
     assert c.post(START, json={"email": "late@example.test"}).status_code == 429
     assert c.post(VERIFY, json={"email": "late@example.test", "code": "123456"}).status_code == 429
+
+
+def test_new_addresses_share_a_ceiling_that_accounts_do_not(methods, mailbox, make_user, monkeypatch):
+    monkeypatch.setattr("yont_io.login.NEW_ADDRESS_HOURLY", 2)
+    make_user("member@example.test")
+    for name in ("one", "two", "three", "member"):
+        answer = methods.post("/api/v1/session/email/start", json={"email": name + "@example.test"})
+        assert (answer.status_code, answer.json()["status"]) == (202, "sent")
+    assert [len(mailbox.to(name + "@example.test")) for name in ("one", "two", "three", "member")] == [1, 1, 0, 1]
+
+
+def test_one_ipv6_network_is_one_caller():
+    assert network("2001:db8:1:2:3::4") == network("2001:db8:1:2:ffff::1") != network("2001:db8:1:3::1")
+    assert network("192.0.2.7") == "192.0.2.7" and network("unknown") == "unknown"
+    assert network("::ffff:192.0.2.7") == "192.0.2.7" != network("::ffff:192.0.2.8")
 
 
 def test_the_client_ip_comes_from_cloudflare_only_when_trusted(methods, monkeypatch):

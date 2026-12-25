@@ -36,10 +36,6 @@ export const plantInspectionPoints: Inspection = {
   draft: {target:[1.8,-1.62,0],camera:[3.4,2.9,7.4],spread:[0,-1.65,0],channel:'tailwater_level'},
 }
 
-export const machineTags: Partial<Record<Channel, [number,number,number]>> = {
-  active_power: [1,5.95,.65], bearing_temperature: [.62,3.8,.25], guide_vane_position: [.7,1.4,1.35],
-  turbine_flow: [-5.3,1.25,0], penstock_pressure: [-3.45,1.85,0], tailwater_level: [4.4,-2.1,.1],
-}
 export const plantMachineTags: Partial<Record<Channel, [number,number,number]>> = {
   active_power: [1.3,5.95,.95], bearing_temperature: [.62,3.8,.25], guide_vane_position: [.7,1.4,1.35],
   turbine_flow: [-5.7,1.31,3.4], penstock_pressure: [-2.4,2.71,3.4], tailwater_level: [4.4,-2.1,.1],

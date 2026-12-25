@@ -22,16 +22,3 @@ export const efc = (dischargedMWh: number, nameplateMWh: number) => (nameplateMW
 
 /** Hours to empty or fill at a constant power. */
 export const hoursAt = (energyMWh: number, powerMW: number) => (powerMW ? energyMWh / Math.abs(powerMW) : Number.POSITIVE_INFINITY)
-
-/**
- * A simple life estimate: cycle ageing from the rated cycle count plus calendar ageing, both linear to end of life.
- * Real ageing depends on temperature, depth and rate; this is a first estimate, not a warranty figure.
- */
-export function lifeYears(cell: CellModel, cyclesPerDay: number, calendarYears = 20) {
-  const cycleYears = cyclesPerDay > 0 ? cell.cycles / (cyclesPerDay * 365) : Number.POSITIVE_INFINITY
-  return 1 / (1 / cycleYears + 1 / calendarYears)
-}
-
-/** Capacity left after some years, falling linearly from 100 % to the end-of-life level. */
-export const capacityAfter = (years: number, life: number, endOfLifePct = 70) =>
-  Math.max(endOfLifePct, 100 - ((100 - endOfLifePct) * years) / life)

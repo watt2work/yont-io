@@ -51,7 +51,7 @@ from .db import connect, start_pools, stop_pools
 from .domain import initialize as initialize_domain
 from .domain.api import router as domain_router
 from .install import initialize_install
-from .observability import RequestContext, configure_logging
+from .observability import BodyLimit, RequestContext, configure_logging
 
 
 @asynccontextmanager
@@ -123,6 +123,7 @@ async def origins(request: Request, call_next):
     return response
 
 
+app.add_middleware(BodyLimit)
 app.add_middleware(RequestContext)  # added last = outermost: every response, even a 403 from above, is logged
 
 if settings.identity_url:
@@ -245,7 +246,7 @@ def web(path: str, request: Request):
             {"detail": "Content withdrawn for source review. İçerik kaynak incelemesi için yayından çekildi."},
             status_code=410, headers={"Cache-Control": "no-store"},
         )
-    if path.startswith("scenes/"):
+    if route.startswith("scenes/"):
         if settings.platform_sites:
             raise HTTPException(404)
         principal = auth.get_principal(request)
@@ -263,7 +264,7 @@ def web(path: str, request: Request):
         return FileResponse(
             resource,
             media_type="image/webp" if resource.suffix.lower() == ".webp" else None,
-            headers={"Cache-Control": "private, no-store"} if path.startswith("scenes/") else {},
+            headers={"Cache-Control": "private, no-store"} if route.startswith("scenes/") else {},
         )
     index = base / "index.html"
     if "." in Path(path).name or not index.is_file():

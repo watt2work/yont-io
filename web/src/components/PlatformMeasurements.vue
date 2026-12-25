@@ -23,7 +23,7 @@ const groups = useLoad(async abort => {
 })
 function refresh() { if (catalog.error.value) catalog.refresh(); else groups.refresh() }
 let poll: number
-onMounted(() => { poll = window.setInterval(groups.refresh, 15000) })
+onMounted(() => { poll = window.setInterval(() => { if (!document.hidden) groups.refresh() }, 15000) })
 onBeforeUnmount(() => window.clearInterval(poll))
 </script>
 <template>

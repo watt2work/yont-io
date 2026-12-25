@@ -27,6 +27,7 @@ export type AppLink = {
 }
 
 export function usePlatformSites() {
+  let current: PlatformSite[] = []
   const directory = useLoad(async signal => {
     const catalog = identity.value?.site_catalog ?? {}
     const sites = await Promise.all(Object.entries(catalog).map(async ([id, name]): Promise<PlatformSite | undefined> => {
@@ -42,7 +43,10 @@ export function usePlatformSites() {
         return { id, name, modules: [], roles: [], error: describeError(error) }
       }
     }))
-    return sites.filter((site): site is PlatformSite => Boolean(site))
+    const next = sites.filter((site): site is PlatformSite => Boolean(site))
+    // An unchanged directory keeps its identity: a new array makes every page that reads it load again.
+    if (JSON.stringify(next) !== JSON.stringify(current)) current = next
+    return current
   })
   // A grant or a module installation can change in a different browser session.
   const recheck = () => { if (identity.value?.site_catalog && !document.hidden) directory.refresh() }

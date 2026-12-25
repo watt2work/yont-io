@@ -474,8 +474,8 @@ def test_newest_page_does_not_pair_every_sample_with_every_name(databases, monke
     plans = []
 
     @contextmanager
-    def explained(url):
-        with connect(url) as db:
+    def explained(**options):
+        with connect(primary) as db:
 
             class Recorder:
                 def execute(self, query, params=None):

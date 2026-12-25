@@ -21,9 +21,6 @@ export function robustScores(values: readonly number[]) {
   const mad = median(values.map((v) => Math.abs(v - m))) * 1.4826
   return values.map((v) => (mad > 1e-9 ? (v - m) / mad : 0))
 }
-/** Indexes whose robust score is beyond the limit (3.5 is the usual choice). */
-export const robustOutliers = (values: readonly number[], limit = 3.5) =>
-  robustScores(values).flatMap((score, i) => (Math.abs(score) > limit ? [i] : []))
 
 /**
  * Field data from a CSV text: time (seconds from the start, or hh:mm), power MW (positive discharge), state of charge

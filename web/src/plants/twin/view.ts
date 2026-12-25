@@ -177,4 +177,3 @@ export function useTwinView<S extends TwinStage>(host: Ref<HTMLElement | undefin
   })
   return { camera, ready, frameBox, frameKeep, place, project, repaint, shadows: repaint, wake, stage: () => stage, controls: () => controls }
 }
-export type TwinView<S extends TwinStage> = ReturnType<typeof useTwinView<S>>

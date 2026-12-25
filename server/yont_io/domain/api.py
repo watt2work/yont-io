@@ -13,6 +13,7 @@ from yont_io.auth import (
     require_site,
 )
 from yont_io.config import settings
+from yont_io.db import connect
 
 from .actions import DomainError, request_action
 from .batch import ingest_batch
@@ -20,7 +21,6 @@ from .condition_api import router as condition_router
 from .dictionary import SENSOR_AT, dictionary_at, save_sensor, save_signal
 from .historian import of_series
 from .sources import reconcile
-from .store import connect
 
 router = APIRouter()
 user_session = Depends(get_principal)
@@ -64,7 +64,7 @@ def series(q: SeriesQuery, p=user_session):
         where += f""" AND NOT m.withdrawn AND NOT EXISTS (SELECT 1 FROM historian_ledger newer WHERE
             (newer.name_id,newer.seq)=(m.name_id,m.seq) AND newer.revision>m.revision AND newer.revision>1
             AND newer.{known} OFFSET 0)"""
-    with connect(settings.database_url) as db:
+    with connect(lane="history") as db:
         latest_page = q.order == "desc" or (q.start is None and q.end is None)
         time_order = "DESC" if latest_page else "ASC"
         # OFFSET 0 keeps the name and the receipt a lookup by key for each row of the page. The planner expects a
@@ -108,7 +108,7 @@ def series(q: SeriesQuery, p=user_session):
 @router.get("/events")
 def events(site_id: str, equipment_id: str | None = None, p=user_session):
     require_site(p, site_id)
-    with connect(settings.database_url) as db:
+    with connect(lane="history") as db:
         if equipment_id:
             require_asset(p, site_id, equipment_id)
             rows = db.execute(
@@ -141,7 +141,7 @@ def act(alarm_id: UUID, request: HumanAction, p=user_session):
         ("maintenance", "admin") if request.action == "close_case" else ("operator", "maintenance", "admin")
     )
     require_role(p, *roles)
-    with connect(settings.database_url) as db:
+    with connect() as db:
         match = db.execute(
             "SELECT equipment_id FROM alarms WHERE site_id=%s AND alarm_id=%s", (request.site_id, alarm_id)
         ).fetchone()
@@ -175,7 +175,7 @@ def get_stream(db, site_id, stream_id):
 @router.get("/events/streams/{stream_id}/checkpoint")
 def checkpoint(stream_id: str, site_id: str, p=user_session):
     require_asset(p, site_id, stream_id)
-    with connect(settings.database_url) as db:
+    with connect(lane="history") as db:
         return get_stream(db, site_id, stream_id)
 
 
@@ -190,7 +190,7 @@ def changes(
     p=user_session,
 ):
     require_asset(p, site_id, stream_id)
-    with connect(settings.database_url) as db:
+    with connect(lane="history") as db:
         db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
         stream = get_stream(db, site_id, stream_id)
         if stream["generation"] != generation or through > stream["seq"] or after > through:
@@ -208,7 +208,7 @@ def changes(
 @router.get("/events/streams/{stream_id}/snapshot")
 def snapshot(stream_id: str, site_id: str, p=user_session):
     require_asset(p, site_id, stream_id)
-    with connect(settings.database_url) as db:
+    with connect(lane="history") as db:
         db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
         stream = get_stream(db, site_id, stream_id)
         alarms = db.execute(
@@ -261,7 +261,7 @@ def ingest_measurements(payload: dict, source_principal=source_session):
             raise HTTPException(422, str(exc)) from exc
         if checked.site_id != source_principal.site_id or checked.source != source_principal.source_id:
             raise HTTPException(403, "Certificate binding differs from measurement")
-    with connect(settings.database_url) as db:
+    with connect(lane="ingest") as db:
         authorize_source_write(db, source_principal, {record["equipment_id"] for record in records})
         # HTTP recovery stays quiet. The isolated fleet simulator also uses this transport
         # for its current tick and explicitly separates that tick from catch-up batches.
@@ -276,7 +276,7 @@ def reconcile_manifest(q: SnapshotManifest, sp=source_session):
         raise HTTPException(403, "Certificate binding differs from source snapshot")
     if q.start >= q.end:
         raise HTTPException(422, "Invalid snapshot interval")
-    with connect(settings.database_url) as db:
+    with connect(lane="ingest") as db:
         authorize_source_write(db, sp)
         return reconcile(
             db, q.site_id, q.source, q.epoch, q.start, q.end, q.expected_count, q.expected_digest
@@ -289,7 +289,7 @@ def source_quality(site_id: str, p=user_session):
     require_role(p, "fde", "admin")
     if p.equipment_ids is not None:
         raise HTTPException(403, "Site-wide source inspection requires all-equipment access")
-    with connect(settings.database_url) as db:
+    with connect(lane="history") as db:
         sources = db.execute(
             """SELECT source,epoch,count(*) AS records,max(received_at) AS last_received
             FROM historian_ledger l JOIN historian_names n ON n.id=l.name_id
@@ -318,7 +318,7 @@ def dictionary(
     p=user_session,
 ):
     require_asset(p, site_id, equipment_id)
-    with connect(settings.database_url) as db:
+    with connect(lane="history") as db:
         return dictionary_at(db, site_id, equipment_id, at, known_at)
 
 
@@ -347,7 +347,7 @@ def record_calibration(q: Calibration, p=user_session):
     if q.valid_until is not None and q.valid_until <= q.valid_from:
         raise HTTPException(422, "Invalid validity interval")
     try:
-        with connect(settings.database_url) as db:
+        with connect() as db:
             return save_sensor(
                 db,
                 q.site_id,
@@ -395,7 +395,7 @@ def record_signal(q: SignalDefinition, p=user_session):
     if (q.kind == "derived") != (q.derivation is not None) or (q.kind == "state") != (q.states is not None):
         raise HTTPException(422, "Derived signals need a derivation and state signals need state codes")
     try:
-        with connect(settings.database_url) as db:
+        with connect() as db:
             return save_signal(db, q.site_id, q.equipment_id, q.signal, q.revision, q.model_dump(), p.subject)
     except ValueError as exc:
         raise HTTPException(409, str(exc)) from exc
@@ -419,7 +419,7 @@ def calculate_kpis(q: KpiQuery, p=user_session):
     duration = (q.end - q.start).total_seconds()
     if not 0 < duration <= 86400:
         raise HTTPException(422, "Select an interval of at most 24 hours")
-    with connect(settings.database_url) as db:
+    with connect(lane="history") as db:
         defs = {
             k["kpi_id"]: k for k in dictionary_at(db, q.site_id, q.equipment_id, q.start, q.known_at)["kpis"]
         }
@@ -520,7 +520,7 @@ def upload_wave(payload: WaveUpload, sp=source_session):
             raise ValueError("Wave length or SHA-256 mismatch")
     except (ValueError, binascii.Error) as exc:
         raise HTTPException(422, str(exc)) from exc
-    with connect(settings.database_url) as db:
+    with connect(lane="ingest") as db:
         authorize_source_write(db, sp, [payload.equipment_id])
         try:
             return ingest_wave(db, payload, data)

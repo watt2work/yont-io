@@ -59,3 +59,18 @@ def test_journal_connections_stay_outside_the_pool(installation, checkouts):
     with database.connect(settings.journal_url) as db:
         db.execute("SELECT 1")
     assert threading.get_ident() not in {thread for _, thread in checkouts}
+
+
+def test_history_queries_leave_connections_for_sign_in_and_measurements(installation):
+    with database.connect(lane="history") as history, database.connect(lane="ingest") as ingest, database.connect() as app:
+        assert len({history.info.backend_pid, ingest.info.backend_pid, app.info.backend_pid}) == 3
+        assert history.execute("SHOW statement_timeout").fetchone()["statement_timeout"] == "30s"
+        assert ingest.execute("SHOW statement_timeout").fetchone()["statement_timeout"] == "0"
+
+
+def test_a_usage_report_returns_its_connection_with_the_default_isolation(installation):
+    from yont_io.usage import read_usage
+
+    read_usage(settings.site_id)
+    with database.connect() as db:
+        assert db.execute("SHOW transaction_isolation").fetchone()["transaction_isolation"] == "read committed"

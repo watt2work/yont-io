@@ -169,6 +169,3 @@ export function addService(book: RecordBook, plant: Plant, place: UnitPlace, ent
   return { book: next, plant: nextPlant }
 }
 const stripMade = ({ serial, batch, revision }: UnitIdentity): UnitIdentity => ({ serial, batch, revision })
-
-/** The service history of one unit, newest first. */
-export const historyOf = (book: RecordBook, unit: string) => book.service.filter((entry) => entry.unit === unit).sort((a, b) => b.at.localeCompare(a.at))

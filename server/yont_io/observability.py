@@ -16,8 +16,9 @@ from datetime import datetime, timezone
 from uuid import uuid4
 
 import psycopg
-from psycopg_pool import PoolTimeout
+from psycopg_pool import PoolTimeout, TooManyRequests
 from starlette.requests import Request
+from starlette.responses import JSONResponse
 
 request_id_var = contextvars.ContextVar("yont_io_request_id", default=None)
 REQUEST_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{7,63}$")
@@ -43,11 +44,52 @@ def mask(text):
 
 
 def public_error(exc):
-    if isinstance(exc, PoolTimeout):
+    if isinstance(exc, (PoolTimeout, TooManyRequests)):
         return 503, "Veritabanı bağlantısı zamanında alınamadı."
+    if isinstance(exc, psycopg.errors.QueryCanceled):
+        return 503, "Sorgu zaman sınırını aştı. Daha kısa bir aralık seçin."
     if isinstance(exc, psycopg.DatabaseError):
         return 500, "Veritabanı işlemi tamamlanamadı."
     return 500, "Beklenmeyen sunucu hatası."
+
+
+class BodyLimit:
+    """ASGI middleware: refuse a request body above its limit before anything parses it.
+
+    A body without a declared length is cut off at the limit, which the framework reports as an unreadable body.
+    """
+
+    DEFAULT = 2 * 1024 * 1024
+    LIMITS = (
+        ("/api/v1/session", 256 * 1024),
+        ("/api/v1/santralpilot", 256 * 1024),
+        ("/api/v1/explorer/tags/import", 8 * 1024 * 1024),
+        ("/api/v1/explorer/alarms/import", 8 * 1024 * 1024),
+        ("/api/v1/feedback/blobs/", 16 * 1024 * 1024),  # reads its stream with the same limit
+    )
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+        limit = next((size for prefix, size in self.LIMITS if scope["path"].startswith(prefix)), self.DEFAULT)
+        length = next((value for key, value in scope["headers"] if key == b"content-length"), b"0")
+        if not length.isdigit() or len(length) > 12 or int(length) > limit:
+            response = JSONResponse({"detail": "İstek çok büyük."}, 413, {"Connection": "close"})
+            return await response(scope, receive, send)
+        received = 0
+
+        async def limited():
+            nonlocal received
+            message = await receive()
+            received += len(message.get("body", b""))
+            if received > limit:
+                raise ValueError("Request body above its limit")
+            return message
+
+        await self.app(scope, limited, send)
 
 
 class JsonFormatter(logging.Formatter):

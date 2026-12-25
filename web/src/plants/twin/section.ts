@@ -51,4 +51,3 @@ export function machineSection(centre = new Vector3(), plain = true) {
     dispose() { steel.dispose(); concrete.dispose() },
   }
 }
-export type MachineSection = ReturnType<typeof machineSection>

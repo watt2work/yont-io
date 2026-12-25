@@ -1,5 +1,7 @@
 """Postgres based rate limits and per-user quotas (one `sw_rate_hit` row per counted request)."""
 
+import ipaddress
+
 from fastapi import HTTPException
 
 from .config import settings
@@ -43,6 +45,16 @@ def hit(bucket, key, limit, window):
             ).fetchone()["s"]
             raise Limited(wait)
         db.execute("INSERT INTO sw_rate_hit(bucket,key) VALUES (%s,%s)", (bucket, key))
+
+
+def network(address):
+    """The rate key of a caller. One IPv6 customer holds a whole /64, so its addresses count together."""
+    try:
+        ip = ipaddress.ip_address(address)
+    except ValueError:
+        return address
+    ip = getattr(ip, "ipv4_mapped", None) or ip
+    return str(ipaddress.ip_network((ip, 64), strict=False) if ip.version == 6 else ip)
 
 
 def enforce(bucket, key, limit, window, message):

@@ -2,6 +2,7 @@
 
 import hashlib
 import hmac
+import logging
 import secrets
 from datetime import datetime, timezone
 from urllib.parse import quote, urlsplit
@@ -19,11 +20,13 @@ from . import mailer
 from .auth import client_ip, open_session, principal_for_token, session_body, set_session_cookie
 from .config import settings
 from .db import connect
-from .ratelimit import DAY, HOUR, Limited, hit
+from .ratelimit import DAY, HOUR, Limited, hit, network
 
 router = APIRouter(prefix="/session")
 CODE_TTL = 600
+log = logging.getLogger("yont_io.login")
 MAX_ATTEMPTS = 5
+NEW_ADDRESS_HOURLY = 60
 INVALID = "Kod geçersiz veya süresi doldu."
 GOOGLE_ISSUERS = {"https://accounts.google.com", "accounts.google.com"}
 EMAIL_PATTERN = r"^[^@\s]{1,64}@[^@\s]+\.[^@\s]+$"
@@ -87,14 +90,23 @@ def email_start(body: Start, request: Request, tasks: BackgroundTasks):
     address, ip = normalize(body.email), client_ip(request)
     key = email_key(address)
     try:
-        hit("login-ip", ip, 30, HOUR)
+        hit("login-ip", network(ip), 30, HOUR)
         hit("email-hour", key, 5, HOUR)
         hit("email-day", key, 20, DAY)
     except Limited as error:
         return limited(error)
-    code = f"{secrets.randbelow(10**6):06d}"
+    sent = {"status": "sent", "resend_after": 60}
     with connect() as db:
         user = db.execute("SELECT subject,active FROM sw_user WHERE email=%s", (address,)).fetchone()
+    if not user:
+        # One ceiling for all addresses without an account. Existing accounts always receive their code.
+        try:
+            hit("login-new", "all", NEW_ADDRESS_HOURLY, HOUR)
+        except Limited:
+            log.warning("Sign-in codes for new addresses reached their hourly ceiling")
+            return sent
+    code = f"{secrets.randbelow(10**6):06d}"
+    with connect() as db:
         if user and not user["active"]:
             # Same answer as for everybody else, but no code exists for a disabled account.
             audit(db, user["subject"], "login_failed", "email", address, ip, reason="disabled")
@@ -107,7 +119,7 @@ def email_start(body: Start, request: Request, tasks: BackgroundTasks):
             )
             audit(db, user["subject"] if user else "anonymous", "login_code_sent", "email", address, ip)
             tasks.add_task(mailer.send_login_code, address, code)
-    return {"status": "sent", "resend_after": 60}
+    return sent
 
 
 def find_or_create_user(db, address, display_name=None):
@@ -155,7 +167,7 @@ def email_verify(body: Verify, request: Request):
     require_method("email")
     address, ip = normalize(body.email), client_ip(request)
     try:
-        hit("login-ip", ip, 30, HOUR)
+        hit("login-ip", network(ip), 30, HOUR)
     except Limited as error:
         return limited(error)
     key, token = email_key(address), None
