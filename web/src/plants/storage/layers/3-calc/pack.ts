@@ -130,7 +130,6 @@ export function packParams(plant: Plant, blockCount: number, faults: readonly Fa
   }
   return { blocks, racks, modules, cells, perRack, n, capF, resF, extraW, socLoss, coolOf, runCoolOf, hvacOff, pcsSinkFactor, soh }
 }
-export type PackParams = ReturnType<typeof packParams>
 
 function buildPack(inputs: PackInputs, plantSoc: number) {
   const { plant } = inputs

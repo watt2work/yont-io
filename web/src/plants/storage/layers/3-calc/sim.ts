@@ -12,7 +12,6 @@ import { stillAirC, sunAt, supplyTarget, zoneTemps } from './thermal'
 
 /** Where the power request comes from: the scenario slider, a daily schedule, or frequency support. */
 export type ProfileKind = 'manual' | 'daily' | 'frequency'
-export const PROFILE_KINDS: ProfileKind[] = ['manual', 'daily', 'frequency']
 
 // A typical day for a storage plant beside solar: a small morning peak, charging at midday, the evening peak.
 // Share of plant power by hour of day, positive discharge, with ten-minute ramps.

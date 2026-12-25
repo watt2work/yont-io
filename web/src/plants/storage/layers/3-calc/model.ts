@@ -75,12 +75,6 @@ export function lookup(table: readonly (readonly [number, number])[], x: number)
 
 export const ocvAt = (p: CellParams, soc: number) => lookup(p.b.ocv, soc)
 
-/** Charge level whose open-circuit voltage is this, for starting from a rested reading. Ambiguous on a flat plateau. */
-export function socAtOcv(p: CellParams, volts: number) {
-  const table = p.b.ocv.map(([soc, v]) => [v, soc] as [number, number])
-  return lookup(table, volts)
-}
-
 /** Resistance multiplier: higher in the cold (Arrhenius) and near empty or full. */
 export function resistanceFactor(p: CellParams, soc: number, tempC: number) {
   const thermal = Math.exp((p.b.activationJmol / GAS) * (1 / (tempC + KELVIN) - 1 / (25 + KELVIN)))

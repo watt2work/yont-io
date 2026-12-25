@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { t } from '../i18n'
-import { computed, onBeforeUnmount, onMounted } from 'vue'
+import { computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { assetList, number, request, utc, type Alarm } from '../api'
+import { assetList, number, request, utc } from '../api'
 import { useLoad } from '../context'
 import { accountName, assetName, roleLabel, artifactStatus, feedbackStatus, signalLabel, usageModuleLabel } from '../navigation'
 import type { AdminUsage } from '../adminOverview'
@@ -32,12 +32,6 @@ const listing = useLoad(async (signal): Promise<() => Listing> => {
             : asset.signals?.filter((s): s is string => typeof s === 'string').map(signalLabel).join(', ') || '—'] })),
         empty: 'Erişilebilir ekipman yok.',
       })
-    }
-    case 'events': {
-      const { events } = await get<{ events: Alarm[] }>('/events')
-      return () => ({ columns: ['Alarm', 'Ekipman', 'Durum', 'Açılış (UTC)'], empty: 'Alarm kaydı yok.',
-        rows: events.map(a => ({ id: a.alarm_id, query: { equipment: a.equipment_id, alarm: a.alarm_id },
-          cells: [signalLabel(a.signal), a.equipment_id, a.state === 'open' ? t('Açık') : 'Normal', utc(a.opened_at)] })) })
     }
     case 'artifacts': {
       const { artifacts } = await get<{ artifacts: { id: string; title: string; version: string; status: string }[] }>('/artifacts')
@@ -79,9 +73,6 @@ const listing = useLoad(async (signal): Promise<() => Listing> => {
 })
 // Format the current snapshot on render so switching language preserves the loaded data.
 const table = computed(() => listing.data.value?.())
-let poll: number | undefined
-onMounted(() => { if (props.moduleId === 'events') poll = window.setInterval(listing.refresh, 10000) })
-onBeforeUnmount(() => window.clearInterval(poll))
 </script>
 <template>
   <p v-if="listing.error.value" class="notice error" role="alert">{{ t(listing.error.value) }} <button type="button" class="subtle" @click="listing.refresh">{{ t('Yeniden dene') }}</button></p>

@@ -33,7 +33,7 @@ def test_worker_stderr_is_not_exposed(monkeypatch, tmp_path):
     )
 
     @contextmanager
-    def database(*args):
+    def database(*args, **options):
         yield object()
 
     monkeypatch.setattr(condition_api, "require_asset", lambda *a: None)

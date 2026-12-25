@@ -2,6 +2,7 @@
 
 import csv
 import io
+import tempfile
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal
 from uuid import UUID
@@ -176,7 +177,7 @@ def listing(q: Page, p: User):
     counts = ",".join(
         f"count(*) FILTER (WHERE {sql}) AS {key}" for key, sql in CATEGORIES.items() if key != "all"
     )
-    with connect() as db:
+    with connect(lane="history") as db:
         db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
         rows = db.execute(
             SOURCE + " SELECT " + columns + tail + ORDER + " LIMIT %(fetch_limit)s",
@@ -195,7 +196,7 @@ def summary(q: Pivot, p: User):
     params = params_for(p, q)
     # Both dimensions are validated enum values, never user SQL.
     col = q.column or "NULL"
-    with connect() as db:
+    with connect(lane="history") as db:
         groups = db.execute(
             SOURCE
             + f" SELECT {q.row}::text AS row,{col}::text AS col,count(*) AS count"
@@ -240,7 +241,7 @@ def mark(alarm_id: UUID, q: Mark, p: User):
 
 @router.get("/{alarm_id}/analysis")
 def analysis(alarm_id: UUID, p: User):
-    with connect() as db:
+    with connect(lane="history") as db:
         a = target(db, p, alarm_id)
         previous = db.execute(
             """SELECT count(*) AS count,max(opened_at) AS last FROM explorer_events
@@ -280,7 +281,7 @@ HistoryPeriod = Literal["all", "24h", "7d", "30d", "open"]
 @router.get("/{alarm_id}/history")
 def history(alarm_id: UUID, p: User):
     now = datetime.now(UTC)
-    with connect() as db:
+    with connect(lane="history") as db:
         db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ")
         a = target(db, p, alarm_id)
         totals = db.execute(
@@ -314,7 +315,7 @@ def intervals(
 ):
     now = min(as_of, datetime.now(UTC))
     clause, params = history_filter(period, now)
-    with connect() as db:
+    with connect(lane="history") as db:
         a = target(db, p, alarm_id)
         activity(db, p, "history_period", period, alarm_id, a["equipment_id"])
         rows = db.execute(
@@ -342,7 +343,7 @@ class Pulse(BaseModel):
 @router.post("/pulse")
 def pulse(q: Pulse, p: User):
     params = params_for(p, Filters(equipment=q.equipment))
-    with connect() as db:
+    with connect(lane="history") as db:
         db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
         streams = db.execute(
             "SELECT equipment_id,generation,seq FROM streams WHERE " + SCOPE, params
@@ -400,18 +401,25 @@ def csv_lines(db, filters, params):
             yield write_csv_line(writer, buf, [row[key] for key in FIELDS])
 
 
+EXPORT_ROWS = 50_000
+
+
 @router.post("/export")
 def export(q: Window, p: User):
     params = params_for(p, q)
     with connect() as db:
         activity(db, p, "export", q.model_dump_json(exclude_none=True), unit=q.equipment or None)
 
-    def stream():
-        with connect() as db:
-            yield from csv_lines(db, q, params)
-
+    # The connection goes back before a slow client starts to read.
+    body = tempfile.SpooledTemporaryFile(1024 * 1024, "w+", encoding="utf-8", newline="")
+    with connect(lane="history") as db:
+        for count, line in enumerate(csv_lines(db, q, params)):
+            if count > EXPORT_ROWS:
+                raise HTTPException(422, "Dışa aktarma 50.000 satırı aşıyor. Daha kısa bir aralık seçin.")
+            body.write(line)
+    body.seek(0)
     return StreamingResponse(
-        stream(), media_type="text/csv", headers={"Content-Disposition": 'attachment; filename="events.csv"'}
+        iter(lambda: body.read(65536), ""), media_type="text/csv", headers={"Content-Disposition": 'attachment; filename="events.csv"'}
     )
 
 

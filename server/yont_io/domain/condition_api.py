@@ -8,10 +8,11 @@ from pydantic import AwareDatetime, BaseModel, Field
 
 from yont_io.auth import get_principal, require_asset, require_role
 from yont_io.config import settings
+from yont_io.db import connect
 
 from . import conditioning as conditions
 from .conditioning import WorkerUnavailable
-from .store import connect, lock_stream
+from .store import lock_stream
 
 log = logging.getLogger(__name__)
 router = APIRouter(prefix="/condition")
@@ -55,7 +56,7 @@ def write(p, q, roles, operation, serialize=True):
     require_asset(p, q.site_id, q.equipment_id)
     require_role(p, *roles)
     try:
-        with connect(settings.database_url) as db:
+        with connect(lane="history") as db:
             if serialize:
                 lock_stream(db, q.site_id, q.equipment_id)
             return operation(db)
@@ -71,7 +72,7 @@ def write(p, q, roles, operation, serialize=True):
 def overview(site_id: str, equipment_id: str, p=session):
     require_asset(p, site_id, equipment_id)
     key = (site_id, equipment_id)
-    with connect(settings.database_url) as db:
+    with connect(lane="history") as db:
 
         def fetch(select):
             return db.execute(select, key).fetchall()
@@ -210,7 +211,7 @@ def wave_plot(
     theme: Literal["light", "dark"] = "dark", language: Literal["en", "tr"] = "en",
 ):
     require_asset(p, site_id, equipment_id)
-    with connect(settings.database_url) as db:
+    with connect(lane="history") as db:
         wave = db.execute(
             "SELECT * FROM condition_waves WHERE site_id=%s AND equipment_id=%s AND wave_id=%s",
             (site_id, equipment_id, wave_id),
@@ -251,7 +252,7 @@ def wave_plot(
 @router.get("/features/{fid}")
 def feature(fid: UUID, site_id: str, equipment_id: str, p=session):
     require_asset(p, site_id, equipment_id)
-    with connect(settings.database_url) as db:
+    with connect(lane="history") as db:
         record = db.execute(
             "SELECT * FROM condition_features WHERE site_id=%s AND equipment_id=%s AND feature_id=%s",
             (site_id, equipment_id, fid),

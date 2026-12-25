@@ -149,7 +149,6 @@ export function datePreset(id: string, now = new Date()) {
   const start = id === 'yesterday' ? day - days : day - (id === '7d' ? 6 : id === '30d' ? 29 : 0) * days
   return [localInput(start), localInput(end)]
 }
-export const idsFromQuery = (value: unknown) => [...new Set(queryList(value))].slice(0, 64)
 export function readPref<T>(key: string, fallback: T): T {
   try {
     const value = localStorage.getItem(key)

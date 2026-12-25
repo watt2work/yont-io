@@ -59,4 +59,16 @@ const router = createRouter({
   },
 })
 router.beforeEach(deepConsoleGuard)
+// A tab that was open during a release asks for page chunks that no longer exist. Load the page from the new
+// release, at most once a minute in case the chunk is missing for another reason.
+const RELOADED = 'yont-io.reloaded'
+let target = ''
+router.beforeEach(to => { target = to.fullPath })
+window.addEventListener('vite:preloadError', () => {
+  if (Date.now() - Number(sessionStorage.getItem(RELOADED)) < 60000) return
+  sessionStorage.setItem(RELOADED, String(Date.now()))
+  const { pathname, search, hash } = window.location
+  if (target === pathname + search + hash) window.location.reload()
+  else window.location.assign(target)
+})
 createApp(App).use(router).mount('#app')

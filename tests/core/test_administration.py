@@ -381,3 +381,26 @@ def test_blob_inventory_finds_a_wave_and_opens_its_authorized_plot(installation,
     assert c.get(ADMIN + "/storage", params={"kind": "attachment", "q": digest}).json()["count"] == 0
     plot = c.get(API + f"/condition/waves/{wave}/plot.svg?site_id=hes-a&equipment_id=generator-1")
     assert plot.is_success and "svg" in plot.headers["content-type"]
+
+
+def test_an_equipment_admin_manages_only_accounts_within_that_equipment(installation, login):
+    login(installation, "operator")
+    login(installation, "engineer")
+    grants = "/api/v1/admin/access/users/"
+    body = {"site_id": settings.site_id, "roles": ["operator"], "equipment_ids": ["generator-1"], "active": True}
+    assert installation.patch(grants + "operator", json=body).status_code == 200
+    with connect() as db:
+        db.execute("UPDATE sw_user SET equipment=ARRAY['generator-1'] WHERE subject='engineer'")
+        db.execute(
+            """INSERT INTO sw_user(subject,display_name,roles,sites) VALUES
+               ('wide','wide',ARRAY['operator'],ARRAY[%s]), ('peer','peer',ARRAY['admin'],ARRAY[%s])""",
+            (settings.site_id, settings.site_id),
+        )
+        db.execute("UPDATE sw_user SET equipment=ARRAY['generator-1'] WHERE subject='peer'")
+    assert installation.patch(grants + "operator", json=body).status_code == 200
+    assert installation.patch(grants + "wide", json=body).status_code == 403
+    assert installation.patch(grants + "peer", json=body).status_code == 403
+    source = {"site_id": settings.site_id, "active": False}
+    assert installation.patch("/api/v1/admin/access/sources/pg-report", json=source).status_code == 403
+    prefs = installation.get("/api/v1/admin/portal").json()
+    assert installation.patch("/api/v1/admin/portal", json=prefs).status_code == 403

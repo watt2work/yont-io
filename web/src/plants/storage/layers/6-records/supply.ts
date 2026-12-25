@@ -71,14 +71,6 @@ export function riskImpact(plant: Plant, book: RecordBook, risk: Pick<SupplyRisk
   return { units, blocks, faults, critical }
 }
 
-/** Open risks that cover a unit, highest level first. */
-export function risksForUnit(plant: Plant, book: RecordBook, address: string) {
-  const place = parseUnitAddress(address)
-  if (!place) return []
-  const rank = { high: 0, medium: 1, low: 2 }
-  return (book.risks ?? []).filter((risk) => !risk.closed && covers(plant, risk, place)).sort((a, b) => rank[a.level] - rank[b.level])
-}
-
 /** Open risks first, then the highest level, then the newest. */
 export function riskOrder(risks: readonly SupplyRisk[]) {
   const rank = { high: 0, medium: 1, low: 2 }

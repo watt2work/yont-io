@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { ArrowLeft, Braces, Calculator, ChevronRight, FileUp, Sigma, Waypoints, Code2 } from 'lucide-vue-next'
+import { ApiError, describeError } from '../api'
+import { t } from '../i18n'
 import { regression } from './analysis'
 import { formula } from './formula'
 import { clone, itemsOf, newTag, type Item, type Tag } from './model'
@@ -165,7 +167,7 @@ async function save() {
       editing.value = false
     }
   } catch (e) {
-    error.value = e instanceof Error ? e.message : String(e)
+    error.value = t(e instanceof ApiError ? describeError(e) : e instanceof Error ? e.message : String(e))
   }
 }
 </script>

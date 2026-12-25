@@ -16,9 +16,6 @@ import { ENVELOPE_KWK, hvacCapacity, INTERNAL_KW, SHORTFALL_KKW, SOLAR_KW } from
 /** Zones along a container, cooling unit's end first. */
 export const ZONES = ZONE_COUNT
 
-/** Typical coefficients of a 20 ft container, kept for callers that name a cooling only. */
-export const ZONE_DEFAULTS: Record<'air' | 'liquid', ZoneCoefficients> = ZONE_TABLE['20ft']
-
 /** Design temperature rise across the loop at full cooling, K, and the fluid's specific heat, J/(kg·K). */
 const LOOP = { air: { riseK: 10, cpJkgK: 1005 }, liquid: { riseK: 5, cpJkgK: 3500 } }
 

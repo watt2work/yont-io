@@ -27,6 +27,12 @@ def test_platform_session_intersects_central_membership_and_site_grants(installa
     assert c.get("/api/v1/admin/access").status_code == 403
     assert {r["id"] for r in c.get("/api/v1/assets").json()["assets"]} == {"generator-1"}
     with connect(settings.journal_url) as identity:
+        identity.execute("UPDATE sw_user SET roles=ARRAY['operator','editor'] WHERE subject='limited'")
+    assert set(c.get("/api/v1/session").json()["roles"]) == {"operator", "editor"}
+    with connect() as local:
+        local.execute("UPDATE sw_user SET roles=ARRAY['operator'], local_override=true WHERE subject='limited'")
+    assert c.get("/api/v1/session").json()["roles"] == ["operator"]
+    with connect(settings.journal_url) as identity:
         identity.execute("UPDATE sw_user SET sites=ARRAY['hes-b'] WHERE subject='limited'")
     assert c.get("/api/v1/assets").status_code == 403
     with connect(settings.journal_url) as identity:

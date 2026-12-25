@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
-from .admin_access import directory
+from .admin_access import directory, full_admin
 from .auth import ROLES, Principal, get_principal, require_role
 from .config import settings
 from .db import connect
@@ -56,9 +56,17 @@ def set_rights(subject: str, body: Rights, p: Principal = Depends(get_principal)
     if not set(body.roles) <= ROLES:
         raise HTTPException(422, "Geçersiz rol.")
     with connect() as db:
-        current = db.execute("SELECT sites FROM sw_user WHERE subject=%s FOR UPDATE", (subject,)).fetchone()
+        current = db.execute(
+            "SELECT sites,roles,equipment FROM sw_user WHERE subject=%s FOR UPDATE", (subject,)
+        ).fetchone()
         if not current or set(current["sites"]) != {site}:
             raise HTTPException(404)
+        if p.equipment_ids is not None and subject != p.subject and (
+            "admin" in current["roles"]
+            or current["equipment"] is None
+            or not set(current["equipment"]) <= p.equipment_ids
+        ):
+            raise HTTPException(403, "Tesis genelinde yönetim izni gerekli.")
         if body.equipment_ids is not None:
             assets = db.execute(
                 "SELECT id FROM sw_asset WHERE site_id=%s AND id=ANY(%s)", (site, body.equipment_ids)
@@ -88,7 +96,7 @@ class SourceGrant(BaseModel):
 
 @router.patch("/access/sources/{source}")
 def update_source(source: str, body: SourceGrant, p: Principal = Depends(get_principal)):
-    require_role(p, "admin")
+    full_admin(p)
     site = at_site(p, body.site_id)
     with connect() as db:
         equipment = None if body.equipment_ids is None else sorted(set(body.equipment_ids))
@@ -96,9 +104,7 @@ def update_source(source: str, body: SourceGrant, p: Principal = Depends(get_pri
             assets = db.execute(
                 "SELECT id FROM sw_asset WHERE site_id=%s AND id=ANY(%s)", (site, equipment)
             ).fetchall()
-            if {a["id"] for a in assets} != set(equipment) or (
-                p.equipment_ids is not None and not set(equipment) <= p.equipment_ids
-            ):
+            if {a["id"] for a in assets} != set(equipment):
                 raise HTTPException(422, "Bağlayıcı yalnız yetkili tesis ekipmanını kullanabilir.")
         row = db.execute(
             """UPDATE sw_source SET active=%s,equipment_ids=COALESCE(%s::text[],equipment_ids)
@@ -146,8 +152,7 @@ def portal(site_id: str | None = None, p: Principal = Depends(get_principal)):
 
 @router.patch("/portal")
 def save_portal(body: Preferences, p: Principal = Depends(get_principal)):
-    require_role(p, "admin")
-    site = at_site(p, None)
+    site = full_admin(p)
     if (
         len(body.module_order) != len(MODULES)
         or set(body.module_order) != set(MODULES)
@@ -248,8 +253,7 @@ class Seat(BaseModel):
 
 @router.put("/development/seats")
 def seat(body: Seat, p: Principal = Depends(get_principal)):
-    require_role(p, "admin")
-    site = at_site(p, None)
+    site = full_admin(p)
     with connect() as db:
         row = db.execute(
             """INSERT INTO sw_ai_seat VALUES(%s,%s,%s,%s) ON CONFLICT(site_id,subject,provider)

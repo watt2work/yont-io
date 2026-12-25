@@ -56,7 +56,6 @@ export function passportDocument(plant: Plant, usage: UsageData, book: RecordBoo
     changeLog: { entries: book.changes.length, last: book.changes.at(-1)?.at ?? null },
   }
 }
-export type PassportDocument = ReturnType<typeof passportDocument>
 
 /** File name for a passport export: plant name and date, safe for any file system. */
 export const passportFileName = (plant: Plant, generatedAt: string) =>

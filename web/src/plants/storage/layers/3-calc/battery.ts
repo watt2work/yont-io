@@ -220,6 +220,5 @@ export function lineView(state: BatteryState, inputs: CellInputs, block: number)
   }
 }
 
-export const layoutFor = (site: Site): Layout => layoutOf(site.plant)
 /** Nameplate energy of the plant the equipment layer describes, for comparison with the catalogued capacity. */
 export const nameplate = (plant: Plant) => ratings(plant)

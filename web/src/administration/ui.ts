@@ -212,7 +212,7 @@ export function useAdmin<T>(path: () => string, site: () => string | undefined) 
         result.refresh()
       }
     } catch (cause) {
-      if (site() === target) toast(describeError(cause), { variant: 'danger' })
+      if (site() === target) toast(t(describeError(cause)), { variant: 'danger' })
     } finally {
       busy.value = false
     }

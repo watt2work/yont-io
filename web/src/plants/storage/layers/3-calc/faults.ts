@@ -6,8 +6,6 @@ import { layoutOf, type Plant } from '../1-equipment'
 // resulting values alone. Live data replaces these later.
 export type FaultKind = 'hot-cell' | 'weak-cell' | 'cooling' | 'pcs-heat' | 'hvac-fail' | 'hvac-fouled' | 'fire' | 'comms-loss' | 'aux-loss'
 export const FAULT_KINDS: FaultKind[] = ['hot-cell', 'weak-cell', 'cooling', 'pcs-heat', 'hvac-fail', 'hvac-fouled', 'fire', 'comms-loss', 'aux-loss']
-/** Faults in the balance of system rather than in the batteries or converters. */
-export const BOS_FAULTS: FaultKind[] = ['hvac-fail', 'hvac-fouled', 'fire', 'comms-loss', 'aux-loss']
 /** Where a fault sits. A cooling fault uses block and rack; converter, HVAC and communication faults only the block; a
  * venting cell (fire) the full address; loss of auxiliary power is plant-wide and uses block 1. */
 export type Fault = { kind: FaultKind; block: number; rack?: number; module?: number; cell?: number }

@@ -9,7 +9,6 @@ import type { RecordBook } from './records'
 
 export type Fault = { source: 'event' | 'service'; id: string; unit: string; kind: string; at: string; critical: boolean }
 export type ContainmentStep = 'hold' | 'inspect' | 'quarantine'
-export const CONTAINMENT_STEPS: ContainmentStep[] = ['hold', 'inspect', 'quarantine']
 export type ContainmentEntry = {
   id: string
   at: string

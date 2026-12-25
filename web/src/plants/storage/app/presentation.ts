@@ -201,12 +201,3 @@ export function fieldDay(plant: Plant, blocks: number, trueSoh = 91) {
   }
 }
 export type FieldDay = ReturnType<typeof fieldDay>
-/** The field day as the stage keeps it: the demo plant's run, rounded, so the stage shows it at once instead of
- *  running the model each time. A test checks it is still what the model gives. */
-export function savedDay(day: FieldDay): FieldDay {
-  const round = (v: number | null, k: number) => (v === null ? null : Math.round(v * k) / k + 0)
-  return {
-    rows: day.rows.map((row) => ({ tS: row.tS, powerMW: round(row.powerMW, 1000)!, field: row.field, model: round(row.model, 100) })),
-    sohEstimate: round(day.sohEstimate, 10), plantMW: day.plantMW,
-  }
-}

@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from . import mailer
+from .admin_access import full_admin
 from .auth import Principal, get_principal, require_role
 from .config import settings
 from .db import connect
@@ -91,8 +92,7 @@ def config(p: Principal = Depends(get_principal)):
 
 @router.put("/admin/portal/mail")
 def set_mail(body: MailConfig, p: Principal = Depends(get_principal)):
-    require_role(p, "admin")
-    site = at_site(p, None)
+    site = full_admin(p)
     valid_mailbox(body.recipient)
     if any(c in body.subject_template for c in "\r\n"):
         raise HTTPException(422)
@@ -115,8 +115,7 @@ def set_mail(body: MailConfig, p: Principal = Depends(get_principal)):
 
 @router.post("/admin/portal/mail/test", status_code=202)
 def test_mail(p: Principal = Depends(get_principal)):
-    require_role(p, "admin")
-    site = at_site(p, None)
+    site = full_admin(p)
     with connect() as db:
         row = db.execute(
             """INSERT INTO sw_mail_delivery(site_id,recipient,subject,body)

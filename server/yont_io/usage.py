@@ -3,7 +3,6 @@
 from functools import lru_cache
 from threading import Lock
 
-from psycopg import IsolationLevel
 from pydantic import BaseModel, Field, ValidationError
 
 from .config import settings
@@ -30,7 +29,7 @@ class Usage(BaseModel):
 def read_usage(site):
     with connect() as db:
         # Both aggregates describe the same database snapshot, including concurrent audit writes.
-        db.isolation_level = IsolationLevel.REPEATABLE_READ
+        db.execute("SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY")
         counts = db.execute(
             """SELECT count(DISTINCT subject) FILTER(WHERE at>=now()-interval '1 day') AS daily_active,
                       count(DISTINCT subject) AS weekly_active FROM sw_audit WHERE site_id=%s AND

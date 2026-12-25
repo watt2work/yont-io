@@ -74,7 +74,6 @@ export function bosView(inputs: CellInputs, block: number) {
     scada: { online, ageS: online ? plant.scada.pollS : (inputs.commsAgeS ?? 600), staleS: plant.scada.staleS },
   }
 }
-export type BosState = ReturnType<typeof bosView>
 
 /** The plant's own consumption and the auxiliary supply behind it. */
 export function auxView(inputs: CellInputs, blocks: number) {
@@ -92,11 +91,4 @@ export function auxView(inputs: CellInputs, blocks: number) {
     loadPct: plant.aux.transformerKVA ? (loadKW / (plant.aux.transformerKVA * 0.9)) * 100 : null,
     upsLeftPct, upsMin: powered ? null : upsMin,
   }
-}
-
-/** Is a plant's cooling enough for its blocks at an outdoor temperature? Heat at full power against capacity. */
-export function hvacSizing(plant: Plant, cellsKWAtFull: number, ambientC: number) {
-  const loadKW = blockHeatLoad(cellsKWAtFull, ambientC, 25)
-  const capacityKW = hvacCapacity(plant.hvac, ambientC)
-  return { loadKW, capacityKW, ok: capacityKW >= loadKW, marginPct: capacityKW ? ((capacityKW - loadKW) / capacityKW) * 100 : -100 }
 }
