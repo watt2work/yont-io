@@ -34,12 +34,61 @@ class CoreSyncTest(unittest.TestCase):
                 subprocess.run(["git", "add", "--", f"scripts/{name}"], cwd=root, check=True)
         self.sync("record", self.site)
 
-    def sync(self, *args, ok=True):
+    def sync(self, *args, ok=True, cwd=None):
         env = {**os.environ, "GITHUB_ACTIONS": "false"}
-        result = subprocess.run([sys.executable, "scripts/core-sync", *args], cwd=self.demo,
+        result = subprocess.run([sys.executable, "scripts/core-sync", *args], cwd=cwd or self.demo,
                                 capture_output=True, text=True, env=env)
         self.assertEqual(result.returncode == 0, ok, result.stdout + result.stderr)
         return result.stdout + result.stderr
+
+    def test_paired_check_detects_one_sided_updates_from_either_checkout(self):
+        self.sync("pair", self.site)
+        self.sync("pair", self.demo, cwd=self.site)
+        for source, peer in ((self.site, self.demo), (self.demo, self.site)):
+            with self.subTest(source=source.name):
+                file = source / "web/src/app.ts"
+                file.write_text("changed")
+                self.assertIn("web/src/app.ts", self.sync("check", cwd=peer, ok=False))
+                self.assertEqual((peer / "web/src/app.ts").read_text(), "original")
+                file.write_text("original")
+                self.sync("check", cwd=peer)
+
+    def test_pair_is_local_and_does_not_enable_implicit_writes(self):
+        self.sync("pair", self.site)
+        for root in (self.demo, self.site):
+            status = subprocess.check_output(["git", "status", "--porcelain"], cwd=root, text=True)
+            self.assertNotIn("peer", status)
+            for action in ("record", "promote"):
+                self.assertIn("second local checkout", self.sync(action, cwd=root, ok=False))
+        sample = self.demo / "web/src/artifacts/scenarios/example.ts"
+        sample.parent.mkdir(parents=True)
+        sample.write_text("trial only")
+        subprocess.run(["git", "add", "--", str(sample)], cwd=self.demo, check=True)
+        self.sync("check", cwd=self.site)
+        self.assertFalse((self.site / sample.relative_to(self.demo)).exists())
+        self.site.rename(self.site.with_name("moved"))
+        self.assertIn("separate Git checkout", self.sync("check", ok=False))
+
+    def test_paired_check_flags_untracked_source_without_copying_it(self):
+        self.sync("pair", self.site)
+        (self.demo / "web/src/new.ts").write_text("new module")
+        self.assertIn("web/src/new.ts", self.sync("check", cwd=self.site, ok=False))
+        self.assertIn("web/src/new.ts", self.sync("promote", self.site, ok=False))
+        self.assertFalse((self.site / "web/src/new.ts").exists())
+
+    def test_pair_conflict_leaves_both_previous_settings_intact(self):
+        other = self.site.with_name("other")
+        shutil.copytree(self.site, other)
+        self.sync("pair", self.site)
+        self.assertIn("already paired", self.sync("pair", self.demo, cwd=other, ok=False))
+        (self.demo / "web/src/app.ts").write_text("changed")
+        self.sync("check", cwd=other)
+        self.assertIn("web/src/app.ts", self.sync("check", cwd=self.site, ok=False))
+
+    def test_failed_pair_keeps_independent_checks(self):
+        (self.site / "web/src/app.ts").write_text("changed")
+        self.assertIn("web/src/app.ts", self.sync("pair", self.site, ok=False))
+        self.sync("check")
 
     def test_review_then_promote_only_shared_code(self):
         for name in (".env", "ops/demo/fleet.json", "web/src/santralpilot/data.ts", "web/src/input.json"):

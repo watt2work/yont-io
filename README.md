@@ -1,4 +1,6 @@
-# yont.io <sub>by watt2work</sub>
+# yont-io
+
+`watt2work/yont-io` is the public repository for the self-hosted yont.io application. Watt2Work maintains the [shared core](CONTRIBUTING.md#shared-core-releases) here and in the hosted demo. SantralPilot AI development, synthetic fleet data and demonstration twins stay in a separate private workspace.
 
 **Shape your own AI** · Your Own Neural Toolkit for Industrial Operations
 
