@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Check a shared release or copy reviewed code between two local Git checkouts.
 
+Run pair PEER once to check both working trees on subsequent checks from either side.
 No push, shared history or access to a private repository is required for a site install.
 """
 import argparse
@@ -11,6 +12,7 @@ import re
 import subprocess
 import sys
 import tomllib
+from contextlib import ExitStack
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import urlopen
@@ -53,6 +55,47 @@ def shared(path):
 
 def tracked(root):
     return subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0")[:-1]
+
+
+def check_untracked(root):
+    # Newly created modules must be reviewed and staged on both sides before a paired release.
+    paths = subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard", "-z"], cwd=root)
+    for name in paths.decode(errors="surrogateescape").split("\0"):
+        if shared(name):
+            sys.exit(f"Untracked core file in {root.name}: {name!r}. Review and stage new paths separately.")
+
+
+def peer_file(root):
+    # Git stores a separate metadata directory for each worktree. Never commit a maintainer's path.
+    path = subprocess.check_output(["git", "rev-parse", "--git-path", "yont-core-peer"], cwd=root, text=True)
+    return root / path.rstrip("\n")
+
+
+def paired_peer(root):
+    marker = peer_file(root)
+    if marker.is_symlink():
+        sys.exit("Refusing a linked peer setting.")
+    if not marker.exists():
+        return None
+    peer = Path(marker.read_text(encoding="utf-8").rstrip("\n"))
+    if not peer.is_absolute():
+        sys.exit("Invalid core peer path.")
+    return peer
+
+
+def pair(first, second):
+    with ExitStack() as rollback:
+        for root, peer in ((first, second), (second, first)):
+            current = paired_peer(root)
+            if current == peer:
+                continue
+            if current is not None:
+                sys.exit(f"{root.name} is already paired with a different checkout.")
+            marker = peer_file(root)
+            with marker.open("x", encoding="utf-8") as stream:
+                rollback.callback(marker.unlink)
+                stream.write(str(peer) + "\n")
+        rollback.pop_all()
 
 
 def files(root):
@@ -113,7 +156,7 @@ def public_release(current):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("check", "record", "promote"))
+    parser.add_argument("action", choices=("check", "pair", "record", "promote"))
     parser.add_argument("peer", type=Path, nargs="?")
     parser.add_argument("--write", action="store_true", help="Apply a reviewed promotion to the peer")
     parser.add_argument("--reviewed", help="Exact digest from the reviewed dry run")
@@ -122,11 +165,13 @@ def main():
         parser.error("--write requires promote")
     here = files(ROOT)
     current = release(here)
-    if args.action == "check":
+    if args.action in ("check", "pair"):
         verify(ROOT, current)
+        if args.action == "check" and not args.peer:
+            args.peer = paired_peer(ROOT)
         if os.getenv("GITHUB_ACTIONS") == "true" and is_demo(ROOT):
             public_release(current)
-    elif not args.peer:
+    if args.action != "check" and not args.peer:
         parser.error("A second local checkout is required")
     if (ROOT / LOCK).is_symlink() or ((ROOT / LOCK).exists() and (ROOT / LOCK).stat().st_nlink > 1):
         sys.exit("Refusing a linked lock file.")
@@ -138,6 +183,8 @@ def main():
             sys.exit("Refusing hard-linked peer manifest.")
         if is_demo(peer) == is_demo(ROOT):
             sys.exit("Expected one site checkout and one demo checkout.")
+        check_untracked(ROOT)
+        check_untracked(peer)
         there = files(peer)
         changed = sorted(name for name in here.keys() | there.keys() if here.get(name) != there.get(name))
         for name in changed:
@@ -159,8 +206,11 @@ def main():
             there = files(peer)
         if current != release(there):
             sys.exit("Core files or project versions differ. Release unchanged.")
-        if args.action == "check":
+        if args.action in ("check", "pair"):
             verify(peer, current)
+            if args.action == "pair":
+                pair(ROOT, peer)
+            print("Verified site and demo cores.")
         else:
             for root in (ROOT, peer):
                 (root / LOCK).write_text(json.dumps(current, indent=2) + "\n")

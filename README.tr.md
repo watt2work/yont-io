@@ -1,4 +1,6 @@
-# yont.io <sub>by watt2work</sub>
+# yont-io
+
+`watt2work/yont-io`, kendi altyapınızda çalıştırabileceğiniz yont.io uygulamasının herkese açık deposudur. Watt2Work, [ortak çekirdeği](CONTRIBUTING.md#shared-core-releases) burada ve demo deposunda birlikte günceller. SantralPilot AI geliştirmeleri, sentetik filo verileri ve demoya özgü dijital ikizler ekibin özel çalışma alanında kalır.
 
 **Kendi yapay zekânı şekillendir.** · Your Own Neural Toolkit for Industrial Operations
 

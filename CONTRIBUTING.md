@@ -8,15 +8,23 @@ Keep customer data, credentials, private hostnames, model weights and operationa
 
 ## Shared core releases
 
-Contributors can build and test this project independently. No demo access is needed. Changes to shared code may be proposed as ordinary patches. A maintainer pairs the release before merging it.
+You can build, test and contribute to `yont-io` with a single public checkout. Maintainers apply each shared change to both editions in the same release, with one pull request per repository. Keep the demo fleet, trial inputs, twin scenes and SantralPilot AI experiments in the private project.
 
 The [release manifest](core-release.json) records the project version and a digest of tracked shared sources. [core-sync](scripts/core-sync) lists the eligible paths and exclusions. Run it with Python 3.12 from the checkout root. Source paths, content and the release version must agree. The site and demo deliberately keep different edition flags, deployment files, credentials, trial catalogs and storage.
 
+### Local pairing
+
+With two trusted checkouts on the same core release, run `python3 scripts/core-sync pair ../peer` once from this checkout. Replace `../peer` with the path to the demo checkout. The command verifies both manifests and saves the paths in each worktree’s Git metadata. Each subsequent `python3 scripts/core-sync check` from either side also checks the other tree. An untracked shared module, a missing peer or a release mismatch fails the check. Unpaired clones still work independently.
+
+Pairing never transfers files. Always name the destination explicitly for `promote` and `record`. To disconnect or relocate a pair, remove only the file shown by `git rev-parse --git-path yont-core-peer` in each worktree. Pair the new paths after checking the baseline.
+
+### Releasing a core change
+
 1. Check the baseline with `python3 scripts/core-sync check ../peer` in two clean checkouts. Use a new core version for shared changes. Update the Python package, lockfile, core constant and relevant compatibility tests. Use the same portal version in both builds.
-2. From the checkout with reviewed changes, run `python3 scripts/core-sync promote ../peer` to list affected paths. Review each diff for provenance, dependencies, licensing and private or simulated records. Only code suitable for public release belongs in the shared paths.
+2. From the checkout with reviewed changes, use the other checkout as the destination. Run `python3 scripts/core-sync promote ../peer` to list affected paths. Review each diff for provenance, dependencies, licensing and private or simulated records. Only code suitable for public release belongs in the shared paths.
 3. Run `python3 scripts/core-sync promote ../peer --write --reviewed DIGEST` with the review digest printed by the dry run to apply those changes locally. Any subsequent core edit invalidates that digest. The peer must match its previous manifest. New or removed paths require individual review and explicit staging in both trees. After manual reconciliation, use `python3 scripts/core-sync record ../peer`. The two trees must agree before the manifests can be written.
 4. Run `python3 scripts/core-sync check ../peer` and the [verification steps](docs/installation.md#verification) in both checkouts. Review the site image with fresh volumes and test the demo on separate volumes. Commit only reviewed paths, including the release manifests.
-5. Open the public release branch `kalite/yont-core-<version>` first. The demo pull request checks the public manifest on main or this branch. Demo main requires a matching public main. Land the public release first. No script automatically publishes files or accesses a private checkout from a site installation.
+5. Open the public release branch `kalite/yont-core-<version>` first. The demo pull request checks the public manifest on main or this branch. Demo main requires a matching public main. Land the public release first. Only maintainers who explicitly pair checkouts or name a peer check both local trees. Site installation and operation require no demo access.
 
 ## Before pushing
 
