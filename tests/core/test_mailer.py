@@ -41,12 +41,12 @@ def gmail(monkeypatch):
 
 
 def test_gmail_api_posts_the_raw_message_with_a_bearer_token(gmail):
-    mailer.send(mailer.login_code_message("ada@example.test", "123456"))
+    mailer.send(mailer.login_code_message("ada@example.test", "12345678"))
     (authorization, raw), = gmail["sent"]
     assert authorization == "Bearer at-1"
     message = email.message_from_bytes(base64.urlsafe_b64decode(raw), policy=email.policy.default)
     assert message["To"] == "ada@example.test" and message["From"] == "hello@example.test"
-    assert "123456" in message.get_content()
+    assert "12345678" in message.get_content()
 
 
 def test_the_access_token_is_cached_until_it_expires(gmail):
@@ -67,13 +67,13 @@ def test_an_early_expired_token_is_refreshed_once(gmail):
 def test_failures_raise_without_leaking_secrets(gmail, monkeypatch):
     gmail["send_status"] = [500]
     with pytest.raises(mailer.MailError) as error:
-        mailer.send(mailer.login_code_message("a@example.test", "123456"))
-    assert "500" in str(error.value) and SECRET not in str(error.value) and "123456" not in str(error.value)
+        mailer.send(mailer.login_code_message("a@example.test", "12345678"))
+    assert "500" in str(error.value) and SECRET not in str(error.value) and "12345678" not in str(error.value)
     monkeypatch.setattr(settings, "google_mail_credentials_b64", "not base64 !!")
     with pytest.raises(mailer.MailError):
-        mailer.send(mailer.login_code_message("a@example.test", "123456"))
+        mailer.send(mailer.login_code_message("a@example.test", "12345678"))
 
 
 def test_smtp_transport_delivers_to_the_mailbox(mailbox):
-    mailer.send(mailer.login_code_message("ada@example.test", "654321"))
-    assert mailbox.code("ada@example.test") == "654321"
+    mailer.send(mailer.login_code_message("ada@example.test", "87654321"))
+    assert mailbox.code("ada@example.test") == "87654321"

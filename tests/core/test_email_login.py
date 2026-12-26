@@ -98,7 +98,7 @@ def test_wrong_code_five_times_burns_the_code(methods, mailbox):
     c = methods
     c.post(START, json={"email": "a@example.test"})
     good = mailbox.code("a@example.test")
-    wrong = "000000" if good != "000000" else "111111"
+    wrong = other_than(good)
     for _ in range(5):
         r = c.post(VERIFY, json={"email": "a@example.test", "code": wrong})
         assert (r.status_code, r.json()["detail"]) == (400, GENERIC)
@@ -127,6 +127,7 @@ def test_codes_expire_work_once_and_a_new_code_replaces_the_old(methods, mailbox
 def test_the_code_is_only_stored_as_an_hmac(methods, mailbox):
     methods.post(START, json={"email": "a@example.test"})
     code = mailbox.code("a@example.test")
+    assert len(code) == 8
     stored = rows("SELECT * FROM sw_login_code")[0]
     assert code not in stored["code_hmac"] and len(stored["code_hmac"]) == 64
     assert "a@example.test" not in stored["email_hash"] and stored["ip"]
@@ -162,7 +163,7 @@ def browser(methods, monkeypatch):
 
 
 def other_than(code):
-    return "000000" if code != "000000" else "111111"
+    return "0" * 8 if code != "0" * 8 else "1" * 8
 
 
 def test_sign_in_limits_are_scoped_per_client(browser, mailbox, make_user):
@@ -197,16 +198,64 @@ def test_one_client_has_twenty_tries_a_day_per_address(browser):
     assert c.post(VERIFY, json={"email": "b@example.test", "code": "000000"}).status_code == 400
 
 
-@pytest.mark.parametrize("path, body, passed", [(START, {}, 202), (VERIFY, {"code": "000000"}, 400)])
-def test_an_address_has_a_daily_total_across_clients(browser, monkeypatch, path, body, passed):
+def test_an_address_has_a_daily_total_of_codes_across_clients(browser, monkeypatch):
     monkeypatch.setattr("yont_io.login.CLIENT_DAILY", 2)
     monkeypatch.setattr("yont_io.login.ADDRESS_DAILY", 3)
-    a = {"email": "a@example.test", **body}
+    a = {"email": "a@example.test"}
     # Requests beyond a client's own allowance do not use up the total.
-    assert [browser("192.0.2.1").post(path, json=a).status_code for _ in range(4)] == [passed, passed, 429, 429]
-    assert browser("192.0.2.2").post(path, json=a).status_code == passed
-    assert browser("192.0.2.3").post(path, json=a).status_code == 429
-    assert browser("192.0.2.3").post(path, json={**a, "email": "b@example.test"}).status_code == passed
+    assert [browser("192.0.2.1").post(START, json=a).status_code for _ in range(4)] == [202, 202, 429, 429]
+    assert browser("192.0.2.2").post(START, json=a).status_code == 202
+    assert browser("192.0.2.3").post(START, json=a).status_code == 429
+    assert browser("192.0.2.3").post(START, json={"email": "b@example.test"}).status_code == 202
+
+
+def test_tries_count_for_their_own_client_only(browser, mailbox, monkeypatch):
+    monkeypatch.setattr("yont_io.login.CLIENT_DAILY", 2)
+    monkeypatch.setattr("yont_io.login.ADDRESS_DAILY", 3)
+    first = browser("192.0.2.1")
+    first.post(START, json={"email": "a@example.test"})
+    code = mailbox.code("a@example.test")
+    for ip in ("192.0.2.2", "192.0.2.3"):
+        tries = [browser(ip).post(VERIFY, json={"email": "a@example.test", "code": "0"}).status_code for _ in range(3)]
+        assert tries == [400, 400, 429]
+    assert first.post(VERIFY, json={"email": "a@example.test", "code": code}).status_code == 200
+
+
+def test_addresses_are_plain_and_their_keys_are_unambiguous(methods):
+    for address in ("v@example.test:a", "v:a@example.test", "v@example.test.", "v@example.test\x00", "v\n@example.test",
+                    "a,v@example.test", "<v@example.test>", "v@-example.test", "v@example"):
+        assert methods.post(START, json={"email": address}).status_code == 422, address
+        assert methods.post(VERIFY, json={"email": address, "code": "1"}).status_code == 422, address
+    assert methods.post(START, json={"email": "First.o'Last+tag@sub.example-1.test"}).status_code == 202
+    for key in (login.flow_key, login.code_hmac):
+        assert key("v@example.test", "x:g") != key("v@example.test:x", "g")
+
+
+def test_new_addresses_of_an_administrator_domain_share_a_daily_ceiling(methods, mailbox, make_user, monkeypatch):
+    monkeypatch.setattr(settings, "admin_email_domains", ["operator.example"])
+    monkeypatch.setattr("yont_io.login.ADMIN_NEW_DAILY", 2, raising=False)
+    make_user("member@operator.example")
+    names = [n + "@operator.example" for n in ("one", "two", "three", "member")] + ["guest@example.test"]
+    answers = [methods.post(START, json={"email": name}) for name in names]
+    assert {(r.status_code, r.text) for r in answers} == {(202, answers[0].text)}
+    assert [len(mailbox.to(name)) for name in names] == [1, 1, 0, 1, 1]
+
+
+def test_the_code_cookie_is_checked_and_bound_to_the_host(methods, monkeypatch):
+    name = login.flow_cookie()
+    planted = methods.post(START, json={"email": "a@example.test"}, headers={"Cookie": name + "=planted"})
+    assert "planted" not in planted.headers["set-cookie"]
+    monkeypatch.setattr(settings, "public_origin", "https://yont-io.example.test")
+    cookie = methods.post(START, json={"email": "a@example.test"}).headers["set-cookie"]
+    assert cookie.startswith("__Host-" + name + "=") and "Path=/;" in cookie and "Secure" in cookie
+    assert "HttpOnly" in cookie and "domain" not in cookie.lower()
+
+
+def test_old_codes_are_removed(methods):
+    methods.post(START, json={"email": "a@example.test"})
+    execute("UPDATE sw_login_code SET created_at=now()-interval '3 days'")
+    methods.post(START, json={"email": "b@example.test"})
+    assert rows("SELECT count(*) AS n FROM sw_login_code")[0]["n"] == 1
 
 
 def test_thirty_requests_an_hour_per_address_of_the_client(methods):

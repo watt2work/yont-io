@@ -38,7 +38,7 @@ export const loginEnglish: Record<string, string> = {
   'Giriş kodu gönder': 'Send sign-in code',
   'Kod gönderiliyor…': 'Sending code…',
   'Doğrulanıyor…': 'Verifying…',
-  '{email} adresine 6 haneli bir kod gönderdik. Gelen kutunuzu kontrol edin.': 'We sent a 6-digit code to {email}. Check your inbox.',
+  '{email} adresine 8 haneli bir kod gönderdik. Gelen kutunuzu kontrol edin.': 'We sent an 8-digit code to {email}. Check your inbox.',
   'Giriş kodu': 'Sign-in code',
   'Kodun {n}. hanesi': 'Digit {n} of the code',
   'Kodu yeniden gönder': 'Resend code',

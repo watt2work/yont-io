@@ -109,7 +109,7 @@ async function sendCode() {
 }
 
 async function verify(value = code.value) {
-  if (busy.value || value.length !== 6) return
+  if (busy.value || value.length !== 8) return
   error.value = ''
   codeInvalid.value = false
   busy.value = true
@@ -237,7 +237,7 @@ const highlights = [
           {{ t('Yetkili tesislerinize ve çalışma alanlarınıza erişin.') }}
         </p>
         <p v-else class="text-md text-muted-foreground [overflow-wrap:anywhere]">
-          {{ t('{email} adresine 6 haneli bir kod gönderdik. Gelen kutunuzu kontrol edin.', { email }) }}
+          {{ t('{email} adresine 8 haneli bir kod gönderdik. Gelen kutunuzu kontrol edin.', { email }) }}
         </p>
       </div>
 
@@ -279,7 +279,7 @@ const highlights = [
 
       <form v-else-if="hasEmail" class="grid gap-5" @submit.prevent="verify()">
         <CodeInput ref="codeBoxes" v-model="code" :label="t('Giriş kodu')" :invalid="codeInvalid" :disabled="busy" @complete="verify" />
-        <Button type="submit" variant="primary" class="min-h-11 w-full" :disabled="busy || code.length !== 6 || blockedFor > 0">
+        <Button type="submit" variant="primary" class="min-h-11 w-full" :disabled="busy || code.length !== 8 || blockedFor > 0">
           <LoaderCircle v-if="busy" :size="16" class="animate-spin" aria-hidden="true" />
           {{ busy ? t('Doğrulanıyor…') : blockedFor > 0 ? t('{n} sn bekleyin', { n: blockedFor }) : t('Giriş yap') }}
         </Button>

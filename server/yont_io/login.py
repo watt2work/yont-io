@@ -3,6 +3,7 @@
 import hashlib
 import hmac
 import logging
+import re
 import secrets
 from datetime import datetime, timezone
 from urllib.parse import quote, urlsplit
@@ -24,19 +25,29 @@ from .ratelimit import DAY, HOUR, Limited, hit, network
 
 router = APIRouter(prefix="/session")
 CODE_TTL = 600
+CODE_DIGITS = 8
 log = logging.getLogger("yont_io.login")
 MAX_ATTEMPTS = 5
 NEW_ADDRESS_HOURLY = 60
-# Codes and tries a day for one address: from one client, and from all clients together.
+# New addresses of one administrator domain, a day. Accounts that already exist are not counted.
+ADMIN_NEW_DAILY = 20
+# For one address, a day: codes and tries from one client, and codes for all clients together.
 CLIENT_DAILY = 20
 ADDRESS_DAILY = 100
 INVALID = "Kod geçersiz veya süresi doldu."
 GOOGLE_ISSUERS = {"https://accounts.google.com", "accounts.google.com"}
-EMAIL_PATTERN = r"^[^@\s]{1,64}@[^@\s]+\.[^@\s]+$"
+# Plain ASCII addresses: the unquoted local part of RFC 5322 and a host name of two or more labels.
+LABEL = "[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
+EMAIL_PATTERN = rf"^[A-Za-z0-9.!#$%&'*+/=?^_`{{|}}~-]{{1,64}}@{LABEL}(?:\.{LABEL})+$"
 
 
 def secret_key(purpose):
     return hmac.new(settings.session_secret.encode(), b"yont-io-login:" + purpose, hashlib.sha256).digest()
+
+
+def keyed(purpose, *parts):
+    """Keyed hash of `parts`. An address never holds the separator, so two different inputs never read alike."""
+    return hmac.new(secret_key(purpose), "\0".join(parts).encode(), hashlib.sha256).hexdigest()
 
 
 def normalize(address):
@@ -45,20 +56,27 @@ def normalize(address):
 
 def email_key(address):
     """Stable keyed hash of a normalised address: the only form of it kept in the rate table."""
-    return hmac.new(secret_key(b"email"), normalize(address).encode(), hashlib.sha256).hexdigest()
+    return keyed(b"email", normalize(address))
 
 
 def flow_cookie():
-    return settings.cookie_name + "_code"
+    # Browsers accept the prefix only from this very host over HTTPS.
+    return ("__Host-" if settings.secure_cookies else "") + settings.cookie_name + "_code"
+
+
+def flow_of(request):
+    """The random value this browser got with its code, or an empty string."""
+    value = request.cookies.get(flow_cookie(), "")
+    return value if re.fullmatch(r"[A-Za-z0-9_-]{24}", value) else ""
 
 
 def flow_key(address, flow):
     """Finds the codes of one browser for one address; `flow` is the random value of that browser's cookie."""
-    return hmac.new(secret_key(b"email"), f"{normalize(address)}:{flow}".encode(), hashlib.sha256).hexdigest()
+    return keyed(b"flow", normalize(address), flow)
 
 
 def code_hmac(address, code):
-    return hmac.new(secret_key(b"code"), f"{normalize(address)}:{code}".encode(), hashlib.sha256).hexdigest()
+    return keyed(b"code", normalize(address), code)
 
 
 def is_admin_email(address):
@@ -109,26 +127,29 @@ def email_start(body: Start, request: Request, response: Response, tasks: Backgr
     except Limited as error:
         return limited(error)
     # Every answer below carries the cookie, whether or not a code goes out.
-    flow = request.cookies.get(flow_cookie()) or secrets.token_urlsafe(18)
+    flow = flow_of(request) or secrets.token_urlsafe(18)
     response.set_cookie(flow_cookie(), flow, max_age=CODE_TTL, httponly=True, secure=settings.secure_cookies,
-                        samesite="lax", path="/api/v1/session/email")
+                        samesite="lax", path="/")
     sent = {"status": "sent", "resend_after": 60}
     with connect() as db:
         user = db.execute("SELECT subject,active FROM sw_user WHERE email=%s", (address,)).fetchone()
     if not user:
         # One ceiling for all addresses without an account. Existing accounts always receive their code.
         try:
+            if is_admin_email(address):
+                hit("login-admin-new", address.rpartition("@")[2], ADMIN_NEW_DAILY, DAY)
             hit("login-new", "all", NEW_ADDRESS_HOURLY, HOUR)
         except Limited:
-            log.warning("Sign-in codes for new addresses reached their hourly ceiling")
+            log.warning("Sign-in codes for new addresses reached their ceiling")
             return sent
-    code = f"{secrets.randbelow(10**6):06d}"
+    code = f"{secrets.randbelow(10**CODE_DIGITS):0{CODE_DIGITS}d}"
     with connect() as db:
         if user and not user["active"]:
             # Same answer as for everybody else, but no code exists for a disabled account.
             audit(db, user["subject"], "login_failed", "email", address, ip, reason="disabled")
         else:
             pending = flow_key(address, flow)
+            db.execute("DELETE FROM sw_login_code WHERE created_at < now() - interval '2 days'")
             db.execute(
                 "UPDATE sw_login_code SET consumed_at=now() WHERE email_hash=%s AND consumed_at IS NULL", (pending,)
             )
@@ -186,14 +207,13 @@ def invalid():
 def email_verify(body: Verify, request: Request):
     require_method("email")
     address, ip = normalize(body.email), client_ip(request)
-    key, caller = email_key(address), network(ip)
+    caller = network(ip)
     try:
         hit("login-ip", caller, 30, HOUR)
-        hit("email-try", f"{key}:{caller}", CLIENT_DAILY, DAY)
-        hit("email-try-total", key, ADDRESS_DAILY, DAY)
+        hit("email-try", f"{email_key(address)}:{caller}", CLIENT_DAILY, DAY)
     except Limited as error:
         return limited(error)
-    pending, token = flow_key(address, request.cookies.get(flow_cookie(), "")), None
+    pending, token = flow_key(address, flow_of(request)), None
     with connect() as db:
         row = db.execute(
             "SELECT * FROM sw_login_code WHERE email_hash=%s ORDER BY id DESC LIMIT 1 FOR UPDATE", (pending,)

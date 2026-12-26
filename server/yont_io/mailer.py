@@ -122,7 +122,7 @@ def _smtp_send(message):
 
 def _file_send(message):
     """Test transport: record the numeric code of the message against its recipient."""
-    found = re.search(r"^    (\d{6})\s*$", message.get_content(), re.MULTILINE)
+    found = re.search(r"^    (\d{8})\s*$", message.get_content(), re.MULTILINE)
     if not settings.mail_code_file or not found:
         raise MailError("file transport needs YONT_IO_E2E_MAIL_CODE_FILE and a code")
     with open(settings.mail_code_file, "a", encoding="utf-8") as sink:
