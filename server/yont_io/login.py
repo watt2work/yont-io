@@ -5,6 +5,7 @@ import hmac
 import logging
 import secrets
 from datetime import datetime, timezone
+from typing import Annotated
 from urllib.parse import quote, urlsplit
 from uuid import uuid4
 
@@ -14,12 +15,13 @@ from fastapi import APIRouter, BackgroundTasks, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, RedirectResponse
 from psycopg.types.json import Jsonb
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, Field
 
 from . import mailer
 from .auth import client_ip, open_session, principal_for_token, session_body, set_session_cookie
 from .config import settings
 from .db import connect
+from .mailer import plain_address
 from .ratelimit import DAY, HOUR, Limited, hit, network
 
 router = APIRouter(prefix="/session")
@@ -29,7 +31,7 @@ MAX_ATTEMPTS = 5
 NEW_ADDRESS_HOURLY = 60
 INVALID = "Kod geçersiz veya süresi doldu."
 GOOGLE_ISSUERS = {"https://accounts.google.com", "accounts.google.com"}
-EMAIL_PATTERN = r"^[^@\s]{1,64}@[^@\s]+\.[^@\s]+$"
+EmailAddress = Annotated[str, Field(max_length=254), AfterValidator(plain_address)]
 
 
 def secret_key(purpose):
@@ -51,8 +53,10 @@ def code_hmac(address, code):
 
 def is_admin_email(address):
     """Exact domain match: `x@eviloperator.example` and `x@operator.example.evil` are not `operator.example`."""
-    local, at, domain = normalize(address).rpartition("@")
-    return bool(local and at) and domain in settings.admin_email_domains
+    try:
+        return plain_address(address.strip()).rpartition("@")[2] in settings.admin_email_domains
+    except ValueError:
+        return False
 
 
 def audit(db, subject, action, method, email=None, ip=None, **detail):
@@ -77,7 +81,7 @@ def limited(error):
 
 
 class Start(BaseModel):
-    email: str = Field(max_length=254, pattern=EMAIL_PATTERN)
+    email: EmailAddress
 
 
 class Verify(Start):
@@ -252,7 +256,7 @@ async def google_start(request: Request, next: str = "/"):
 
 def google_account(claims, request):
     """Resolve the user for verified Google claims: identity, then verified email, then a new operator."""
-    address, sub = normalize(claims["email"]), str(claims["sub"])
+    address, sub = plain_address(claims["email"]), str(claims["sub"])
     with connect() as db:
         ip = client_ip(request)
         identity = db.execute(
@@ -282,6 +286,10 @@ async def google_callback(request: Request):
         return failure("google_denied" if error.error == "access_denied" else "google_failed", request)
     claims = token.get("userinfo") or {}
     if claims.get("iss") not in GOOGLE_ISSUERS or not claims.get("sub") or not claims.get("email"):
+        return failure("google_failed", request)
+    try:
+        plain_address(claims["email"])
+    except ValueError:
         return failure("google_failed", request)
     if claims.get("email_verified") not in (True, "true"):
         return failure("email_unverified", request, normalize(claims["email"]))
