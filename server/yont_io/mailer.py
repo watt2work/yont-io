@@ -7,6 +7,8 @@ user (refresh token). Neither the message body nor any token is ever logged.
 
 import base64
 import binascii
+import email
+import email.policy
 import json
 import logging
 import re
@@ -15,6 +17,7 @@ import ssl
 import threading
 import time
 from contextlib import contextmanager
+from email.headerregistry import Address
 from email.message import EmailMessage
 
 import httpx
@@ -26,6 +29,9 @@ TIMEOUT = 6
 SEND_URL = "https://gmail.googleapis.com/gmail/v1/users/me/messages/send"
 DEFAULT_TOKEN_URI = "https://oauth2.googleapis.com/token"
 
+LABEL = r"[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?"
+ADDRESS = re.compile(rf"[A-Za-z0-9_+-]+(?:\.[A-Za-z0-9_+-]+)*@{LABEL}(?:\.{LABEL})+")
+
 _lock = threading.Lock()
 _token = {"key": None, "value": None, "expires": 0.0}
 # Test seam: an `httpx` transport used for every Gmail and token request.
@@ -36,9 +42,19 @@ class MailError(Exception):
     """A send failure. The message never carries credentials or the mail body."""
 
 
+def plain_address(value):
+    """The lower-case address. The local part takes letters, digits and . _ + -; anything else is a ValueError."""
+    if len(value) > 254 or len(value.partition("@")[0]) > 64 or not ADDRESS.fullmatch(value):
+        raise ValueError("Enter one email address")
+    return value.lower()
+
+
 def build(to, subject, text):
     message = EmailMessage()
-    message["To"] = to
+    try:
+        message["To"] = Address(addr_spec=plain_address(to))
+    except ValueError:
+        raise MailError("the recipient is not one plain address") from None
     message["From"] = settings.gmail_sender
     message["Subject"] = subject
     message.set_content(text)
@@ -129,9 +145,18 @@ def _file_send(message):
         sink.write(f"{message['To']} {found.group(1)}" + chr(10))
 
 
+def check_recipient(message):
+    """The message as it is sent names exactly one recipient."""
+    sent = email.message_from_bytes(message.as_bytes(), policy=email.policy.default)
+    found = [a.addr_spec for name in ("To", "Cc", "Bcc") for header in sent.get_all(name, []) for a in header.addresses]
+    if len(found) != 1 or not ADDRESS.fullmatch(found[0]):
+        raise MailError("the message needs exactly one recipient")
+
+
 def send(message):
     """Deliver `message`; raises MailError on any failure."""
     try:
+        check_recipient(message)
         if settings.mail_transport == "gmail_api":
             _gmail_send(message)
         elif settings.mail_transport == "smtp":

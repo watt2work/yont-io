@@ -2,6 +2,7 @@ import logging
 from concurrent.futures import ThreadPoolExecutor
 
 import psycopg
+import pytest
 from psycopg.rows import dict_row
 from yont_io import login
 from yont_io.config import settings
@@ -241,3 +242,9 @@ def test_two_simultaneous_verifications_open_one_session_only(methods, mailbox):
         results = sorted(pool.map(verify, range(2)))
     assert results == [200, 400]
     assert rows("SELECT count(*) AS n FROM sw_session")[0]["n"] == 1
+
+
+@pytest.mark.parametrize("sign", "!#$%&'*/")
+def test_addresses_take_letters_digits_and_four_signs(methods, sign):
+    assert methods.post(START, json={"email": f"ada{sign}b@example.test"}).status_code == 422
+    assert methods.post(START, json={"email": "Ada.b_c+d-1@example.test"}).status_code == 202

@@ -5,12 +5,12 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 from psycopg.types.json import Jsonb
-from pydantic import BaseModel, Field, StringConstraints
+from pydantic import BaseModel, BeforeValidator, Field
 
 from .auth import ROLES, Principal, require_platform_admin
 from .config import settings
 from .db import connect
-from .login import audit, find_or_create_user, is_admin_email, normalize
+from .login import EmailAddress, audit, find_or_create_user, is_admin_email
 
 router = APIRouter(prefix="/admin")
 ONLINE = "s.last_seen_at >= now() - interval '90 seconds'"
@@ -48,9 +48,7 @@ def get_user(db, subject, lock=False):
     return row
 
 
-GrantEmail = Annotated[str, StringConstraints(
-    strip_whitespace=True, max_length=254, pattern=r"^[^@\s*,;<>]{1,64}@[^@\s*,;<>]+\.[^@\s*,;<>]+$",
-)]
+GrantEmail = Annotated[EmailAddress, BeforeValidator(lambda v: v.strip() if isinstance(v, str) else v)]
 
 
 class PlatformGrants(BaseModel):
@@ -59,7 +57,7 @@ class PlatformGrants(BaseModel):
 
 @router.post("/users/platform-grants")
 def grant_platform_access(body: PlatformGrants, actor: Principal = Depends(require_platform_admin)):
-    addresses = sorted({normalize(address) for address in body.emails})
+    addresses = sorted(set(body.emails))
     with connect() as db:
         db.execute("SELECT pg_advisory_xact_lock(700312510)")
         for address in addresses:
