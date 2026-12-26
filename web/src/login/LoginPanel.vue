@@ -291,6 +291,10 @@ const highlights = [
             {{ resendIn > 0 ? t('{n} sn sonra yeniden gönder', { n: resendIn }) : t('Kodu yeniden gönder') }}
           </Button>
         </div>
+        <p class="text-sm text-muted-foreground">
+          {{ t('Kod gelmediyse gereksiz posta klasörüne bakın. Ağınızdan kısa sürede çok sayıda yeni kişi kod istediyse bir saat sonra yeniden deneyin.') }}
+          <template v-if="hasGoogle">{{ t('Beklemeden girmek için geri dönüp Google ile devam edin.') }}</template>
+        </p>
       </form>
 
       <template v-if="hasGoogle && step === 'email'">

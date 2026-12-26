@@ -30,7 +30,9 @@ CODE_TTL = 600
 CODE_DIGITS = 8
 log = logging.getLogger("yont_io.login")
 MAX_ATTEMPTS = 5
+# New addresses an hour: all together, and from one network (an office shares one).
 NEW_ADDRESS_HOURLY = 60
+NEW_NETWORK_HOURLY = 10
 # For one address: codes and tries of one client a day, and codes of all other clients together an hour.
 CLIENT_DAILY = 20
 ADDRESS_HOURLY = 20
@@ -79,12 +81,17 @@ def flow_key(address, flow):
     return keyed(b"flow", normalize(address), flow)
 
 
+def known_browser(address, request):
+    """The random value this browser got when it signed in with `address`, or an empty string."""
+    browser, _, proof = request.cookies.get(host_cookie("_known"), "").partition(".")
+    valid = hmac.compare_digest(proof.encode(), keyed(b"known", address, browser).encode())
+    return browser if valid else ""
+
+
 def client_of(address, request):
     """Who counts for the limits of one address: a browser that signed in with it before, or a network."""
-    known = request.cookies.get(host_cookie("_known"), "")
-    if hmac.compare_digest(known.encode(), keyed(b"known", address).encode()):
-        return "known"
-    return network(client_ip(request), 48)
+    browser = known_browser(address, request)
+    return "known:" + browser if browser else network(client_ip(request), v6=48)
 
 
 def code_hmac(address, code):
@@ -137,7 +144,7 @@ def email_start(body: Start, request: Request, response: Response, tasks: Backgr
         hit("login-ip", network(ip), 30, HOUR)
         hit("email-hour", f"{key}:{client}", 5, HOUR)
         hit("email-day", f"{key}:{client}", CLIENT_DAILY, DAY)
-        if client != "known":
+        if not client.startswith("known:"):
             hit("email-total", key, ADDRESS_HOURLY, HOUR)
     except Limited as error:
         return limited(error)
@@ -148,11 +155,12 @@ def email_start(body: Start, request: Request, response: Response, tasks: Backgr
     with connect() as db:
         user = db.execute("SELECT subject,active FROM sw_user WHERE email=%s", (address,)).fetchone()
     if not user:
-        # One ceiling for all addresses without an account. Existing accounts always receive their code.
+        # Ceilings for addresses without an account. Existing accounts always receive their code.
         try:
+            hit("login-new-network", network(ip, v4=24, v6=48), NEW_NETWORK_HOURLY, HOUR)
             hit("login-new", "all", NEW_ADDRESS_HOURLY, HOUR)
         except Limited:
-            log.warning("Sign-in codes for new addresses reached their hourly ceiling")
+            log.warning("Sign-in codes for new addresses reached an hourly ceiling")
             return sent
     code = f"{secrets.randbelow(10**CODE_DIGITS):0{CODE_DIGITS}d}"
     with connect() as db:
@@ -256,7 +264,9 @@ def email_verify(body: Verify, request: Request):
         return invalid()
     principal = principal_for_token(token, request)
     response = JSONResponse(session_body(principal, token))
-    set_host_cookie(response, "_known", keyed(b"known", address), KNOWN_TTL)
+    # A browser keeps its value for this address, so another sign-in starts no new count.
+    browser = known_browser(address, request) or secrets.token_urlsafe(18)
+    set_host_cookie(response, "_known", f"{browser}.{keyed(b'known', address, browser)}", KNOWN_TTL)
     return set_session_cookie(response, token)
 
 

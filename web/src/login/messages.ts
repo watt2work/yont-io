@@ -45,6 +45,8 @@ export const loginEnglish: Record<string, string> = {
   '{n} sn sonra yeniden gönder': 'Resend in {n}s',
   '{n} sn bekleyin': 'Wait {n}s',
   'Farklı e-posta kullan': 'Use a different email',
+  'Kod gelmediyse gereksiz posta klasörüne bakın. Ağınızdan kısa sürede çok sayıda yeni kişi kod istediyse bir saat sonra yeniden deneyin.': 'No code yet? Check your spam folder. If many new people on your network asked for a code in a short time, try again in an hour.',
+  'Beklemeden girmek için geri dönüp Google ile devam edin.': 'To sign in without waiting, go back and continue with Google.',
   veya: 'or',
   'Google ile devam et': 'Continue with Google',
   'Kod geçersiz veya süresi doldu.': 'The code is invalid or has expired.',

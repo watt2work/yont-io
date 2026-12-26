@@ -227,6 +227,23 @@ def test_a_browser_that_signed_in_keeps_its_own_allowance(browser, sign_in, monk
     assert member.post(START, json=b).status_code == 429
 
 
+def test_browsers_that_signed_in_count_separately(browser, sign_in, mailbox):
+    a = {"email": "a@example.test"}
+    first, second = browser("192.0.2.1"), browser("192.0.2.2")
+    sign_in(first, "a@example.test")
+    sign_in(second, "a@example.test")
+    known = second.cookies[login.host_cookie("_known")]
+    assert first.post(START, json=a).status_code == 202
+    code = mailbox.code("a@example.test")
+    tries = [second.post(VERIFY, json={**a, "code": other_than(code)}).status_code for _ in range(21)]
+    assert tries[-1] == 429
+    assert first.post(VERIFY, json={**a, "code": code}).status_code == 200
+    # A browser keeps its value, so signing in again starts no new count.
+    execute("DELETE FROM sw_rate_hit")
+    sign_in(second, "a@example.test")
+    assert second.cookies[login.host_cookie("_known")] == known
+
+
 def test_one_wide_network_is_one_client_of_an_address(browser):
     a = {"email": "a@example.test"}
     assert [browser(f"2001:db8:1:{n}::1").post(START, json=a).status_code for n in range(6)] == [202] * 5 + [429]
@@ -278,6 +295,18 @@ def test_new_addresses_share_a_ceiling_that_accounts_do_not(methods, mailbox, ma
     assert [len(mailbox.to(name + "@example.test")) for name in ("one", "two", "three", "member")] == [1, 1, 0, 1]
 
 
+def test_new_addresses_have_a_ceiling_per_network(browser, mailbox, make_user, monkeypatch):
+    monkeypatch.setattr("yont_io.login.NEW_ADDRESS_HOURLY", 3)
+    monkeypatch.setattr("yont_io.login.NEW_NETWORK_HOURLY", 2, raising=False)
+    make_user("member@example.test")
+    asked = [("192.0.2.1", "one"), ("192.0.2.2", "two"), ("192.0.2.3", "three"), ("192.0.2.3", "member"),
+             ("198.51.100.1", "four"), ("203.0.113.1", "five")]
+    answers = [browser(ip).post(START, json={"email": name + "@example.test"}) for ip, name in asked]
+    assert {(r.status_code, r.text) for r in answers} == {(202, answers[0].text)}
+    # "three" is over its network's ceiling and leaves the shared one to "four".
+    assert [len(mailbox.to(name + "@example.test")) for _, name in asked] == [1, 1, 0, 1, 1, 0]
+
+
 def test_one_ipv6_network_is_one_caller():
     assert network("2001:db8:1:2:3::4") == network("2001:db8:1:2:ffff::1") != network("2001:db8:1:3::1")
     assert network("192.0.2.7") == "192.0.2.7" and network("unknown") == "unknown"
@@ -295,8 +324,8 @@ def test_the_client_ip_comes_from_cloudflare_only_when_trusted(methods, monkeypa
     for n in range(30):
         assert c.post(START, json={"email": f"u{n}@example.test"}, headers=spoof("203.0.113.7")).status_code == 202
     assert c.post(START, json={"email": "x@example.test"}, headers=spoof("203.0.113.7")).status_code == 429
-    assert c.post(START, json={"email": "x@example.test"}, headers=spoof("203.0.113.8")).status_code == 202
-    assert rows("SELECT ip FROM sw_login_code ORDER BY id DESC LIMIT 1")[0]["ip"] == "203.0.113.8"
+    assert c.post(START, json={"email": "x@example.test"}, headers=spoof("198.51.100.8")).status_code == 202
+    assert rows("SELECT ip FROM sw_login_code ORDER BY id DESC LIMIT 1")[0]["ip"] == "198.51.100.8"
 
 
 def test_disabled_account_gets_no_session_even_with_a_valid_code(methods, mailbox, make_user):

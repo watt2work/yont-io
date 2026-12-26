@@ -47,14 +47,15 @@ def hit(bucket, key, limit, window):
         db.execute("INSERT INTO sw_rate_hit(bucket,key) VALUES (%s,%s)", (bucket, key))
 
 
-def network(address, prefix=64):
+def network(address, v4=32, v6=64):
     """The rate key of a caller. One IPv6 customer holds a whole /64 or more, so its addresses count together."""
     try:
         ip = ipaddress.ip_address(address)
     except ValueError:
         return address
     ip = getattr(ip, "ipv4_mapped", None) or ip
-    return str(ipaddress.ip_network((ip, prefix), strict=False) if ip.version == 6 else ip)
+    prefix = v6 if ip.version == 6 else v4
+    return str(ip) if prefix == ip.max_prefixlen else str(ipaddress.ip_network((ip, prefix), strict=False))
 
 
 def enforce(bucket, key, limit, window, message):
