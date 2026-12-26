@@ -32,7 +32,8 @@ for (const [width, height] of [[1366, 768], [1200, 784], [390, 844], [320, 690]]
     await email.fill('operations.supervisor.with.a.long.address@facility.example')
     await sendCode.click()
     await expect(panel.getByLabel('Kodun 1. hanesi')).toBeFocused()
-    await expect(panel.getByLabel('Kodun 6. hanesi')).toBeInViewport()
+    await expect(panel.getByLabel('Kodun 8. hanesi')).toBeInViewport()
+    await expect(panel.getByText('bir saat sonra yeniden deneyin')).toBeVisible()
     for (const container of [panel, page.locator('.project-home')]) {
       expect(await container.evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0)
     }

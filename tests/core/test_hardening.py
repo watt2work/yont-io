@@ -143,6 +143,6 @@ def test_file_transport_records_the_code_and_signs_in(installation, monkeypatch,
     assert c.get(SESSION + "/providers").json()["methods"] == ["email"]
     assert c.post(SESSION + "/email/start", json={"email": "Ada@Example.test"}).status_code == 202
     address, code = sink.read_text().split()
-    assert address == "ada@example.test" and len(code) == 6
+    assert address == "ada@example.test" and len(code) == 8
     done = c.post(SESSION + "/email/verify", json={"email": "ada@example.test", "code": code})
     assert done.status_code == 200 and done.json()["email"] == "ada@example.test"

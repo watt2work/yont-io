@@ -1,9 +1,9 @@
 <script setup lang="ts">
-// Six single-digit boxes behaving like one field: paste, auto-advance, backspace and arrow keys.
+// Eight single-digit boxes behaving like one field: paste, auto-advance, backspace and arrow keys.
 import { nextTick, ref, watch } from 'vue'
 import { t } from '../i18n'
 
-const props = withDefaults(defineProps<{ length?: number; invalid?: boolean; disabled?: boolean; label: string }>(), { length: 6 })
+const props = withDefaults(defineProps<{ length?: number; invalid?: boolean; disabled?: boolean; label: string }>(), { length: 8 })
 const model = defineModel<string>({ default: '' })
 const emit = defineEmits<{ complete: [code: string] }>()
 const boxes = ref<HTMLInputElement[]>([])
@@ -65,7 +65,7 @@ defineExpose({ focus: () => focusBox(model.value.length) })
 </script>
 
 <template>
-  <div role="group" :aria-label="label" class="flex justify-between gap-1.5 sm:gap-2.5">
+  <div role="group" :aria-label="label" class="flex justify-between gap-1 sm:gap-2">
     <input
       v-for="index in length"
       :key="index"
@@ -77,7 +77,7 @@ defineExpose({ focus: () => focusBox(model.value.length) })
       :autocomplete="index === 1 ? 'one-time-code' : 'off'"
       inputmode="numeric"
       pattern="[0-9]*"
-      maxlength="6"
+      :maxlength="length"
       class="aspect-[4/5] min-h-0 w-full min-w-0 max-w-14 rounded-md border border-input bg-surface p-0 text-center font-heading text-2xl font-semibold text-foreground caret-primary tabular-nums transition-colors placeholder:text-muted-foreground focus-visible:border-primary focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-danger"
       @input="onInput(index - 1, $event)"
       @paste="onPaste(index - 1, $event)"
