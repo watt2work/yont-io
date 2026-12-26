@@ -118,8 +118,8 @@ class Mailbox:
         return [m for rcpts, m in self.messages if address.lower() in rcpts]
 
     def code(self, address):
-        """The six digit code of the newest message sent to `address`."""
-        found = re.search(r"^    (\d{6})\s*$", self.to(address)[-1].get_content(), re.MULTILINE)
+        """The code of the newest message sent to `address`."""
+        found = re.search(r"^    (\d{8})\s*$", self.to(address)[-1].get_content(), re.MULTILINE)
         return found.group(1)
 
     def close(self):
