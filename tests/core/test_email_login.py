@@ -2,9 +2,12 @@ import logging
 from concurrent.futures import ThreadPoolExecutor
 
 import psycopg
+import pytest
+from fastapi.testclient import TestClient
 from psycopg.rows import dict_row
 from yont_io import login
 from yont_io.config import settings
+from yont_io.main import app
 from yont_io.ratelimit import network
 
 START = "/api/v1/session/email/start"
@@ -57,6 +60,7 @@ def test_start_answers_alike_for_unknown_known_and_disabled_accounts(methods, ma
     assert {r.status_code for r in answers} == {202}
     assert {r.text for r in answers} == {answers[0].text}
     assert answers[0].json() == {"status": "sent", "resend_after": 60}
+    assert all(login.flow_cookie() in r.headers["set-cookie"] for r in answers)
     assert len(mailbox.to("new@example.test")) == 1 and len(mailbox.to("known@example.test")) == 1
     assert mailbox.to("off@example.test") == []
     assert c.post(START, json={"email": "not-an-email"}).status_code == 422
@@ -144,10 +148,65 @@ def test_rate_limits_answer_429(methods):
 
 def test_twenty_codes_a_day_per_address(methods):
     c = methods
-    key = login.email_key("a@example.test")
-    execute("INSERT INTO sw_rate_hit(bucket,key,at) SELECT 'email-day', %s, now()-interval '2 hours' "
-            "FROM generate_series(1,20)", (key,))
+    assert c.post(START, json={"email": "a@example.test"}).status_code == 202
+    execute("INSERT INTO sw_rate_hit(bucket,key,at) SELECT 'email-day', key, now()-interval '2 hours' "
+            "FROM sw_rate_hit, generate_series(1,19) WHERE bucket='email-day'")
     assert c.post(START, json={"email": "a@example.test"}).status_code == 429
+
+
+@pytest.fixture()
+def browser(methods, monkeypatch):
+    """`browser("192.0.2.1")`: a separate browser on that network."""
+    monkeypatch.setattr(settings, "trust_cf_ip", True)
+    return lambda ip: TestClient(app, base_url=settings.public_origin, headers={"CF-Connecting-IP": ip})
+
+
+def other_than(code):
+    return "000000" if code != "000000" else "111111"
+
+
+def test_sign_in_limits_are_scoped_per_client(browser, mailbox, make_user):
+    make_user("a@example.test")
+    first, second = browser("192.0.2.1"), browser("192.0.2.2")
+    assert first.post(START, json={"email": "a@example.test"}).status_code == 202
+    code = mailbox.code("a@example.test")
+    answers = [second.post(START, json={"email": "a@example.test"}).status_code for _ in range(6)]
+    assert answers == [202] * 5 + [429]
+    for _ in range(6):
+        assert second.post(VERIFY, json={"email": "a@example.test", "code": other_than(code)}).status_code == 400
+    # The first client keeps its own code and its own allowance.
+    assert first.post(VERIFY, json={"email": "a@example.test", "code": code}).status_code == 200
+    assert first.post(START, json={"email": "a@example.test"}).status_code == 202
+
+
+def test_a_code_belongs_to_the_browser_that_asked_for_it(browser, mailbox):
+    first, second = browser("192.0.2.1"), browser("192.0.2.1")
+    first.post(START, json={"email": "a@example.test"})
+    code = mailbox.code("a@example.test")
+    assert second.post(VERIFY, json={"email": "a@example.test", "code": code}).status_code == 400
+    # The same browser may change networks between the two steps.
+    first.headers["CF-Connecting-IP"] = "2001:db8::7"
+    assert first.post(VERIFY, json={"email": "a@example.test", "code": code}).status_code == 200
+
+
+def test_one_client_has_twenty_tries_a_day_per_address(browser):
+    c = browser("192.0.2.1")
+    for _ in range(20):
+        assert c.post(VERIFY, json={"email": "a@example.test", "code": "000000"}).status_code == 400
+    assert c.post(VERIFY, json={"email": "a@example.test", "code": "000000"}).status_code == 429
+    assert c.post(VERIFY, json={"email": "b@example.test", "code": "000000"}).status_code == 400
+
+
+@pytest.mark.parametrize("path, body, passed", [(START, {}, 202), (VERIFY, {"code": "000000"}, 400)])
+def test_an_address_has_a_daily_total_across_clients(browser, monkeypatch, path, body, passed):
+    monkeypatch.setattr("yont_io.login.CLIENT_DAILY", 2)
+    monkeypatch.setattr("yont_io.login.ADDRESS_DAILY", 3)
+    a = {"email": "a@example.test", **body}
+    # Requests beyond a client's own allowance do not use up the total.
+    assert [browser("192.0.2.1").post(path, json=a).status_code for _ in range(4)] == [passed, passed, 429, 429]
+    assert browser("192.0.2.2").post(path, json=a).status_code == passed
+    assert browser("192.0.2.3").post(path, json=a).status_code == 429
+    assert browser("192.0.2.3").post(path, json={**a, "email": "b@example.test"}).status_code == passed
 
 
 def test_thirty_requests_an_hour_per_address_of_the_client(methods):
