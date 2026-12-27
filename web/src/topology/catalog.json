@@ -4107,6 +4107,7 @@
         ".dockerignore",
         "scripts/fleet-stack",
         "scripts/core-sync",
+        "scripts/core_release.py",
         "scripts/site_policy.py",
         "scripts/edition-paths.txt",
         "scripts/site-assets.sha256",
