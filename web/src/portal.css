@@ -259,6 +259,12 @@ body:has(.home-frame),body:has(.guest-frame) { min-width:0; }
   .project-home .guest-access:has(.compact-login) { padding-top:12px; }
   .project-home .compact-login > section { gap:8px; }
 }
+@media (min-width:821px) and (max-height:780px) {
+  .project-home:has(.compact-login) .intro-credit { display:none; }
+  .project-home:has(.compact-login) .intro-model { max-width:62vh; }
+  .project-home:has(.compact-login) #project-heading { font-size:clamp(2.35rem,4.3vw,3.5rem); }
+  .project-home .intro-description { font-size:clamp(.93rem,1.17vw,1rem); }
+}
 @media(max-width:1000px) {
   .project-home .login-card form { grid-template-columns:repeat(2,minmax(0,1fr)); }
   .project-home .login-card form .primary { grid-column:1/-1; }
@@ -267,4 +273,17 @@ body:has(.home-frame),body:has(.guest-frame) { min-width:0; }
   .project-home .guest-access { grid-template-columns:minmax(0,1fr); gap:24px; }
   .project-home .pilot-entry { grid-row:2; border-top:1px solid var(--line); padding-top:20px; }
   .project-home .pilot-entry img { width:72px; }
+  .guest-main.demo-home { padding:10px 16px; }
+  .demo-home > .project-intro { margin-bottom:10px; gap:10px; }
+  .demo-home .guest-access { gap:10px; padding-top:10px; }
+  .demo-home .compact-login > section { gap:6px; }
+}
+@media (max-width:820px), (max-height:699px), (max-width:1000px) and (max-height:750px) {
+  .demo-home .login-explainer { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+}
+@media (max-width:820px) and (max-height:800px) {
+  .demo-home > .project-intro { gap:6px; margin-bottom:6px; }
+  .demo-home .guest-access { gap:6px; padding-top:6px; }
+  .demo-home .compact-login { --text-2xl:16px; }
+  .demo-home .compact-login .login-divider { display:none; }
 }
