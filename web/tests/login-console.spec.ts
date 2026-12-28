@@ -36,7 +36,7 @@ test('email code sign-in: wrong code, resend countdown, different email, paste',
   await requestCode(page, userEmail)
   await expect(page.getByRole('button', { name: /sn sonra yeniden gönder/ })).toBeDisabled()
   await page.getByLabel('Kodun 1. hanesi').fill('1')
-  await page.keyboard.type('11111')
+  await page.keyboard.type('1'.repeat(7))
   await expect(page.getByRole('alert')).toContainText('Kod geçersiz veya süresi doldu.')
   await page.getByRole('button', { name: 'Farklı e-posta kullan' }).click()
   await expect(page.getByLabel('E-posta adresi')).toBeVisible()
