@@ -49,4 +49,12 @@ const draft = computed(() => 'mailto:' + address + '?subject=' +
 .site-links button { padding:0; border:none; background:transparent; }
 .site-links button:hover,.site-links a:hover,.draft-link:hover { text-decoration:underline; text-underline-offset:4px; }
 .draft-address { user-select:all; font-size:.92rem; margin:0; }
+@media (max-width:820px), (max-height:599px) {
+  .project-home .site-access h2 { font-size:1rem; }
+  .project-home .site-access p { font-size:.85rem; line-height:1.35; margin:4px 0; }
+  .project-home .site-links { margin:0; }
+}
+@media (max-width:820px) and (max-height:639px) {
+  .project-home .site-access p { margin:2px 0; font-size:.8125rem; line-height:1.3; }
+}
 </style>
