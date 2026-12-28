@@ -10,6 +10,27 @@ test.beforeEach(async ({ page }) => {
   }))
 })
 
+for (const [width, height] of [[1366, 768], [1024, 640], [390, 844], [360, 640], [320, 568], [844, 390], [640, 360]]) {
+  test(`guest home fits in both themes at ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height })
+    await page.goto('/?lang=tr')
+    const home = page.locator('.project-home')
+    await expect(home.locator('.compact-login input')).toBeVisible()
+    await expect(home.locator('.pilot-entry, .site-access')).toBeVisible()
+    await expect(home.locator('.project-intro video, .intro-model img')).toBeVisible()
+    for (const theme of ['light', 'dark']) {
+      await page.locator('[data-preference="theme"]').click()
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme)
+      await page.evaluate(() => document.fonts.ready)
+      // The document and the sign-in panel scroll independently.
+      for (const area of [page.locator('html'), home]) {
+        expect(await area.evaluate(el => [el.scrollWidth - el.clientWidth, el.scrollHeight - el.clientHeight])).toEqual([0, 0])
+      }
+      await expect(home.getByRole('link', { name: 'Google ile devam et' })).toBeInViewport({ ratio: 1 })
+    }
+  })
+}
+
 for (const [width, height] of [[1366, 768], [1280, 720], [1200, 784], [1024, 768], [390, 844], [320, 690]]) {
   test(`home sign-in uses the available width at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height })
