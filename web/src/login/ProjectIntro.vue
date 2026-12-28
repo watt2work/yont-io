@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { ArrowRight, ArrowUpRight, CirclePlay, Github } from 'lucide-vue-next'
+import { ArrowRight, ArrowUpRight, Github } from 'lucide-vue-next'
+import { demoBuild, installationGuide, repository } from '../distribution'
+import { IntroMedia } from '../editionViews'
 import { t } from '../i18n'
 import { language } from '../preferences'
 import hydroImage from '../components/atlas-hydro.webp'
 import hydroImage720 from '../components/atlas-hydro-720.webp'
-
-import { demoBuild, installationGuide, repository } from '../distribution'
-defineProps<{ hasFilm?: boolean }>()
 </script>
 
 <template>
@@ -18,7 +17,10 @@ defineProps<{ hasFilm?: boolean }>()
       </div>
       <h1 id="project-heading">{{ t('Kendi yapay zekânı şekillendir.') }}</h1>
       <p class="expansion">{{ t('Endüstriyel işletmeler için açık kaynak yapay zekâ araç seti.') }}</p>
-      <p class="intro-description" v-if="demoBuild">{{ t('Watt2Work demosunda SantralPilot AI’ı sentetik verilerle deneyin. Kendi tesisinize kurduğunuz yont.io boş başlar.') }}</p>
+      <p class="intro-description" v-if="demoBuild">
+        {{ t('Watt2Work demosunda SantralPilot AI’ı sentetik verilerle deneyin.') }}
+        <span>{{ t('Kendi tesisinize kurduğunuz yont.io boş başlar.') }}</span>
+      </p>
       <p v-else class="intro-description">{{ t('yont.io kendi donanımınızda çalışır. Kurulumda örnek tesis ve ölçüm yoktur. Hangi veri kaynaklarını bağlayacağınıza siz karar verirsiniz.') }}</p>
       <div class="intro-actions">
         <RouterLink v-if="demoBuild" class="intro-start" :to="{name:'decision-case',params:{scenario:'basin'}, query:{lang:language}}">
@@ -27,16 +29,14 @@ defineProps<{ hasFilm?: boolean }>()
         <a v-else class="intro-start" :href="installationGuide(language)" target="_blank" rel="noopener noreferrer">
           {{ t('Kurulum kılavuzu') }} <ArrowUpRight :size="18" aria-hidden="true" />
         </a>
-        <a v-if="demoBuild && hasFilm" href="#santralpilot-film">
-          <CirclePlay :size="18" aria-hidden="true" />{{ t('Filmi izle') }} · 1:06
-        </a>
         <a :href="repository" target="_blank" rel="noopener noreferrer">
           <Github :size="18" aria-hidden="true" />{{ demoBuild ? t('GitHub’dan kurun') : t('GitHub’da İnceleyin') }}
         </a>
       </div>
       <p class="intro-credit" lang="en">yont.io <span>by watt2work</span></p>
     </div>
-    <a class="intro-model" :href="(demoBuild ? '' : 'https://yont.io') + '/santralpilot/basin?lang=' + language"
+    <IntroMedia v-if="IntroMedia" />
+    <a v-else class="intro-model" :href="(demoBuild ? '' : 'https://yont.io') + '/santralpilot/basin?lang=' + language"
       :target="demoBuild ? undefined : '_blank'" rel="noopener noreferrer">
       <img :src="hydroImage" :srcset="hydroImage720 + ' 720w, ' + hydroImage + ' 1200w'"
         sizes="(max-width: 820px) 94vw, 49vw" width="1200" height="800" fetchpriority="high"
@@ -82,5 +82,17 @@ defineProps<{ hasFilm?: boolean }>()
   .intro-credit { margin-top:12px; }
   .intro-tags,.intro-actions { gap:6px; }
   .intro-actions a { padding:.5rem .8rem; font-size:.9rem; }
+  .demo-home .intro-tags,.demo-home .intro-credit,.demo-home .expansion { display:none; }
+  .demo-home #project-heading { font-size:clamp(1.28rem,6.4vw,2.6rem); margin:0; }
+  .demo-home .intro-description { font-size:.875rem; line-height:1.38; margin:6px 0 10px; }
+  .demo-home .intro-actions a { min-height:44px; padding-inline:.7rem; gap:6px; }
+}
+@media (max-width:820px) and (max-height:800px) {
+  .demo-home .intro-description { margin:4px 0 6px; line-height:1.35; }
+  .demo-home .intro-description span { display:none; }
+}
+@media (max-width:380px) {
+  .demo-home .intro-actions a { padding-inline:.5rem; font-size:.85rem; }
+  .demo-home .intro-actions svg { display:none; }
 }
 </style>

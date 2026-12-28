@@ -21,13 +21,19 @@ class CoreSyncTest(unittest.TestCase):
             (checkout / "web/src").mkdir(parents=True)
             (checkout / "scripts").mkdir()
             shutil.copyfile(SCRIPT, checkout / "scripts/core-sync")
-            (checkout / "pyproject.toml").write_text('[project]\nversion = "1.0.0"\n')
+            (checkout / "server/yont_io").mkdir(parents=True)
+            self.set_version(checkout, "1.0.0")
+            (checkout / "web/package.json").write_text('{"version":"1.0.0"}')
+            (checkout / "web/package-lock.json").write_text(
+                '{"version":"1.0.0","packages":{"":{"version":"1.0.0"}}}'
+            )
             (checkout / "web/edition.json").write_text(json.dumps({"demo": checkout == self.demo}))
             (checkout / "web/src/app.ts").write_text("original")
             subprocess.run(["git", "init", "-q"], cwd=checkout, check=True)
             subprocess.run(["git", "add", "--", "pyproject.toml", "scripts/core-sync", "web/edition.json",
-                            "web/src/app.ts"], cwd=checkout, check=True)
-        for name in ("site_policy.py", "edition-paths.txt", "site-assets.sha256", "verify-site-push"):
+                            "web/src/app.ts", "server/yont_io/__init__.py", "uv.lock", "web/package.json",
+                            "web/package-lock.json"], cwd=checkout, check=True)
+        for name in ("core_release.py", "site_policy.py", "edition-paths.txt", "site-assets.sha256", "verify-site-push"):
             guard = SCRIPT.with_name(name)
             for root in (self.demo, self.site):
                 shutil.copyfile(guard, root / "scripts" / name)
@@ -40,6 +46,74 @@ class CoreSyncTest(unittest.TestCase):
                                 capture_output=True, text=True, env=env)
         self.assertEqual(result.returncode == 0, ok, result.stdout + result.stderr)
         return result.stdout + result.stderr
+
+    def set_version(self, root, version):
+        (root / "pyproject.toml").write_text(f'[project]\nversion = "{version}"\n')
+        (root / "uv.lock").write_text(f'[[package]]\nname = "yont-io"\nversion = "{version}"\n')
+        (root / "server/yont_io/__init__.py").write_text(f'CORE_VERSION = "{version}"\n')
+
+    def test_unchanged_release_and_dry_run_are_read_only(self):
+        before = (self.demo / "core-release.json").read_bytes()
+        self.sync("check", self.demo, cwd=self.site)
+        self.assertIn("Dry run: 0 paths", self.sync("promote", self.demo, cwd=self.site))
+        self.assertEqual((self.site / "core-release.json").read_bytes(), before)
+        self.assertEqual((self.demo / "core-release.json").read_bytes(), before)
+
+    def test_site_can_prepare_a_forward_release_without_demo_access(self):
+        previous = (self.demo / "core-release.json").read_bytes()
+        self.demo.rename(self.demo.with_name("offline"))
+        self.set_version(self.site, "1.0.10")
+        (self.site / "web/src/app.ts").write_text("new code")
+        self.sync("prepare", cwd=self.site)
+        self.sync("prepare", cwd=self.site)
+        self.assertIn("1.0.10", self.sync("check", cwd=self.site))
+        self.assertEqual((self.demo.with_name("offline") / "core-release.json").read_bytes(), previous)
+
+    def test_prepare_rejects_reuse_downgrade_and_wrong_edition(self):
+        self.assertIn("public site", self.sync("prepare", ok=False))
+        manifest = self.site / "core-release.json"
+        previous = manifest.read_bytes()
+        (self.site / "web/src/app.ts").write_text("different code")
+        for version in ("1.0.0", "0.9.99"):
+            self.set_version(self.site, version)
+            self.assertIn("newer", self.sync("prepare", cwd=self.site, ok=False))
+            self.assertEqual(manifest.read_bytes(), previous)
+
+    def test_release_rejects_inconsistent_package_metadata_before_record(self):
+        for name in ("uv.lock", "server/yont_io/__init__.py", "web/package-lock.json"):
+            with self.subTest(name=name):
+                for root in (self.site, self.demo):
+                    path = root / name
+                    original = path.read_text()
+                    path.write_text(original.replace("1.0.0", "1.0.1"))
+                self.assertIn("version", self.sync("record", self.site, ok=False))
+                for root in (self.site, self.demo):
+                    (root / name).write_text(original)
+
+    def test_record_cannot_reuse_a_published_version(self):
+        for root in (self.demo, self.site):
+            (root / "web/src/app.ts").write_text("new code without a bump")
+        before = (self.demo / "core-release.json").read_bytes()
+        self.assertIn("newer", self.sync("record", self.site, ok=False))
+        for root in (self.demo, self.site):
+            self.assertEqual((root / "core-release.json").read_bytes(), before)
+
+    def test_prepare_can_revise_the_same_unmerged_release(self):
+        def git(*args):
+            subprocess.run(["git", "-c", "user.email=checks@example.invalid", "-c", "user.name=Checks",
+                            *args], cwd=self.site, check=True)
+        git("add", "--", "core-release.json")
+        git("commit", "-qm", "Published baseline")
+        git("update-ref", "refs/remotes/origin/main", "HEAD")
+        self.set_version(self.site, "1.0.1")
+        self.sync("prepare", cwd=self.site)
+        (self.site / "web/src/app.ts").write_text("revision after review")
+        self.sync("prepare", cwd=self.site)
+        self.assertIn("1.0.1", self.sync("check", cwd=self.site))
+
+    def test_independent_check_includes_untracked_core_paths(self):
+        (self.site / "web/src/new.ts").write_text("untracked")
+        self.assertIn("Untracked core file", self.sync("check", cwd=self.site, ok=False))
 
     def test_paired_check_detects_one_sided_updates_from_either_checkout(self):
         self.sync("pair", self.site)
@@ -96,10 +170,11 @@ class CoreSyncTest(unittest.TestCase):
             path.parent.mkdir(exist_ok=True, parents=True)
             path.write_text("demo fixture")
             subprocess.run(["git", "add", "-f", "--", name], cwd=self.demo, check=True)
+        self.set_version(self.demo, "1.0.1")
         (self.demo / "web/src/app.ts").write_text("updated")
         self.sync("check", ok=False)
         self.sync("record", self.site, ok=False)
-        self.assertIn("Dry run: 1 paths", self.sync("promote", self.site))
+        self.assertIn("Dry run: 4 paths", self.sync("promote", self.site))
         self.assertEqual((self.site / "web/src/app.ts").read_text(), "original")
         preview = self.sync("promote", self.site)
         self.sync("promote", self.site, "--write", "--reviewed", preview.split("Review digest: ")[1].split()[0])
@@ -208,3 +283,10 @@ class CoreSyncTest(unittest.TestCase):
                 (self.demo / "web/src/app.ts").write_text(f"export const sample = {payload}")
                 self.assertIn("Forbidden", self.sync("promote", self.site, ok=False))
                 self.assertEqual((self.site / "web/src/app.ts").read_text(), "original")
+
+
+class PublicReviewTest(unittest.TestCase):
+    def test_two_owners_cover_the_whole_tree_including_this_policy(self):
+        owners = SCRIPT.parents[1] / ".github/CODEOWNERS"
+        rules = [line.split() for line in owners.read_text().splitlines() if line and not line.startswith("#")]
+        self.assertEqual(rules, [["*", "@aserdargun", "@cihantaylan"]])

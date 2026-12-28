@@ -4,6 +4,7 @@
 Run pair PEER once to check both working trees on subsequent checks from either side.
 No push, shared history or access to a private repository is required for a site install.
 """
+
 import argparse
 import hashlib
 import json
@@ -11,58 +12,24 @@ import os
 import re
 import subprocess
 import sys
-import tomllib
 from contextlib import ExitStack
 from pathlib import Path
 from urllib.error import HTTPError
 from urllib.request import urlopen
 
-from site_policy import check_bytes, check_files, check_path, edition_paths, private_paths
+from core_release import (
+    LOCK,
+    files,
+    is_demo,
+    manifest,
+    release,
+    require_forward,
+    verify,
+    write_release,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
-LOCK = "core-release.json"
-# Only source code is eligible for promotion. Runtime data, binaries, snapshots, deployment
-# credentials and trial catalogs are never transfer candidates.
-TREES = ("server/yont_io/", "web/src/", "analytics/src/", "edge/src/")
-SUFFIXES = {".py", ".sql", ".rs", ".vue", ".ts", ".css"}
-SHARED = {
-    "pyproject.toml", "scripts/core-sync", "scripts/site_policy.py",
-    "scripts/edition-paths.txt", "scripts/site-assets.sha256", "scripts/verify-site-push", "ops/relay.py", "ops/db/Dockerfile", "ops/db/extensions.sql",
-    "analytics/Cargo.toml", "analytics/Cargo.lock", "edge/Cargo.toml", "edge/Cargo.lock",
-    "web/vite.config.ts", "web/package.json", "web/package-lock.json", "uv.lock",
-}
-# Distribution-specific adapters and history are not portable between installations.
-LOCAL = {
-    "server/yont_io/demo_seed.py", "server/yont_io/decision_cases.py", "server/yont_io/decision_relay.py",
-    "server/yont_io/case_history.py", "server/yont_io/model_review.py", "server/yont_io/santralpilot.py",
-    "server/yont_io/legacy_names.py", "server/yont_io/vectors.sql", "server/yont_io/release_domains.py",
-    "server/yont_io/migrations/core/0008_lane_names.sql",
-    "server/yont_io/migrations/domain/0004_yont_io_names.sql",
-    "server/yont_io/migrations/notify/0004_yont_io_brand.sql",
-    "web/src/login/SantralPilotFilm.vue",
-}
-PRIVATE = private_paths()
-LOCAL.update(edition_paths())
-FIXTURES = ("web/src/santralpilot/", "web/src/artifacts/scenarios/")
-
-
-def shared(path):
-    return path in SHARED or (
-        path.startswith(TREES) and Path(path).suffix in SUFFIXES
-        and path not in LOCAL and not path.startswith(FIXTURES)
-    )
-
-
-def tracked(root):
-    return subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0")[:-1]
-
-
-def check_untracked(root):
-    # Newly created modules must be reviewed and staged on both sides before a paired release.
-    paths = subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard", "-z"], cwd=root)
-    for name in paths.decode(errors="surrogateescape").split("\0"):
-        if shared(name):
-            sys.exit(f"Untracked core file in {root.name}: {name!r}. Review and stage new paths separately.")
+PUBLIC = "https://raw.githubusercontent.com/watt2work/yont-io"
 
 
 def peer_file(root):
@@ -98,45 +65,6 @@ def pair(first, second):
         rollback.pop_all()
 
 
-def files(root):
-    names = tracked(root)
-    if not is_demo(root) or "scripts/check-site-bundle" in names:
-        check_files(root, names, PRIVATE)
-    result = {}
-    for name in sorted(filter(shared, names)):
-        path = root / name
-        if path.resolve() != path or not path.is_file():
-            sys.exit(f"Missing or linked core file: {name}")
-        if path.stat().st_nlink > 1:
-            sys.exit(f"Refusing hard-linked core file: {name}")
-        result[name] = path.read_bytes().replace(b"\r\n", b"\n")
-        check_path(name, PRIVATE)
-        check_bytes(name, result[name])
-    return result
-
-
-def release(code):
-    version = tomllib.loads(code["pyproject.toml"].decode())["project"]["version"]
-    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
-        sys.exit("Expected a numeric core release.")
-    digest = hashlib.sha256()
-    for name, content in sorted(code.items()):
-        digest.update(name.encode() + b"\0" + hashlib.sha256(content).digest())
-    return {"version": version, "files": len(code), "sha256": digest.hexdigest()}
-
-
-def verify(root, current):
-    if json.loads((root / LOCK).read_text()) != current:
-        sys.exit(f"Core drift in {root.name}. Review both trees and run scripts/core-sync record PEER.")
-
-
-def is_demo(root):
-    edition = json.loads((root / "web/edition.json").read_text())["demo"]
-    if type(edition) is not bool:
-        sys.exit("Expected a boolean edition flag.")
-    return edition
-
-
 def public_release(current):
     # Executed only in the demo's CI. A PR may pair with its public release branch.
     # A production run requires the public main branch. No credentials or private refs are sent.
@@ -145,7 +73,7 @@ def public_release(current):
         refs.append("kalite/yont-core-" + current["version"])
     for ref in refs:
         try:
-            with urlopen(f"https://raw.githubusercontent.com/watt2work/yont-io/{ref}/{LOCK}", timeout=20) as r:
+            with urlopen(f"{PUBLIC}/{ref}/{LOCK}", timeout=20) as r:
                 if json.load(r) == current:
                     return
         except HTTPError as error:
@@ -154,66 +82,108 @@ def public_release(current):
     sys.exit("Publish the matching yont.io core before promoting this demo release.")
 
 
+def check_ci(current):
+    if os.getenv("GITHUB_ACTIONS") != "true":
+        return
+    if is_demo(ROOT):
+        public_release(current)
+    elif os.getenv("GITHUB_EVENT_NAME") == "pull_request":
+        # Compare against the exact base of the PR, even in a shallow checkout.
+        base = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())["pull_request"]["base"]["sha"]
+        if not re.fullmatch("[0-9a-f]{40}", base):
+            sys.exit("Invalid pull request base.")
+        with urlopen(f"{PUBLIC}/{base}/{LOCK}", timeout=20) as response:
+            require_forward(json.load(response), current)
+
+
+def check_update(root, current):
+    # A review may revise a draft several times. Only a published version is immutable.
+    path = manifest(root)
+    previous = json.loads(path.read_text()) if path.exists() else None
+    base = subprocess.run(
+        ["git", "show", f"refs/remotes/origin/main:{LOCK}"], cwd=root, capture_output=True, check=False
+    )
+    if base.returncode == 0:
+        require_forward(json.loads(base.stdout), current)
+    if previous and (base.returncode != 0 or previous["version"] != current["version"]):
+        require_forward(previous, current)
+
+
+def promote(args, peer, here, there, current, changed):
+    if here.keys() != there.keys():
+        sys.exit("Review new or removed paths separately. No files copied.")
+    previous = release(there)
+    verify(peer, previous)
+    review = hashlib.sha256((previous["sha256"] + current["sha256"]).encode()).hexdigest()
+    if not args.write:
+        print(f"Review digest: {review}")
+        print(f"Dry run: {len(changed)} paths. Review the diff before using --write.")
+        return
+    if args.reviewed != review:
+        sys.exit("Run promote without --write, inspect the diff and pass --reviewed DIGEST.")
+    check_update(ROOT, current)
+    check_update(peer, current)
+    for name in changed:
+        (peer / name).write_bytes(here[name])
+    if release(files(peer)) != current:
+        sys.exit("Core changed during promotion. Inspect the peer before continuing.")
+    write_release(ROOT, current)
+    write_release(peer, current)
+
+
+def compare(args, here, current):
+    peer = args.peer.resolve()
+    if peer == ROOT or not (peer / ".git").exists():
+        sys.exit("Use a separate Git checkout.")
+    manifest(peer)
+    if is_demo(peer) == is_demo(ROOT):
+        sys.exit("Expected one site checkout and one demo checkout.")
+    there = files(peer)
+    changed = sorted(name for name in here.keys() | there.keys() if here.get(name) != there.get(name))
+    for name in changed:
+        print(name)
+    if args.action == "promote":
+        return promote(args, peer, here, there, current, changed)
+    if changed:
+        sys.exit("Core files or project versions differ. Release unchanged.")
+    if args.action == "record":
+        check_update(ROOT, current)
+        check_update(peer, current)
+        for root in (ROOT, peer):
+            write_release(root, current)
+        return
+    verify(peer, current)
+    if args.action == "pair":
+        pair(ROOT, peer)
+    print("Verified site and demo cores.")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("check", "pair", "record", "promote"))
+    parser.add_argument("action", choices=("check", "pair", "record", "promote", "prepare"))
     parser.add_argument("peer", type=Path, nargs="?")
     parser.add_argument("--write", action="store_true", help="Apply a reviewed promotion to the peer")
     parser.add_argument("--reviewed", help="Exact digest from the reviewed dry run")
     args = parser.parse_args()
-    if args.write and args.action != "promote":
-        parser.error("--write requires promote")
+    if (args.write or args.reviewed) and args.action != "promote":
+        parser.error("--write and --reviewed require promote")
+    if args.action == "prepare" and (args.peer or is_demo(ROOT)):
+        parser.error("prepare requires a single public site checkout")
+    if args.action not in ("check", "prepare") and not args.peer:
+        parser.error("A second local checkout is required")
+    manifest(ROOT)
     here = files(ROOT)
     current = release(here)
+    if args.action == "prepare":
+        check_update(ROOT, current)
+        write_release(ROOT, current)
     if args.action in ("check", "pair"):
         verify(ROOT, current)
+        check_ci(current)
         if args.action == "check" and not args.peer:
             args.peer = paired_peer(ROOT)
-        if os.getenv("GITHUB_ACTIONS") == "true" and is_demo(ROOT):
-            public_release(current)
-    if args.action != "check" and not args.peer:
-        parser.error("A second local checkout is required")
-    if (ROOT / LOCK).is_symlink() or ((ROOT / LOCK).exists() and (ROOT / LOCK).stat().st_nlink > 1):
-        sys.exit("Refusing a linked lock file.")
     if args.peer:
-        peer = args.peer.resolve()
-        if peer == ROOT or not (peer / ".git").exists() or (peer / LOCK).is_symlink():
-            parser.error("Use a separate Git checkout")
-        if (peer / LOCK).exists() and (peer / LOCK).stat().st_nlink > 1:
-            sys.exit("Refusing hard-linked peer manifest.")
-        if is_demo(peer) == is_demo(ROOT):
-            sys.exit("Expected one site checkout and one demo checkout.")
-        check_untracked(ROOT)
-        check_untracked(peer)
-        there = files(peer)
-        changed = sorted(name for name in here.keys() | there.keys() if here.get(name) != there.get(name))
-        for name in changed:
-            print(name)
-        if args.action == "promote":
-            if here.keys() != there.keys():
-                sys.exit("Review new or removed paths separately. No files copied.")
-            verify(peer, release(there))
-            # Bind the review to both versions. A subsequent edit requires a new review.
-            review = hashlib.sha256((release(there)["sha256"] + current["sha256"]).encode()).hexdigest()
-            if not args.write:
-                print(f"Review digest: {review}")
-                print(f"Dry run: {len(changed)} paths. Review the diff before using --write.")
-                return
-            if args.reviewed != review:
-                sys.exit("Run promote without --write, inspect the diff and pass --reviewed DIGEST.")
-            for name in changed:
-                (peer / name).write_bytes(here[name])
-            there = files(peer)
-        if current != release(there):
-            sys.exit("Core files or project versions differ. Release unchanged.")
-        if args.action in ("check", "pair"):
-            verify(peer, current)
-            if args.action == "pair":
-                pair(ROOT, peer)
-            print("Verified site and demo cores.")
-        else:
-            for root in (ROOT, peer):
-                (root / LOCK).write_text(json.dumps(current, indent=2) + "\n")
+        compare(args, here, current)
     print(f"yont.io {current['version']} · {len(here)} files · {current['sha256']}")
 
 

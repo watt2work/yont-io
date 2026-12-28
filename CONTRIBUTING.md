@@ -10,7 +10,15 @@ Keep customer data, credentials, private hostnames, model weights and operationa
 
 You can build, test and contribute to `yont-io` with a single public checkout. Maintainers apply each shared change to both editions in the same release, with one pull request per repository. Keep the demo fleet, trial inputs, twin scenes and SantralPilot AI experiments in the private project.
 
-The [release manifest](core-release.json) records the project version and a digest of tracked shared sources. [core-sync](scripts/core-sync) lists the eligible paths and exclusions. Run it with Python 3.12 from the checkout root. Source paths, content and the release version must agree. The site and demo deliberately keep different edition flags, deployment files, credentials, trial catalogs and storage.
+The [release manifest](core-release.json) records the project version and a digest of tracked shared sources. [The source policy](scripts/core_release.py) lists eligible paths and exclusions. Run it with Python 3.12 from the checkout root. Source paths, content and the release version must agree. The site and demo deliberately keep different edition flags, deployment files, credentials, trial catalogs and storage.
+
+### Public contributions
+
+Keep `main` as the only long-lived branch. Use a temporary branch or a fork and open a pull request against `main`. The [code owners](.github/CODEOWNERS) cover every path. One of the two owners must approve the current changes. Authors cannot supply their own approval. The `verify` check must pass and all review conversations must be resolved. The repository deletes merged head branches that it owns.
+
+For a standalone contribution that changes shared sources, increase the numeric core version in `pyproject.toml` and `server/yont_io/__init__.py`, then run `uv lock`. Keep the portal package and lockfile versions aligned. Stage any newly reviewed source files explicitly. Run `python3 scripts/core-sync prepare` to calculate the public manifest and `python3 scripts/core-sync check` to verify it. Review any affected topology inputs and follow the [verification steps](docs/installation.md#verification). CI checks the version against the pull request's base commit. Documentation-only changes need no release bump.
+
+After a public release is merged, maintainers verify the approved core and review the matching change in the other edition. Public contributors need only this repository.
 
 ### Local pairing
 

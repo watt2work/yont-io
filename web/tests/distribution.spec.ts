@@ -42,8 +42,13 @@ for (const [width, height, lang] of [[1440, 900, 'tr'], [390, 844, 'en'], [320, 
     await page.evaluate(() => document.fonts.ready)
     await checkHeader(page)
     expect(await page.locator('.guest-main').evaluate(el => el.scrollWidth - el.clientWidth)).toBe(0)
-    const image = page.locator('.intro-model img')
-    await expect(image).not.toHaveJSProperty('naturalWidth', 0)
+    if (edition.demo) {
+      await expect(page.locator('.project-intro video')).toBeVisible()
+      await expect(page.locator('.intro-model')).toHaveCount(0)
+    } else {
+      await expect(page.locator('.intro-model img')).not.toHaveJSProperty('naturalWidth', 0)
+      await expect(page.locator('.project-home video')).toHaveCount(0)
+    }
     if (capture) await page.screenshot({ path: capture + '/guest-' + width + '.png', animations: 'disabled' })
     if (edition.demo) {
       await expect(page.locator('.intro-description')).toContainText(/sentetik|synthetic/)
