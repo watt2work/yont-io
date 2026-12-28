@@ -1,13 +1,7 @@
 // Sign-in screen texts. Turkish source keys, English translations.
 export const loginEnglish: Record<string, string> = {
-  'Filmi izle': 'Watch the film',
-  'T-01’in üretimi neden düştü?': 'Why did T-01’s output drop?',
-  'Operatör soruyor. SantralPilot AI rüzgâr hızıyla güç ölçümlerini karşılaştırıyor. Kararı vardiya amiri veriyor.': 'The operator asks. SantralPilot AI compares wind speed and power readings. The shift supervisor decides.',
-  'Yapay zekâyla canlandırılan kişiler ve örnek ölçümler temsilidir.': 'The film features AI-generated characters and simulated readings.',
-  'Filmi MP4 olarak aç': 'Open the MP4 film',
-  'Yerel yapay zekâ broşürü (PDF)': 'Local AI brochure (PDF)',
-  'Yeni sekmede açılır': 'Opens in a new tab',
-  'Watt2Work demosunda SantralPilot AI’ı sentetik verilerle deneyin. Kendi tesisinize kurduğunuz yont.io boş başlar.': 'Try SantralPilot AI with synthetic data in the Watt2Work demo. Install open-source yont.io at your facility with an empty workspace.',
+  'Watt2Work demosunda SantralPilot AI’ı sentetik verilerle deneyin.': 'Try SantralPilot AI with synthetic data in the Watt2Work demo.',
+  'Kendi tesisinize kurduğunuz yont.io boş başlar.': 'Install open-source yont.io at your facility with an empty workspace.',
   'yont.io kendi donanımınızda çalışır. Kurulumda örnek tesis ve ölçüm yoktur. Hangi veri kaynaklarını bağlayacağınıza siz karar verirsiniz.': 'Run yont.io on your own hardware. Your installation starts without sample facilities or readings. You choose which data sources to connect.',
   'Kurulum kılavuzu': 'Installation guide',
   'HES dijital ikizi': 'Hydropower digital twin',

@@ -233,7 +233,7 @@ const highlights = [
           </h1>
           <Badge v-if="provider?.synthetic" variant="warning">{{ t('Sentetik') }}</Badge>
         </div>
-        <p v-if="step === 'email'" class="text-md text-muted-foreground">
+        <p v-if="step === 'email'" class="login-explainer text-md text-muted-foreground">
           {{ t('Yetkili tesislerinize ve çalışma alanlarınıza erişin.') }}
         </p>
         <p v-else class="text-md text-muted-foreground [overflow-wrap:anywhere]">
@@ -271,7 +271,7 @@ const highlights = [
           {{ busy ? t('Kod gönderiliyor…') : blockedFor > 0 ? t('{n} sn bekleyin', { n: blockedFor }) : t('Giriş kodu gönder') }}
           <ArrowRight v-if="!busy && !blockedFor" :size="16" aria-hidden="true" />
         </Button>
-        <p class="flex items-center gap-2 text-sm text-muted-foreground">
+        <p class="login-explainer flex items-center gap-2 text-sm text-muted-foreground">
           <ShieldCheck :size="14" class="shrink-0" aria-hidden="true" />
           {{ t('Parola gerekmez. E-postanıza tek kullanımlık bir kod göndeririz.') }}
         </p>
@@ -298,7 +298,7 @@ const highlights = [
       </form>
 
       <template v-if="hasGoogle && step === 'email'">
-        <div v-if="hasEmail" class="flex items-center gap-3 text-sm text-muted-foreground" aria-hidden="true">
+        <div v-if="hasEmail" class="login-divider items-center gap-3 text-sm text-muted-foreground" aria-hidden="true">
           <span class="h-px flex-1 bg-line" />{{ t('veya') }}<span class="h-px flex-1 bg-line" />
         </div>
         <Button as="a" :href="googleHref" variant="default" class="min-h-11 w-full" @click="emit('before-redirect')">
@@ -316,6 +316,7 @@ const highlights = [
 </template>
 
 <style scoped>
+.login-divider { display:flex; }
 .lp-brand {
   background:
     radial-gradient(circle at 12% 8%, color-mix(in srgb, var(--action) 26%, transparent), transparent 55%),

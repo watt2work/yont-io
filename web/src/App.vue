@@ -30,10 +30,6 @@ import ScopeSelectors from './components/ScopeSelectors.vue'
 import Notifications from './components/Notifications.vue'
 import { usePortalHeartbeat } from './presence'
 
-
-const films = import.meta.glob<{ default: import('vue').Component }>('./login/SantralPilotFilm.vue')
-const film = films['./login/SantralPilotFilm.vue']
-const SantralPilotFilm = demoBuild && film ? defineAsyncComponent(film) : null
 const PlantsDirectory = defineAsyncComponent(() => import('./components/PlantsDirectory.vue'))
 const Atlas = defineAsyncComponent(() => import('./components/Geography.vue'))
 // Module pages carry the artifact galleries and measurement panels; the shell does not need them up front.
@@ -380,8 +376,8 @@ function changeEquipment(equipment: string) {
       </template>
     </PortalHeader>
     <main v-if="route.meta.publicDemo" id="workspace" class="workspace" tabindex="-1"><RouterView/></main>
-    <main v-else-if="!session" id="workspace" class="guest-main" :class="{'project-home': home}" tabindex="-1">
-      <ProjectIntro v-if="home" :has-film="Boolean(SantralPilotFilm)" />
+    <main v-else-if="!session" id="workspace" class="guest-main" :class="{ 'project-home': home, 'demo-home': home && demoBuild }" tabindex="-1">
+      <ProjectIntro v-if="home" />
       <div class="guest-access">
       <PilotEntry v-if="home && PilotEntry" overview />
       <SiteAccess v-else-if="home" />
@@ -389,7 +385,6 @@ function changeEquipment(equipment: string) {
         <template #pilot><PilotEntry v-if="PilotEntry && route.name==='santralpilot'" :current="route.name==='santralpilot'" /></template>
       </LoginPanel>
       </div>
-      <SantralPilotFilm v-if="home && SantralPilotFilm" />
     </main>
     <main v-else-if="route.meta.deepConsole || route.name === 'santralpilot'" id="workspace" class="workspace" tabindex="-1">
       <RouterView v-if="route.name==='santralpilot'" :sites="fleetSites"/>

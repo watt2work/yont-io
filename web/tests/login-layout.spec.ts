@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
   }))
 })
 
-for (const [width, height] of [[1366, 768], [1200, 784], [390, 844], [320, 690]]) {
+for (const [width, height] of [[1366, 768], [1280, 720], [1200, 784], [1024, 768], [390, 844], [320, 690]]) {
   test(`home sign-in uses the available width at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height })
     await page.goto('/?lang=tr')
@@ -28,7 +28,11 @@ for (const [width, height] of [[1366, 768], [1200, 784], [390, 844], [320, 690]]
       expect(box.width).toBeGreaterThan(bounds.width * 0.9)
       expect(Math.abs(box.x + box.width / 2 - bounds.x - bounds.width / 2)).toBeLessThan(2)
     }
-    if (width >= 1200) await expect(google).toBeInViewport({ ratio: 1 })
+    if (width >= 1024) {
+      const home = page.locator('.project-home')
+      expect(await home.evaluate(el => el.scrollHeight - el.clientHeight)).toBe(0)
+      await expect(google).toBeInViewport({ ratio: 1 })
+    }
     await email.fill('operations.supervisor.with.a.long.address@facility.example')
     await sendCode.click()
     await expect(panel.getByLabel('Kodun 1. hanesi')).toBeFocused()
